@@ -1,0 +1,190 @@
+using System;
+using ArmorRush.Gameplay;
+using ArmorRush.Services;
+using UnityEngine;
+
+namespace ArmorRush.Meta
+{
+    public enum LevelDifficulty
+    {
+        Normal,
+        Hard,
+        SuperHard
+    }
+
+    /// <summary>Coins, level number and upgrades. Every change is saved at once.</summary>
+    public class ProgressService
+    {
+        private readonly SaveService _save;
+        private readonly MetaConfig _config;
+
+        public event Action Changed;
+
+        public ProgressService(SaveService save, MetaConfig config)
+        {
+            _save = save;
+            _config = config;
+        }
+
+        public int Coins => _save.Data.coins;
+        public int Level => _save.Data.level;
+        public int ReviveCost => _config.reviveCost;
+
+        /// <summary>Counts a started run and returns its number on this level, starting from 1.</summary>
+        public int RegisterAttempt(int level)
+        {
+            if (_save.Data.attemptsLevel != level)
+            {
+                _save.Data.attemptsLevel = level;
+                _save.Data.attempts = 0;
+            }
+
+            _save.Data.attempts++;
+            Commit();
+            return _save.Data.attempts;
+        }
+
+        public bool TrySpend(int amount)
+        {
+            if (amount < 0 || Coins < amount) return false;
+
+            _save.Data.coins -= amount;
+            Commit();
+            return true;
+        }
+
+        public int FinishRun(int level, int kills, bool won)
+        {
+            float reward = kills * _config.coinsPerKill;
+
+            if (won)
+            {
+                reward += _config.winReward + _config.winRewardPerLevel * (level - 1);
+                _save.Data.level = Math.Max(_save.Data.level, level + 1);
+            }
+
+            int paid = Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus));
+            _save.Data.coins += paid;
+            Commit();
+            return paid;
+        }
+
+        public void AddCoins(int amount)
+        {
+            _save.Data.coins += Math.Max(0, amount);
+            Commit();
+        }
+
+        public int GetUpgradeLevel(UpgradeType type)
+        {
+            switch (type)
+            {
+                case UpgradeType.Armor: return _save.Data.armorLevel;
+                case UpgradeType.Damage: return _save.Data.damageLevel;
+                case UpgradeType.FireRate: return _save.Data.fireRateLevel;
+                default: return _save.Data.coinBonusLevel;
+            }
+        }
+
+        public bool IsMaxed(UpgradeType type) => GetUpgradeLevel(type) >= Find(type).maxLevel;
+
+        public float GetUpgradeProgress(UpgradeType type) => (float)GetUpgradeLevel(type) / Math.Max(1, Find(type).maxLevel);
+
+        public int GetUpgradeCost(UpgradeType type)
+        {
+            var upgrade = Find(type);
+            return Mathf.RoundToInt(upgrade.baseCost * Mathf.Pow(upgrade.costGrowth, GetUpgradeLevel(type)));
+        }
+
+        public float GetBonus(UpgradeType type, int extraLevels = 0)
+        {
+            return 1f + Find(type).bonusPerLevel * (GetUpgradeLevel(type) + extraLevels);
+        }
+
+        public bool TryUpgrade(UpgradeType type)
+        {
+            if (IsMaxed(type)) return false;
+
+            int cost = GetUpgradeCost(type);
+            if (Coins < cost) return false;
+
+            _save.Data.coins -= cost;
+            switch (type)
+            {
+                case UpgradeType.Armor: _save.Data.armorLevel++; break;
+                case UpgradeType.Damage: _save.Data.damageLevel++; break;
+                case UpgradeType.FireRate: _save.Data.fireRateLevel++; break;
+                default: _save.Data.coinBonusLevel++; break;
+            }
+
+            Commit();
+            return true;
+        }
+
+        public static LevelDifficulty GetDifficulty(int level)
+        {
+            if (level % 10 == 0) return LevelDifficulty.SuperHard;
+            return level % 5 == 0 ? LevelDifficulty.Hard : LevelDifficulty.Normal;
+        }
+
+        public bool CanClaimDaily => Today > _save.Data.lastDailyDay;
+
+        public int DailyReward
+        {
+            get
+            {
+                int streak = Today - _save.Data.lastDailyDay == 1 ? _save.Data.dailyStreak : 0;
+                var rewards = _config.dailyRewards;
+                return rewards[Math.Min(streak, rewards.Length - 1)];
+            }
+        }
+
+        public bool TryClaimDaily()
+        {
+            if (!CanClaimDaily) return false;
+
+            int reward = DailyReward;
+            _save.Data.dailyStreak = Today - _save.Data.lastDailyDay == 1 ? _save.Data.dailyStreak + 1 : 1;
+            _save.Data.lastDailyDay = Today;
+            _save.Data.coins += reward;
+            Commit();
+            return true;
+        }
+
+        private static int Today => (int)(DateTime.Today - new DateTime(2020, 1, 1)).TotalDays;
+
+        public RunModifiers BuildModifiers(int level)
+        {
+            int step = Math.Max(0, level - 1);
+            var difficulty = GetDifficulty(level);
+            if (difficulty == LevelDifficulty.Hard) step += 3;
+            else if (difficulty == LevelDifficulty.SuperHard) step += 6;
+            return new RunModifiers
+            {
+                Level = level,
+                CarHealth = GetBonus(UpgradeType.Armor),
+                Damage = GetBonus(UpgradeType.Damage),
+                FireRate = GetBonus(UpgradeType.FireRate),
+                EnemyHealth = 1f + _config.enemyHealthPerLevel * step,
+                EnemyDamage = 1f + _config.enemyDamagePerLevel * step,
+                SpawnInterval = Mathf.Max(_config.minSpawnInterval, 1f - _config.spawnIntervalPerLevel * step)
+            };
+        }
+
+        private MetaConfig.Upgrade Find(UpgradeType type)
+        {
+            foreach (var upgrade in _config.upgrades)
+            {
+                if (upgrade.type == type) return upgrade;
+            }
+
+            throw new InvalidOperationException($"MetaConfig has no upgrade {type}.");
+        }
+
+        private void Commit()
+        {
+            _save.Save();
+            Changed?.Invoke();
+        }
+    }
+}

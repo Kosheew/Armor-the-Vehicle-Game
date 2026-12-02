@@ -1,0 +1,229 @@
+using System;
+using ArmorRush.Core;
+using ArmorRush.Meta;
+using ArmorRush.Services;
+using Cysharp.Threading.Tasks;
+using UnityEngine;
+
+namespace ArmorRush.Gameplay
+{
+    public enum GameState
+    {
+        Menu,
+        Playing,
+        Paused,
+        OutOfArmor,
+        Won
+    }
+
+    /// <summary>The rules of one run: state changes, rewards and the revive offer.</summary>
+    public class GameSession : IUpdatable
+    {
+        private const float DeathDelay = 1.2f;
+        private const float ReviveClearRadius = 35f;
+        private const float ReviveHealth = 0.5f;
+
+        private readonly TimerModel _timer;
+        private readonly EnemyManager _enemies;
+        private readonly Car _car;
+        private readonly RunStats _stats;
+        private readonly ProgressService _progress;
+        private readonly SoundService _sound;
+        private readonly HapticsService _haptics;
+
+        private readonly IRewardedAds _ads;
+        private readonly IAnalytics _analytics;
+
+        private float _deathTimer;
+        private bool _rewardPaid;
+        private bool _rewardDoubled;
+        private int _attempt;
+
+        public event Action<GameState> StateChanged;
+
+        /// <summary>The reward of a finished run grew after it was shown.</summary>
+        public event Action RewardChanged;
+
+        public GameState State { get; private set; } = GameState.Menu;
+        public int Level { get; private set; }
+        public int Reward { get; private set; }
+        public bool ReviveUsed { get; private set; }
+        public int ReviveCost => _progress.ReviveCost;
+        public bool ReviveByAd => _ads.IsReady;
+        public bool CanRevive => !ReviveUsed && (ReviveByAd || _progress.Coins >= ReviveCost);
+        public bool CanDoubleReward => State == GameState.Won && !_rewardDoubled && Reward > 0 && _ads.IsReady;
+
+        /// <summary>True while an ad is on screen: the run must not be left until it reports back.</summary>
+        public bool IsShowingAd { get; private set; }
+
+        public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
+            SoundService sound, HapticsService haptics, IRewardedAds ads, IAnalytics analytics)
+        {
+            _analytics = analytics;
+            _ads = ads;
+            _timer = timer;
+            _enemies = enemies;
+            _car = car;
+            _stats = stats;
+            _progress = progress;
+            _sound = sound;
+            _haptics = haptics;
+
+            Level = _progress.Level;
+            _timer.Completed += Win;
+        }
+
+        public void Play()
+        {
+            if (State != GameState.Menu) return;
+
+            _car.Invulnerable = false;
+            _timer.Start();
+            _attempt = _progress.RegisterAttempt(Level);
+            Track("level_start");
+            SetState(GameState.Playing);
+        }
+
+        public void Pause()
+        {
+            if (State != GameState.Playing || !_car.TargetAlive) return;
+
+            Time.timeScale = 0f;
+            SetState(GameState.Paused);
+        }
+
+        public void Resume()
+        {
+            if (State != GameState.Paused) return;
+
+            Time.timeScale = 1f;
+            SetState(GameState.Playing);
+        }
+
+        /// <summary>Continues a lost run: for a rewarded ad when there is one, otherwise for coins.</summary>
+        public void Revive()
+        {
+            if (State != GameState.OutOfArmor || ReviveUsed || IsShowingAd) return;
+
+            if (ReviveByAd) ShowAd("revive", ContinueRun).Forget();
+            else if (_progress.TrySpend(ReviveCost)) ContinueRun();
+        }
+
+        public void DoubleReward()
+        {
+            if (!CanDoubleReward || IsShowingAd) return;
+
+            ShowAd("double_reward", () =>
+            {
+                _rewardDoubled = true;
+                _progress.AddCoins(Reward);
+                Reward *= 2;
+                _sound.Play(SoundId.Coin);
+                _haptics.Play(HapticId.Success);
+                RewardChanged?.Invoke();
+            }).Forget();
+        }
+
+        private async UniTaskVoid ShowAd(string placement, Action reward)
+        {
+            IsShowingAd = true;
+            bool earned;
+            try
+            {
+                earned = await _ads.ShowAsync(placement);
+            }
+            finally
+            {
+                IsShowingAd = false;
+            }
+
+            if (earned) reward();
+        }
+
+        private void ContinueRun()
+        {
+            ReviveUsed = true;
+            Track("level_revive");
+            _deathTimer = 0;
+            _enemies.DespawnAround(_car.TargetPosition.position, ReviveClearRadius);
+            _car.Revive(ReviveHealth);
+            _car.Invulnerable = false;
+            _timer.Start();
+            SetState(GameState.Playing);
+        }
+
+        /// <summary>Pays whatever an unfinished run earned. Called before the scene is left.</summary>
+        public void Abandon()
+        {
+            if (State != GameState.Playing && State != GameState.Paused && State != GameState.OutOfArmor) return;
+
+            // A lost run was already reported as failed.
+            if (State != GameState.OutOfArmor) Track("level_abandon");
+            PayReward(false);
+        }
+
+        public void UpdateObject()
+        {
+            if (State != GameState.Playing) return;
+
+            if (_car.TargetAlive)
+            {
+                _timer.Update(Time.deltaTime);
+                return;
+            }
+
+            // Let the explosion play before the popup covers it.
+            _timer.Stop();
+            _deathTimer += Time.deltaTime;
+            if (_deathTimer < DeathDelay) return;
+
+            _car.Invulnerable = true;
+            _enemies.StopAll();
+            _sound.Play(SoundId.Lose);
+            _haptics.Play(HapticId.Failure);
+            Track("level_fail");
+            SetState(GameState.OutOfArmor);
+        }
+
+        private void Win()
+        {
+            if (State != GameState.Playing || !_car.TargetAlive) return;
+
+            _car.Invulnerable = true;
+            _enemies.StopAll();
+            PayReward(true);
+            Track("level_complete");
+            _sound.Play(SoundId.Win);
+            _haptics.Play(HapticId.Success);
+            SetState(GameState.Won);
+        }
+
+        /// <summary>Analytics must never break a run.</summary>
+        private void Track(string name)
+        {
+            try
+            {
+                _analytics.Track(name, ("level", Level), ("attempt", _attempt), ("time", Mathf.RoundToInt(_timer.Elapsed)),
+                    ("kills", _stats.Kills));
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[Analytics] {name} was lost: {exception.Message}");
+            }
+        }
+
+        private void PayReward(bool won)
+        {
+            if (_rewardPaid) return;
+
+            _rewardPaid = true;
+            Reward = _progress.FinishRun(Level, _stats.Kills, won);
+        }
+
+        private void SetState(GameState state)
+        {
+            State = state;
+            StateChanged?.Invoke(state);
+        }
+    }
+}

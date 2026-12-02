@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b42efc830b3146489d3ae7f4a797bfc, type: 3}
+  m_Name: SoundConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.SoundConfig
+  sounds:
+  - id: 0
+    clip: {fileID: 8300000, guid: 664c908a09bac8542a5336080cc483e5, type: 3}
+    volume: 0.6
+    minInterval: 0.05
+    pitchSpread: 0
+  - id: 1
+    clip: {fileID: 8300000, guid: cc8977aca531f734194010c2929e788b, type: 3}
+    volume: 0.25
+    minInterval: 0.08
+    pitchSpread: 0.08
+  - id: 2
+    clip: {fileID: 8300000, guid: 0e2fd5d0df6749c4b9d38decdf9d9bf6, type: 3}
+    volume: 0.35
+    minInterval: 0.06
+    pitchSpread: 0.12
+  - id: 3
+    clip: {fileID: 8300000, guid: 0b23e5b723cab7c47b8b9b30bbfd62ec, type: 3}
+    volume: 0.55
+    minInterval: 0.07
+    pitchSpread: 0.1
+  - id: 4
+    clip: {fileID: 8300000, guid: b1ac8dc83dfe27447ada189f7f91e893, type: 3}
+    volume: 0.8
+    minInterval: 0.12
+    pitchSpread: 0.08
+  - id: 5
+    clip: {fileID: 8300000, guid: 92fce29dfcd7b0a4e8a1f439a3130a9d, type: 3}
+    volume: 0.9
+    minInterval: 0.3
+    pitchSpread: 0
+  - id: 6
+    clip: {fileID: 8300000, guid: 5293f3ccee63884419fa9008a13379d9, type: 3}
+    volume: 0.8
+    minInterval: 0.5
+    pitchSpread: 0
+  - id: 7
+    clip: {fileID: 8300000, guid: ee6df751d4c43054ab02a61d5413b15b, type: 3}
+    volume: 0.8
+    minInterval: 0.5
+    pitchSpread: 0
+  - id: 8
+    clip: {fileID: 8300000, guid: b9325f84ef47fb44a970b5b89048bca5, type: 3}
+    volume: 0.7
+    minInterval: 0.05
+    pitchSpread: 0
+  music: {fileID: 8300000, guid: 755b20a45139d4b4295d8c5cd3f9d309, type: 3}
+  musicVolume: 0.35

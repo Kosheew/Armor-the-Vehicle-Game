@@ -1,0 +1,574 @@
+using ArmorRush.Gameplay;
+using ArmorRush.Infrastructure;
+using ArmorRush.Installers;
+using ArmorRush.Meta;
+using ArmorRush.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Zenject;
+using static ArmorRush.EditorTools.UIKit;
+
+namespace ArmorRush.EditorTools
+{
+    /// <summary>Rebuilds the UI of the game scene from the design. Hand edits under "UI" are overwritten.</summary>
+    public static class ArmorRushBuilder
+    {
+        private const string ScenePath = "Assets/Game/Scenes/Game.unity";
+        private const string BootPath = "Assets/Game/Scenes/Boot.unity";
+        private const string LoadingPath = "Assets/Game/Scenes/Loading.unity";
+        private const string ProjectContextPath = "Assets/Game/Resources/ProjectContext.prefab";
+
+        [MenuItem("Armor Rush/Rebuild UI")]
+        public static void Build()
+        {
+            // prefabs first: the scene and the rendered art are made from them
+            ModelBuilder.Build();
+            ZombieBuilder.Build();
+
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+
+            ConfigBuilder.CreateMissing();
+            ArtRenderer.RenderMissing();
+            CreateFont();
+
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == "UI" || root.name == "Game View" || root.GetComponent<EventSystem>() != null)
+                    Object.DestroyImmediate(root);
+            }
+
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(child.gameObject);
+            }
+
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            // The armor panel of the HUD replaces the bar that floated over the car.
+            var car = Object.FindFirstObjectByType<Car>(FindObjectsInactive.Include);
+            foreach (var canvas in car.GetComponentsInChildren<Canvas>(true)) canvas.gameObject.SetActive(false);
+
+            DressWorld();
+            var ui = BuildCanvas();
+            BuildGarageStage(car, ui.GetComponentInChildren<GarageScreen>(true));
+            var installer = Object.FindFirstObjectByType<GameSceneInstaller>(FindObjectsInactive.Include);
+            Set(installer, "ui", ui);
+            AddSceneContext(installer.gameObject, installer);
+            if (!installer.TryGetComponent(out SceneInitializator _)) installer.gameObject.AddComponent<SceneInitializator>();
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+
+            PlayerSettings.companyName = "Kosheew";
+            PlayerSettings.productName = "Armor Rush";
+            PlayerSettings.bundleVersion = "0.2.0";
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.kosheew.armorrush");
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.kosheew.armorrush");
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            BuildProjectContext();
+            BuildBootScene();
+            BuildLoadingScene();
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(BootPath, true),
+                new EditorBuildSettingsScene(LoadingPath, true),
+                new EditorBuildSettingsScene(ScenePath, true)
+            };
+            AssetDatabase.SaveAssets();
+            Debug.Log("[ArmorRush] UI rebuilt");
+        }
+
+        private static void DressWorld()
+        {
+            var haze = Hex("B992EE");
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = haze;
+            RenderSettings.fogStartDistance = 90f;
+            RenderSettings.fogEndDistance = 240f;
+
+            var camera = Camera.main;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = haze;
+        }
+
+        // A copy of the car without gameplay on it, filmed into the garage screen.
+        private static void BuildGarageStage(Car car, GarageScreen garage)
+        {
+            foreach (var root in car.gameObject.scene.GetRootGameObjects())
+            {
+                if (root.name == "Garage Stage") Object.DestroyImmediate(root);
+            }
+
+            var stage = new GameObject("Garage Stage");
+            stage.transform.position = new Vector3(600f, 0f, 0f);
+            var turntable = new GameObject("Turntable").transform;
+            turntable.SetParent(stage.transform, false);
+
+            var source = car.GetComponentInChildren<CarKit>(true).gameObject;
+            var model = Object.Instantiate(source, turntable);
+            model.name = "Preview Car";
+            model.transform.SetPositionAndRotation(
+                turntable.position + (source.transform.position - car.transform.position), source.transform.rotation);
+            model.transform.localScale = source.transform.lossyScale;
+            foreach (var behaviour in model.GetComponentsInChildren<Turret>(true)) Object.DestroyImmediate(behaviour);
+            foreach (var renderer in model.GetComponentsInChildren<ParticleSystem>(true))
+                Object.DestroyImmediate(renderer.gameObject);
+
+            var texturePath = "Assets/Game/Art/UI/GaragePreview.renderTexture";
+            var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(texturePath);
+            if (texture == null)
+            {
+                texture = new RenderTexture(1024, 768, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+                AssetDatabase.CreateAsset(texture, texturePath);
+            }
+
+            var camera = new GameObject("Preview Camera", typeof(Camera)).GetComponent<Camera>();
+            camera.transform.SetParent(stage.transform, false);
+            camera.transform.localPosition = new Vector3(-8.2f, 5.4f, 9.2f);
+            camera.transform.LookAt(stage.transform.position + new Vector3(0f, 1.35f, 0f));
+            camera.fieldOfView = 31f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.clear;
+            camera.farClipPlane = 60f;
+            camera.targetTexture = texture;
+
+            var screen = (RectTransform)garage.transform.Find("SafeArea");
+            var rect = At("LiveCar", screen, Pin.Middle, 90, 400, 1000, 750);
+            rect.SetSiblingIndex(screen.Find("Pedestal").GetSiblingIndex() + 1);
+            var image = rect.gameObject.AddComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+
+            var preview = rect.gameObject.AddComponent<GaragePreview>();
+            Set(preview, "stage", stage);
+            Set(preview, "turntable", turntable);
+            Set(preview, "kit", model.GetComponent<CarKit>());
+            Set(garage, "preview", preview);
+            stage.SetActive(false);
+        }
+
+        private static void BuildProjectContext()
+        {
+            var root = new GameObject("ProjectContext");
+            var context = root.AddComponent<ProjectContext>();
+            context.Installers = new MonoInstaller[]
+            {
+                Installer<ServicesInstaller>(root.transform),
+                Installer<AppFlowInstaller>(root.transform),
+                Installer<GameFlowStateMachineInstaller>(root.transform)
+            };
+            PrefabUtility.SaveAsPrefabAsset(root, ProjectContextPath);
+            Object.DestroyImmediate(root);
+        }
+
+        private static T Installer<T>(Transform parent) where T : MonoInstaller
+        {
+            var go = new GameObject(typeof(T).Name);
+            go.transform.SetParent(parent, false);
+            return go.AddComponent<T>();
+        }
+
+        private static void AddSceneContext(GameObject go, params MonoInstaller[] installers)
+        {
+            if (!go.TryGetComponent(out SceneContext context)) context = go.AddComponent<SceneContext>();
+            context.Installers = installers;
+            EditorUtility.SetDirty(context);
+        }
+
+        // Without a SceneContext in the first scene the ProjectContext is never built.
+        private static void BuildBootScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camera = new GameObject("Boot Camera", typeof(Camera)).GetComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Hex("1E1188");
+            camera.cullingMask = 0;
+            camera.depth = -100;
+
+            AddSceneContext(new GameObject("SceneContext"));
+            var bootstrap = new GameObject("Bootstrap").AddComponent<Bootstrap>();
+            Set(bootstrap, "bootCamera", camera);
+            EditorSceneManager.SaveScene(scene, BootPath);
+        }
+
+        private static void BuildLoadingScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var canvas = CreateCanvas("LoadingCanvas", 100);
+            BuildLoading(canvas.transform);
+            EditorSceneManager.SaveScene(scene, LoadingPath);
+        }
+
+        private static GameObject CreateCanvas(string name, int order)
+        {
+            var go = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            go.layer = LayerMask.NameToLayer("UI");
+
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = order;
+            canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal |
+                                              AdditionalCanvasShaderChannels.Tangent;
+
+            var scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(Width, Height);
+            // Expand: shorter (tablet) and narrower screens both keep the whole design on screen.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            return go;
+        }
+
+        private static UIRoot BuildCanvas()
+        {
+            var go = CreateCanvas("UI", 0);
+            var root = go.AddComponent<UIRoot>();
+            var damage = BuildDamageNumbers(go.transform);
+            Set(root, "damageNumbers", damage);
+            Set(root, "hud", BuildHud(go.transform));
+            Set(root, "menu", BuildMenu(go.transform));
+            Set(root, "garage", BuildGarage(go.transform));
+            Set(root, "win", BuildWin(go.transform));
+            Set(root, "outOfArmor", BuildOutOfArmor(go.transform));
+            Set(root, "settings", BuildSettings(go.transform));
+            return root;
+        }
+
+        // A view is a full screen root; its background bleeds past the safe area, its content stays inside.
+        private static T View<T>(string name, Transform parent, out RectTransform safe, Color? dim = null, string background = null)
+            where T : UIView
+        {
+            var rect = Stretch(name, parent);
+            var view = rect.gameObject.AddComponent<T>();
+
+            if (dim.HasValue) Picture(Stretch("Dim", rect), Sprite("white"), true).color = dim.Value;
+            if (background != null) Picture(Stretch("Background", rect), Sprite(background), true);
+
+            safe = Stretch("SafeArea", rect);
+            safe.gameObject.AddComponent<SafeArea>();
+            rect.gameObject.SetActive(false);
+            return view;
+        }
+
+        private static readonly Color Dim = new Color(0.027f, 0.027f, 0.1f, 0.82f);
+
+        private static TMP_Text CoinPlate(Transform safe, float x, float y)
+        {
+            var root = At("CoinPlate", safe, Pin.Top, x, y, 340, 130);
+            Skin(Box("Plate", root, 50, 18, 286, 94), "coin_plate");
+            var text = Caption(root, "Coins", 140, 22, 180, 86, "0", 54);
+            Skin(Box("Coin", root, 0, 0, 130, 130), "coin");
+            return text;
+        }
+
+        private static Button RoundButton(Transform safe, string name, Pin pin, float x, float y, string icon)
+        {
+            var image = Skin(At(name, safe, pin, x, y, 170, 170), "btn_round");
+            Skin(Box("Icon", image.transform, 37, 37, 96, 96), icon);
+            return Button(image);
+        }
+
+        private static Button CloseButton(Transform parent, float x, float y)
+        {
+            return Button(Skin(Box("Close", parent, x, y, 150, 150), "btn_close"));
+        }
+
+        private static DifficultyBadge Badge(Transform parent, float x, float y, float w)
+        {
+            var image = Skin(Box("Difficulty", parent, x, y, w, 84), "pill_hard");
+            var label = Caption(image.transform, "Label", 20, 0, w - 40, 84, "HARD", 44);
+            var badge = image.gameObject.AddComponent<DifficultyBadge>();
+            Set(badge, "background", image);
+            Set(badge, "label", label);
+            Set(badge, "hard", Sprite("pill_hard"));
+            Set(badge, "superHard", Sprite("pill_super"));
+            return badge;
+        }
+
+        private static void Art(Transform parent, Pin pin, string name, float x, float y, float size)
+        {
+            var sprite = ArtSprite(name);
+            if (sprite != null) Picture(At(name, parent, pin, x, y, size, size), sprite).preserveAspect = true;
+        }
+
+        private static MainMenuScreen BuildMenu(Transform canvas)
+        {
+            var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe, background: "white");
+            var backdrop = view.transform.Find("Background").GetComponent<Image>();
+            backdrop.sprite = ArtSprite("road");
+            Envelope(backdrop);
+            var shade = Stretch("Vignette", view.transform);
+            Picture(shade, Sprite("vignette")).color = new Color(1f, 1f, 1f, 0.7f);
+            shade.SetSiblingIndex(1);
+
+            Set(view, "coinsText", CoinPlate(safe, 60, 170));
+            Set(view, "settingsButton", RoundButton(safe, "Settings", Pin.Top, 960, 150, "icon_gear"));
+
+            if (ArtSprite("logo") != null) Art(safe, Pin.Top, "logo", 239, 330, 700);
+            else
+            {
+                var logo = At("Logo", safe, Pin.Top, 89, 390, 1000, 460);
+                Caption(logo, "Armor", 0, 0, 1000, 240, "ARMOR", 230, Hex("FFE14A"));
+                Caption(logo, "Rush", 0, 210, 1000, 250, "RUSH", 250, Hex("FF8A1A"));
+            }
+
+            Art(safe, Pin.Middle, "car", 239, 870, 700);
+
+            Set(view, "garageButton", Card(safe, "Garage", 70, "card_garage", "btn_card_blue", "GARAGE", out _));
+            Set(view, "dailyButton", Card(safe, "Daily", 769, "card_daily", "btn_card_yellow", "+50", out var daily));
+            Set(view, "dailyText", daily);
+
+            Skin(At("PlayBase", safe, Pin.Bottom, 219, 2060, 740, 236), "play_base");
+            var play = TextButton(At("Play", safe, Pin.Bottom, 256, 2048, 667, 216), "btn_level", "LEVEL 1", 108, out var level);
+            Set(view, "playButton", play);
+            play.gameObject.AddComponent<UIPulse>();
+            Set(view, "levelText", level);
+            Set(view, "difficulty", Badge(At("BadgeSlot", safe, Pin.Bottom, 437, 1978, 304, 84), 0, 0, 304));
+            return view;
+        }
+
+        private static Button Card(Transform safe, string name, float x, string card, string buttonSprite, string text,
+            out TMP_Text label)
+        {
+            var image = Skin(At(name, safe, Pin.Bottom, x, 1530, 340, 434), card);
+            var pill = Skin(Box("Pill", image.transform, 24, 300, 292, 100), buttonSprite);
+            label = Caption(pill.transform, "Label", 14, -4, 264, 100, text, 48);
+            label.fontSharedMaterial = Outline(buttonSprite == "btn_card_blue" ? "0A4FA8" : "8A4A00");
+            return Button(image);
+        }
+
+        /// <summary>Fills the parent and keeps the picture's proportions, cropping what does not fit.</summary>
+        private static void Envelope(Image image)
+        {
+            var fitter = image.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+        }
+
+        private static HudScreen BuildHud(Transform canvas)
+        {
+            var view = View<HudScreen>("gameplay_screen", canvas, out var safe);
+
+            Set(view, "pauseButton", RoundButton(safe, "Pause", Pin.Top, 50, 170, "icon_pause"));
+            Set(view, "coinsText", CoinPlate(safe, 800, 190));
+
+            var plaque = Skin(At("TimePlaque", safe, Pin.Top, 429, 150, 320, 260), "time_plaque").transform;
+            Caption(plaque, "Title", 0, 22, 320, 60, "TIME", 50);
+            Set(view, "timeText", Caption(plaque, "Value", 0, 80, 320, 160, "30", 130));
+
+            var zone = At("SafeZone", safe, Pin.Top, 150, 470, 880, 76);
+            Skin(zone, "bar_safe");
+            Set(view, "safeZoneFill", Fill("Fill", zone, "fill_safe", 10));
+            Set(view, "safeZoneText", Label(Stretch("Text", zone), "SAFE ZONE 0%", 40));
+
+            var hint = At("AimHint", safe, Pin.Bottom, 89, 2030, 1000, 80);
+            Label(hint, "Drag to aim the turret", 48);
+            Set(view, "aimHint", hint.gameObject);
+
+            var panel = Skin(At("ArmorPanel", safe, Pin.Bottom, 90, 2130, 1000, 200), "armor_panel").transform;
+            Caption(panel, "Title", 50, 22, 400, 70, "ARMOR", 54, align: TextAlignmentOptions.Left);
+            Set(view, "armorText", Caption(panel, "Value", 450, 22, 500, 70, "150 / 150", 54, align: TextAlignmentOptions.Right));
+            var bar = Box("Bar", panel, 46, 106, 908, 62);
+            Skin(bar, "bar_armor");
+            Set(view, "armorFill", Fill("Fill", bar, "fill_armor", 8));
+            return view;
+        }
+
+        private static DamageNumbers BuildDamageNumbers(Transform canvas)
+        {
+            var root = Stretch("DamageNumbers", canvas);
+            var numbers = root.gameObject.AddComponent<DamageNumbers>();
+            var labels = new Object[12];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var rect = Node("Damage", root);
+                rect.sizeDelta = new Vector2(220, 90);
+                labels[i] = Label(rect, "-20", 72, Hex("FFD43A"));
+                rect.gameObject.SetActive(false);
+            }
+
+            Set(numbers, "labels", labels);
+            return numbers;
+        }
+
+        private static RectTransform Popup(Transform safe, string sprite, float y, float height, string title, out TMP_Text titleText)
+        {
+            var popup = At("Popup", safe, Pin.Middle, 56, y, 1067, height);
+            Picture(popup, Sprite(sprite), true).rectTransform.sizeDelta = new Vector2(1067, height + 20);
+            var ribbon = Skin(Box("Ribbon", popup, 130, -96, 808, 190), "ribbon").transform;
+            titleText = Caption(ribbon, "Title", 40, 0, 728, 190, title, 92, Hex("5A2410"));
+            titleText.fontSharedMaterial = Outline("FFFFFF");
+            return popup;
+        }
+
+        private static SettingsPopup BuildSettings(Transform canvas)
+        {
+            var view = View<SettingsPopup>("setting_popup", canvas, out var safe, Dim);
+            var popup = Popup(safe, "popup_settings", 640, 1230, "PAUSED", out var title);
+            Set(view, "popPanel", popup);
+            Set(view, "titleText", title);
+            Set(view, "closeButton", CloseButton(popup, 940, -60));
+
+            var inner = Skin(Box("Inner", popup, 70, 150, 927, 680), "inner_settings").transform;
+            Set(view, "soundToggle", Row(inner, 0, "Sound"));
+            Set(view, "musicToggle", Row(inner, 1, "Music"));
+            Set(view, "vibrationToggle", Row(inner, 2, "Haptic"));
+
+            Set(view, "homeButton", TextButton(Box("Home", popup, 90, 900, 410, 180), "btn_home", "HOME", 68, out _));
+            Set(view, "continueButton", TextButton(Box("Continue", popup, 567, 900, 410, 180), "btn_continue", "CONTINUE", 62, out _));
+            Set(view, "versionText", Caption(popup, "Version", 233, 1120, 600, 60, "Version", 40));
+            return view;
+        }
+
+        private static SettingToggle Row(Transform inner, int index, string name)
+        {
+            var row = Skin(Box(name, inner, 40, 60 + index * 200, 847, 160), "row_setting").transform;
+            Caption(row, "Name", 175, 30, 380, 100, name, 66, align: TextAlignmentOptions.Left);
+            Skin(Box("Icon", row, 46, 30, 96, 96), name == "Sound" ? "icon_sound" : name == "Music" ? "icon_music" : "icon_haptic");
+
+            var track = Skin(Box("Toggle", row, 575, 24, 234, 112), "toggle_on");
+            var knob = Box("Knob", track.transform, 71, 10, 92, 92);
+            knob.anchorMin = knob.anchorMax = new Vector2(0.5f, 0.5f);
+            knob.anchoredPosition = new Vector2(60, 0);
+            Picture(knob, Sprite("knob"));
+
+            var toggle = track.gameObject.AddComponent<SettingToggle>();
+            Set(toggle, "button", Button(track));
+            Set(toggle, "track", track);
+            Set(toggle, "knob", knob);
+            Set(toggle, "onSprite", Sprite("toggle_on"));
+            Set(toggle, "offSprite", Sprite("toggle_off"));
+            return toggle;
+        }
+
+        private static WinOverlay BuildWin(Transform canvas)
+        {
+            var view = View<WinOverlay>("win_overlay", canvas, out var safe, Dim);
+            Set(view, "coinsText", CoinPlate(safe, 60, 170));
+            var rays = At("Rays", safe, Pin.Middle, -133, 460, 1446, 1373);
+            Picture(rays, Sprite("rays"));
+            rays.gameObject.AddComponent<UISpin>();
+            Picture(Stretch("Confetti", safe), Sprite("confetti"));
+            Picture(At("Title", safe, Pin.Middle, 69, 520, 1040, 281), Sprite("you_win"));
+            Skin(At("Coins", safe, Pin.Middle, 230, 830, 720, 620), "coins_pile");
+            Set(view, "rewardText", Label(At("Reward", safe, Pin.Middle, 189, 1480, 800, 180), "+90", 150, Hex("FFE14A")));
+
+            Set(view, "homeButton", TextButton(At("Home", safe, Pin.Top, 799, 175, 330, 130), "btn_next", "HOME", 52, out _));
+            view.transform.Find("SafeArea/Home").GetComponent<Image>().sprite = Sprite("btn_wide_blue");
+            var claim = TextButton(At("Claim", safe, Pin.Bottom, 264, 1730, 650, 200), "btn_wide_blue", "AD  CLAIM X2", 68, out _);
+            Set(view, "claimButton", claim);
+            view.transform.Find("SafeArea/Home/Label").GetComponent<TMP_Text>().fontSharedMaterial = Outline("0A4FA8");
+            Set(view, "nextButton", TextButton(At("Next", safe, Pin.Bottom, 264, 2040, 650, 200), "btn_next", "LEVEL 2", 86, out var next));
+            Set(view, "nextText", next);
+            view.transform.Find("SafeArea/Next").gameObject.AddComponent<UIPulse>();
+            Set(view, "difficulty", Badge(At("BadgeSlot", safe, Pin.Bottom, 390, 1975, 400, 84), 0, 0, 400));
+            return view;
+        }
+
+        private static OutOfArmorPopup BuildOutOfArmor(Transform canvas)
+        {
+            var view = View<OutOfArmorPopup>("out_of_armor_popup", canvas, out var safe, Dim);
+            Set(view, "coinsText", CoinPlate(safe, 60, 170));
+            var popup = Popup(safe, "popup_wrecked", 620, 1360, "WRECKED!", out _);
+            Set(view, "popPanel", popup);
+
+            var inner = Skin(Box("Inner", popup, 70, 150, 927, 730), "inner_wrecked").transform;
+            var zombie = ArtSprite("zombie");
+            if (zombie != null) Picture(Box("Zombie", inner, 264, 20, 400, 400), zombie).preserveAspect = true;
+            Set(view, "survivedText", Caption(inner, "Survived", 40, 440, 847, 80, "You survived 0 / 30 s", 58));
+            var bar = Box("Bar", inner, 110, 550, 707, 70);
+            Skin(bar, "bar_wrecked");
+            Set(view, "progressFill", Fill("Fill", bar, "fill_wrecked", 10));
+            Set(view, "cheerText", Caption(inner, "Cheer", 40, 640, 847, 64, "So close to the safe zone!", 44, Hex("7CFF4A")));
+
+            Set(view, "reviveButton", TextButton(Box("Revive", popup, 233, 920, 600, 180), "btn_wide_blue", "REVIVE", 68, out var revive));
+            Set(view, "reviveText", revive);
+            Set(view, "retryButton", TextButton(Box("Retry", popup, 233, 1135, 600, 160), "btn_wide_green", "RETRY", 72, out _));
+            Set(view, "homeButton", TextButton(At("Home", safe, Pin.Bottom, 384, 2120, 410, 180), "btn_home", "HOME", 68, out _));
+            return view;
+        }
+
+        private static GarageScreen BuildGarage(Transform canvas)
+        {
+            var view = View<GarageScreen>("garage_screen", canvas, out var safe, background: "bg_screen");
+
+            Skin(At("Header", safe, Pin.Top, 0, -20, 1179, 400), "header");
+            Caption(At("Title", safe, Pin.Top, 390, 215, 520, 110), "Text", 0, 0, 520, 110, "GARAGE", 80);
+            Set(view, "coinsText", CoinPlate(safe, 50, 210));
+            var close = Skin(At("Close", safe, Pin.Top, 980, 205, 150, 150), "btn_close");
+            Set(view, "closeButton", Button(close));
+
+            // The car area gives way on short screens: it hangs from the middle, the rows from the bottom.
+            Picture(At("Glow", safe, Pin.Middle, 140, 520, 900, 640), Sprite("glow"));
+            Skin(At("Pedestal", safe, Pin.Middle, 210, 930, 760, 200), "pedestal");
+
+            var rows = new Object[]
+            {
+                UpgradeCard(safe, 0, UpgradeType.Damage, "Turret Damage", "tile_red"),
+                UpgradeCard(safe, 1, UpgradeType.FireRate, "Fire Rate", "tile_yellow"),
+                UpgradeCard(safe, 2, UpgradeType.Armor, "Armor", "tile_green"),
+                UpgradeCard(safe, 3, UpgradeType.CoinBonus, "Coin Bonus", "tile_purple")
+            };
+            Set(view, "rows", rows);
+            return view;
+        }
+
+        private static UpgradeRow UpgradeCard(Transform safe, int index, UpgradeType type, string name, string tile)
+        {
+            var card = Skin(At(name, safe, Pin.Bottom, 50, 1190 + index * 292, 1079, 260), "row_upgrade").transform;
+            var icon = Skin(Box("Tile", card, 36, 40, 176, 176), tile).transform;
+            var level = Caption(icon, "Level", 10, 40, 156, 96, "LV 0", 48);
+            Caption(card, "Name", 245, 20, 480, 74, name, 52, align: TextAlignmentOptions.Left);
+            var value = Caption(card, "Value", 245, 96, 480, 60, "", 38, Hex("7CFF4A"), TextAlignmentOptions.Left);
+            var bar = Box("Bar", card, 245, 170, 440, 52);
+            Skin(bar, "bar_row");
+            var fill = Fill("Fill", bar, "fill_row", 6);
+            var buy = TextButton(Box("Buy", card, 735, 55, 306, 140), "btn_price", "0", 60, out var cost);
+
+            var row = card.gameObject.AddComponent<UpgradeRow>();
+            Set(row, "type", (int)type);
+            Set(row, "levelText", level);
+            Set(row, "valueText", value);
+            Set(row, "costText", cost);
+            Set(row, "progressFill", fill);
+            Set(row, "buyButton", buy);
+            return row;
+        }
+
+        private static LoadingScreen BuildLoading(Transform canvas)
+        {
+            var root = Stretch("loading_screen", canvas);
+            var view = root.gameObject.AddComponent<LoadingScreen>();
+            Picture(Stretch("Background", root), Sprite("bg_loading"), true);
+            var safe = Stretch("SafeArea", root);
+            safe.gameObject.AddComponent<SafeArea>();
+
+            var places = new[] { new Vector3(-30, 300, 300), new Vector3(950, 700, 260), new Vector3(60, 1500, 200),
+                new Vector3(900, 1700, 330), new Vector3(120, 2250, 150) };
+            foreach (var place in places)
+                Picture(At("Gear", safe, Pin.Middle, place.x, place.y, place.z, place.z), Sprite("gear_bg"));
+
+            if (ArtSprite("logo") != null) Art(safe, Pin.Middle, "logo", 139, 260, 900);
+            else
+            {
+                var logo = At("Logo", safe, Pin.Middle, 89, 420, 1000, 520);
+                Caption(logo, "Armor", 0, 0, 1000, 260, "ARMOR", 240, Hex("FFE14A"));
+                Caption(logo, "Rush", 0, 240, 1000, 280, "RUSH", 270, Hex("FF8A1A"));
+            }
+
+            Picture(At("Glow", safe, Pin.Middle, 190, 1300, 800, 480), Sprite("glow"));
+            Art(safe, Pin.Middle, "car", 239, 1050, 700);
+            Label(At("Loading", safe, Pin.Bottom, 189, 1850, 800, 110), "Loading..", 84);
+            var bar = At("Bar", safe, Pin.Bottom, 82, 2004, 1014, 134);
+            Skin(bar, "bar_loading");
+            Set(view, "barFill", Fill("Fill", bar, "fill_loading", 22));
+            return view;
+        }
+    }
+}
