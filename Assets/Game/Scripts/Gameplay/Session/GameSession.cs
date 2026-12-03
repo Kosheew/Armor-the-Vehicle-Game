@@ -28,8 +28,8 @@ namespace ArmorRush.Gameplay
         private readonly Car _car;
         private readonly RunStats _stats;
         private readonly ProgressService _progress;
-        private readonly SoundService _sound;
-        private readonly HapticsService _haptics;
+        private readonly ISoundService _sound;
+        private readonly IVibrationService _vibration;
 
         private readonly IRewardedAds _ads;
         private readonly IAnalytics _analytics;
@@ -57,7 +57,7 @@ namespace ArmorRush.Gameplay
         public bool IsShowingAd { get; private set; }
 
         public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
-            SoundService sound, HapticsService haptics, IRewardedAds ads, IAnalytics analytics)
+            ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics)
         {
             _analytics = analytics;
             _ads = ads;
@@ -67,7 +67,7 @@ namespace ArmorRush.Gameplay
             _stats = stats;
             _progress = progress;
             _sound = sound;
-            _haptics = haptics;
+            _vibration = vibration;
 
             Level = _progress.Level;
             _timer.Completed += Win;
@@ -119,7 +119,7 @@ namespace ArmorRush.Gameplay
                 _progress.AddCoins(Reward);
                 Reward *= 2;
                 _sound.Play(SoundId.Coin);
-                _haptics.Play(HapticId.Success);
+                _vibration.Play(VibrationId.Coin);
                 RewardChanged?.Invoke();
             }).Forget();
         }
@@ -179,8 +179,9 @@ namespace ArmorRush.Gameplay
 
             _car.Invulnerable = true;
             _enemies.StopAll();
+            _sound.Duck(0.2f, 2.5f);
             _sound.Play(SoundId.Lose);
-            _haptics.Play(HapticId.Failure);
+            _vibration.Play(VibrationId.Failure);
             Track("level_fail");
             SetState(GameState.OutOfArmor);
         }
@@ -193,8 +194,9 @@ namespace ArmorRush.Gameplay
             _enemies.StopAll();
             PayReward(true);
             Track("level_complete");
+            _sound.Duck(0.15f, 3f);
             _sound.Play(SoundId.Win);
-            _haptics.Play(HapticId.Success);
+            _vibration.Play(VibrationId.Triumph);
             SetState(GameState.Won);
         }
 

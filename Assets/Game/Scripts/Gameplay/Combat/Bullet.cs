@@ -1,58 +1,87 @@
-using ArmorRush.Core;
+using ArmorRush.Services;
 using UnityEngine;
+using Zenject;
 
 namespace ArmorRush.Gameplay
 {
+    /// <summary>
+    /// Flies by sweeping a sphere over the ground it covers in a frame: a fast bullet cannot skip through a
+    /// zombie between physics steps, and the thickness forgives an aim that is nearly right.
+    /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class Bullet : MonoBehaviour, IPooledObject
     {
+        private const float Radius = 0.55f;
+
+        private static readonly RaycastHit[] Hits = new RaycastHit[16];
+
         [SerializeField] private BulletSettings bulletSettings;
 
-        private Rigidbody _rb;
-        private CustomPool<Bullet> _objectPool;
-        private bool _isReleased;
+        private IPoolService _pools;
+        private Vector3 _direction;
+        private float _life;
         private int _damage;
 
         public int BaseDamage => bulletSettings.Damage;
 
-        public void SetPool<T>(CustomPool<T> pool) where T : Component
+        [Inject]
+        public void Construct(IPoolService pools)
         {
-            if (_objectPool != null) return;
-            _rb = GetComponent<Rigidbody>();
-            _objectPool = pool as CustomPool<Bullet>;
+            _pools = pools;
+            GetComponent<Rigidbody>().isKinematic = true;
+            foreach (var shape in GetComponentsInChildren<Collider>(true)) shape.enabled = false;
         }
 
         public void Launch(Vector3 direction, float damageMultiplier)
         {
-            _isReleased = false;
+            _direction = direction.normalized;
             _damage = Mathf.RoundToInt(bulletSettings.Damage * damageMultiplier);
-            _rb.linearVelocity = direction * bulletSettings.BulletSpeed;
-
-            Invoke(nameof(ReturnToPool), bulletSettings.ReturnTimePool);
+            _life = bulletSettings.ReturnTimePool;
         }
 
-        private void ReturnToPool()
+        public void OnSpawned()
         {
-            if (_isReleased) return;
-
-            _isReleased = true;
-            _rb.linearVelocity = Vector3.zero;
-            _objectPool.Release(this);
+            foreach (var trail in GetComponentsInChildren<TrailRenderer>(true)) trail.Clear();
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            // One bullet, one hit: several triggers can fire in the same physics step.
-            if (_isReleased || other.TryGetComponent(out Car _)) return;
+        public void OnDespawned() => _life = 0f;
 
-            if (other.TryGetComponent(out IDamageable damageable))
+        private void Update()
+        {
+            if (_life <= 0f) return;
+
+            _life -= Time.deltaTime;
+            float step = bulletSettings.BulletSpeed * Time.deltaTime;
+
+            if (TryHit(step, out var target))
             {
-                damageable.TakeDamage(_damage);
+                _pools.Despawn(this);
+                target.TakeDamage(_damage);
+                return;
             }
 
-            ReturnToPool();
+            transform.position += _direction * step;
+            if (_life <= 0f) _pools.Despawn(this);
         }
 
-        private void OnDisable() => CancelInvoke();
+        // The nearest zombie on the way; everything else is flown past.
+        private bool TryHit(float distance, out Enemy target)
+        {
+            target = null;
+            float nearest = float.MaxValue;
+            int count = Physics.SphereCastNonAlloc(transform.position, Radius, _direction, Hits, distance, ~0,
+                QueryTriggerInteraction.Collide);
+
+            for (int i = 0; i < count; i++)
+            {
+                if (Hits[i].distance >= nearest) continue;
+                if (!Hits[i].collider.TryGetComponent(out Enemy enemy)) continue;
+
+                nearest = Hits[i].distance;
+                target = enemy;
+            }
+
+            return target != null;
+        }
     }
 }

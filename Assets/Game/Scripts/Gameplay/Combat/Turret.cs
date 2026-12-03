@@ -8,6 +8,9 @@ namespace ArmorRush.Gameplay
     public class Turret : MonoBehaviour, IUpdatable
     {
         private const float MaxAimAngle = 80f;
+        // A zombie this close to the aimed direction pulls the barrel onto itself.
+        private const float AssistAngle = 7f;
+        private const float AssistRange = 75f;
 
         [SerializeField] private TurretSettings turretSettings;
         [SerializeField] private Transform muzzlePoint;
@@ -16,18 +19,19 @@ namespace ArmorRush.Gameplay
         private Plane _aimPlane;
         private float _muzzleYawOffset;
         private float _cooldownCounter;
+        private float _aimYaw;
 
-        private CustomPool<Bullet> _bulletPool;
+        private IPoolService _pools;
         private ITouchHandler _touchHandler;
         private RunModifiers _run;
-        private SoundService _sound;
+        private ISoundService _sound;
 
         public float BaseCooldown => turretSettings.Cooldown;
 
         [Inject]
-        public void Construct(CustomPool<Bullet> bulletPool, ITouchHandler touchHandler, RunModifiers run, SoundService sound)
+        public void Construct(IPoolService pools, ITouchHandler touchHandler, RunModifiers run, ISoundService sound)
         {
-            _bulletPool = bulletPool;
+            _pools = pools;
             _touchHandler = touchHandler;
             _run = run;
             _sound = sound;
@@ -43,15 +47,22 @@ namespace ArmorRush.Gameplay
 
         public void UpdateObject()
         {
-            if (_touchHandler.IsTouchActive())
-            {
-                AimAt(_touchHandler.GetTouchPosition());
-            }
+            if (_touchHandler.IsTouchActive()) ReadAim(_touchHandler.GetTouchPosition());
 
+            TurnTo(Assist(_aimYaw), turretSettings.TurnSpeed);
             Shoot();
         }
 
-        private void AimAt(Vector2 screenPosition)
+        /// <summary>Idle movement while the car waits in the menu.</summary>
+        public void LookAround() => TurnTo(Mathf.Sin(Time.time * 0.6f) * 30f, 2f);
+
+        public void Center()
+        {
+            _aimYaw = 0f;
+            TurnTo(0f, 5f);
+        }
+
+        private void ReadAim(Vector2 screenPosition)
         {
             Ray ray = _mainCamera.ScreenPointToRay(screenPosition);
             if (!_aimPlane.Raycast(ray, out float distance)) return;
@@ -59,9 +70,34 @@ namespace ArmorRush.Gameplay
             Vector3 direction = Flat(ray.GetPoint(distance) - transform.position);
             if (direction.sqrMagnitude < 0.01f) return;
 
-            float yaw = Mathf.Clamp(Vector3.SignedAngle(Vector3.forward, direction, Vector3.up), -MaxAimAngle, MaxAimAngle);
+            _aimYaw = Mathf.Clamp(Yaw(direction), -MaxAimAngle, MaxAimAngle);
+        }
+
+        private float Assist(float yaw)
+        {
+            float best = AssistAngle;
+            float result = yaw;
+
+            foreach (var enemy in _pools.GetActive(PoolKeys.Enemy))
+            {
+                Vector3 offset = Flat(enemy.transform.position - transform.position);
+                if (offset.z <= 0f || offset.sqrMagnitude > AssistRange * AssistRange) continue;
+
+                float candidate = Yaw(offset);
+                float difference = Mathf.Abs(Mathf.DeltaAngle(yaw, candidate));
+                if (difference >= best) continue;
+
+                best = difference;
+                result = Mathf.Clamp(candidate, -MaxAimAngle, MaxAimAngle);
+            }
+
+            return result;
+        }
+
+        private void TurnTo(float yaw, float speed)
+        {
             Quaternion target = Quaternion.Euler(0, yaw - _muzzleYawOffset, 0);
-            transform.rotation = Quaternion.Lerp(transform.rotation, target, turretSettings.TurnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Lerp(transform.rotation, target, speed * Time.deltaTime);
         }
 
         private void Shoot()
@@ -69,12 +105,15 @@ namespace ArmorRush.Gameplay
             _cooldownCounter += Time.deltaTime;
             if (_cooldownCounter < turretSettings.Cooldown / _run.FireRate) return;
 
-            Bullet bullet = _bulletPool.Get();
-            bullet.transform.position = muzzlePoint.position;
-            bullet.Launch(muzzlePoint.forward, _run.Damage);
+            Vector3 forward = Flat(muzzlePoint.forward).normalized;
+            var rotation = Quaternion.LookRotation(forward);
+            _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, rotation).Launch(forward, _run.Damage);
+            _pools.Spawn<PooledFx>(PoolKeys.MuzzleFx, muzzlePoint.position, rotation);
             _sound.Play(SoundId.Shot);
             _cooldownCounter = 0;
         }
+
+        private static float Yaw(Vector3 direction) => Vector3.SignedAngle(Vector3.forward, direction, Vector3.up);
 
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
     }

@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 576da3f27fa544e6ade5cc87c5f63eef, type: 3}
   m_Name: Turret Settings
   m_EditorClassIdentifier: 
-  cooldown: 0.3
+  cooldown: 0.22
   turnSpeed: 15

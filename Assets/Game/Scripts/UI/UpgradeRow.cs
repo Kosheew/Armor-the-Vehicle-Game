@@ -16,7 +16,28 @@ namespace ArmorRush.UI
         [SerializeField] private Image progressFill;
         [SerializeField] private Button buyButton;
 
+        private const float CelebrateTime = 0.32f;
+
+        private float _celebrate = 1f;
+
         public void Bind(Action<UpgradeType> buy) => buyButton.onClick.AddListener(() => buy(type));
+
+        /// <summary>A short swell of the card that was just paid for.</summary>
+        public void Celebrate() => _celebrate = 0f;
+
+        private void Update()
+        {
+            if (_celebrate >= 1f) return;
+
+            _celebrate = Mathf.Min(1f, _celebrate + Time.unscaledDeltaTime / CelebrateTime);
+            transform.localScale = Vector3.one * (1f + Mathf.Sin(_celebrate * Mathf.PI) * 0.06f);
+        }
+
+        private void OnDisable()
+        {
+            _celebrate = 1f;
+            transform.localScale = Vector3.one;
+        }
 
         public void Refresh(ProgressService progress, GarageStats stats)
         {

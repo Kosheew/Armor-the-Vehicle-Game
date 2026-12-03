@@ -10,6 +10,9 @@ namespace ArmorRush.UI
     /// <summary>Shows the screen that matches the session state and routes the buttons and Android Back.</summary>
     public class UIRoot : MonoBehaviour
     {
+        private const float GaragePushTime = 0.55f;
+        private const float ArrivalTime = 1.2f;
+
         [SerializeField] private MainMenuScreen menu;
         [SerializeField] private HudScreen hud;
         [SerializeField] private DamageNumbers damageNumbers;
@@ -17,40 +20,53 @@ namespace ArmorRush.UI
         [SerializeField] private WinOverlay win;
         [SerializeField] private OutOfArmorPopup outOfArmor;
         [SerializeField] private GarageScreen garage;
+        [SerializeField] private GarageDoor door;
 
         private GameFlowStateMachine _flow;
         private ProgressService _progress;
-        private SoundService _sound;
-        private HapticsService _haptics;
+        private ISoundService _sound;
+        private IVibrationService _vibration;
         private GarageStats _garageStats;
         private GameSession _session;
         private Car _car;
         private RunStats _stats;
         private TimerModel _timer;
+        private RunIntro _intro;
+        private RunModifiers _run;
+        private CameraRig _camera;
+        private CarKit _kit;
 
         [Inject]
-        public void Construct(GameFlowStateMachine flow, ProgressService progress, SoundService sound, HapticsService haptics,
-            GameSession session, Car car, RunStats stats, TimerModel timer, GarageStats garageStats)
+        public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
+            IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
+            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig)
         {
             _flow = flow;
             _progress = progress;
             _sound = sound;
-            _haptics = haptics;
+            _vibration = vibration;
             _session = session;
             _car = car;
             _stats = stats;
             _timer = timer;
             _garageStats = garageStats;
+            _intro = intro;
+            _run = run;
+            _camera = cameraRig;
         }
+
+        private bool Busy => _flow.IsTransitioning || _session.IsShowingAd || _intro.Pending || door.IsBusy;
 
         public void Init()
         {
-            menu.Bind(_progress, PlayFromMenu, garage.Open, () => settings.Open(false), ClaimDaily);
+            _kit = _car.GetComponentInChildren<CarKit>(true);
+
+            menu.Bind(_progress, PlayFromMenu, OpenGarage, OpenSettings, ClaimDaily);
             hud.Bind(_session.Pause);
-            settings.Bind(_sound, _haptics, CloseSettings, GoHome);
-            win.Bind(NextLevel, GoHome, _session.DoubleReward);
+            settings.Bind(_sound, _vibration, CloseSettings, GoHome);
+            win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
             outOfArmor.Bind(_session.Revive, Retry, GoHome);
-            garage.Bind(_progress, _garageStats, _sound, _haptics, CloseGarage);
+            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage);
 
             _session.StateChanged += Show;
             _session.RewardChanged += RefreshResult;
@@ -63,12 +79,22 @@ namespace ArmorRush.UI
             garage.Hide();
             win.Hide();
             outOfArmor.Hide();
+            door.gameObject.SetActive(false);
             Show(_session.State);
+        }
+
+        /// <summary>The camera flies behind the car and the run starts when it gets there.</summary>
+        public void StartRun()
+        {
+            // Behind the loading screen there is no menu to watch leaving.
+            if (_flow.IsTransitioning) menu.Hide();
+            else menu.Leave();
+            _intro.Begin();
         }
 
         public void Back()
         {
-            if (_flow.IsTransitioning || _session.IsShowingAd) return;
+            if (Busy) return;
 
             if (settings.IsShown) CloseSettings();
             else if (garage.IsShown) CloseGarage();
@@ -85,7 +111,7 @@ namespace ArmorRush.UI
 
         private void Show(GameState state)
         {
-            Toggle(menu, state == GameState.Menu);
+            Toggle(menu, state == GameState.Menu && !_intro.Pending);
             Toggle(hud, state == GameState.Playing || state == GameState.Paused);
 
             if (state == GameState.Menu) menu.Refresh();
@@ -95,15 +121,18 @@ namespace ArmorRush.UI
                 hud.SetTime(_timer.Progress, _timer.Remaining, _timer.Elapsed);
             }
 
-            if (state == GameState.Paused) settings.Open(true);
+            if (state == GameState.Paused) OpenSettingsPopup(true);
             else settings.Hide();
 
             if (state == GameState.Won) OpenWin();
             else win.Hide();
 
             if (state == GameState.OutOfArmor)
+            {
+                _sound.Play(SoundId.PopupOpen);
                 outOfArmor.Open(_timer.Elapsed, _timer.Duration, _progress.Coins, _session.ReviveCost,
                     _session.ReviveByAd, !_session.ReviveUsed, _session.CanRevive);
+            }
             else outOfArmor.Hide();
         }
 
@@ -117,16 +146,16 @@ namespace ArmorRush.UI
 
         private void PlayFromMenu()
         {
-            if (_flow.IsTransitioning) return;
+            if (Busy) return;
 
             // The scene behind the menu is already a fresh run, so nothing is reloaded.
             _flow.ForceSetState<EnterLevelFlowState>();
-            _session.Play();
+            StartRun();
         }
 
         private void NextLevel()
         {
-            if (!_flow.IsTransitioning && !_session.IsShowingAd) _flow.ForceEnter<EnterLevelFlowState>();
+            if (!Busy) _flow.ForceEnter<EnterLevelFlowState>();
         }
 
         private void ClaimDaily()
@@ -134,8 +163,19 @@ namespace ArmorRush.UI
             if (!_progress.TryClaimDaily()) return;
 
             _sound.Play(SoundId.Coin);
-            _haptics.Play(HapticId.Success);
+            _vibration.Play(VibrationId.Coin);
             menu.Refresh();
+        }
+
+        private void OpenSettings()
+        {
+            if (!Busy) OpenSettingsPopup(false);
+        }
+
+        private void OpenSettingsPopup(bool paused)
+        {
+            if (!settings.IsShown) _sound.Play(SoundId.PopupOpen);
+            settings.Open(paused);
         }
 
         private void CloseSettings()
@@ -144,16 +184,48 @@ namespace ArmorRush.UI
             _session.Resume();
         }
 
+        private void OpenGarage()
+        {
+            if (Busy) return;
+
+            _sound.Play(SoundId.Whoosh);
+            menu.Leave();
+            _camera.MoveTo(CameraShot.Garage, GaragePushTime);
+            door.Run(_sound, _vibration, () =>
+            {
+                menu.Hide();
+                garage.Open();
+            });
+        }
+
         private void CloseGarage()
         {
-            // Upgrades are applied when a run is built, so a purchase rebuilds the scene.
-            if (garage.BoughtSomething) GoHome();
-            else garage.Hide();
+            if (Busy) return;
+
+            bool bought = garage.BoughtSomething;
+            door.Run(_sound, _vibration, () =>
+            {
+                garage.Hide();
+                menu.Show();
+                menu.Refresh();
+                // Behind the shut door the camera steps back, then comes in as the door rises.
+                _camera.Cut(CameraShot.Arrival);
+                _camera.MoveTo(CameraShot.Menu, ArrivalTime);
+                if (bought) ApplyUpgrades();
+            });
+        }
+
+        // The car on the road is the one that was waiting: it only has to put the new parts on.
+        private void ApplyUpgrades()
+        {
+            _run.CopyFrom(_progress.BuildModifiers(_session.Level));
+            _car.ApplyUpgrades();
+            _kit.Apply(_progress.GetUpgradeLevel, true);
         }
 
         private void Retry()
         {
-            if (_flow.IsTransitioning || _session.IsShowingAd) return;
+            if (Busy) return;
 
             _session.Abandon();
             _flow.ForceEnter<EnterLevelFlowState>();
@@ -161,7 +233,7 @@ namespace ArmorRush.UI
 
         private void GoHome()
         {
-            if (_flow.IsTransitioning || _session.IsShowingAd) return;
+            if (Busy) return;
 
             _session.Abandon();
             _flow.ForceEnter<EnterMenuFlowState>();

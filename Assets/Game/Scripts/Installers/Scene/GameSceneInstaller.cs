@@ -2,6 +2,7 @@ using ArmorRush.Core;
 using ArmorRush.Flow;
 using ArmorRush.Gameplay;
 using ArmorRush.Meta;
+using ArmorRush.Services;
 using ArmorRush.UI;
 using UnityEngine;
 using Zenject;
@@ -12,9 +13,8 @@ namespace ArmorRush.Installers
     public class GameSceneInstaller : MonoInstaller
     {
         [SerializeField] private GameSettings gameSettings;
-        [SerializeField] private CameraMove cameraMove;
+        [SerializeField] private CameraRig cameraRig;
         [SerializeField] private Bullet bulletPrefab;
-        [SerializeField] private Enemy enemyPrefab;
         [SerializeField] private Turret turret;
         [SerializeField] private Car car;
         [SerializeField] private Ground ground;
@@ -24,7 +24,8 @@ namespace ArmorRush.Installers
         public override void InstallBindings()
         {
             Container.BindInstance(gameSettings);
-            Container.BindInstance(cameraMove);
+            Container.BindInstance(cameraRig);
+            Container.Bind<RunIntro>().AsSingle();
             Container.BindInstance(turret);
             Container.BindInstance(ground);
             Container.BindInstance(enemyManager);
@@ -58,19 +59,12 @@ namespace ArmorRush.Installers
             Container.Bind<GameController>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
         }
 
+        // The pool makes its instances with this scene's container, so they see the running level.
         private void InstallPools()
         {
-            // An explicit parent keeps pooled objects in this scene while Loading is still the active one.
-            Transform root = new GameObject("Pools").transform;
-            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root.gameObject, gameObject.scene);
-
-            Container.Bind<CustomPool<Bullet>>()
-                .FromMethod(_ => new CustomPool<Bullet>(
-                    () => Container.InstantiatePrefabForComponent<Bullet>(bulletPrefab, root), gameSettings.MaxBullets))
-                .AsSingle();
-            Container.Bind<CustomPool<Enemy>>()
-                .FromMethod(_ => new CustomPool<Enemy>(
-                    () => Container.InstantiatePrefabForComponent<Enemy>(enemyPrefab, root), gameSettings.MaxEnemies))
+            Container.BindInterfacesAndSelfTo<PoolService>()
+                .FromMethod(context => new PoolService(Container, context.Container.Resolve<PoolsConfiguration>(),
+                    gameObject.scene))
                 .AsSingle();
         }
     }

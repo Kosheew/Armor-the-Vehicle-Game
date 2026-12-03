@@ -16,11 +16,14 @@ namespace ArmorRush.Gameplay
         private ParticleSystem _particleDie;
         private IAnimationHandler<bool> _damageAnimationHandler;
         private HealthModel _health;
-        private SoundService _sound;
-        private HapticsService _haptics;
+        private ISoundService _sound;
+        private IVibrationService _vibration;
         private RunModifiers _run;
 
         public event Action HealthChanged;
+
+        /// <summary>The car was just hit, or blew up.</summary>
+        public event Action Damaged;
 
         public bool TargetAlive => _health != null && !_health.IsDepleted;
         public Transform TargetPosition => transform;
@@ -32,11 +35,11 @@ namespace ArmorRush.Gameplay
         public bool Invulnerable { get; set; } = true;
 
         [Inject]
-        public void Construct(IAnimationHandler<bool> damageAnimation, SoundService sound, HapticsService haptics, RunModifiers run)
+        public void Construct(IAnimationHandler<bool> damageAnimation, ISoundService sound, IVibrationService vibration, RunModifiers run)
         {
             _damageAnimationHandler = damageAnimation;
             _sound = sound;
-            _haptics = haptics;
+            _vibration = vibration;
             _run = run;
         }
 
@@ -52,6 +55,9 @@ namespace ArmorRush.Gameplay
             HandleHealthChanged();
         }
 
+        /// <summary>Picks up upgrades bought while the car stands in the menu.</summary>
+        public void ApplyUpgrades() => _health.Reset(Mathf.RoundToInt(carSettings.Health * _run.CarHealth));
+
         public void TakeDamage(int damage)
         {
             if (Invulnerable || !TargetAlive) return;
@@ -59,7 +65,8 @@ namespace ArmorRush.Gameplay
             _health.TakeDamage(damage);
             _damageAnimationHandler.UpdateAnimation(_animator, true);
             _sound.Play(SoundId.CarHit);
-            _haptics.Play(HapticId.Light);
+            _vibration.Play(VibrationId.CarHit);
+            Damaged?.Invoke();
         }
 
         public void Revive(float healthFraction)
@@ -74,7 +81,8 @@ namespace ArmorRush.Gameplay
             _particleDie.Play();
             car.SetActive(false);
             _sound.Play(SoundId.Explosion);
-            _haptics.Play(HapticId.Heavy);
+            _vibration.Play(VibrationId.Explosion);
+            Damaged?.Invoke();
         }
 
         private void HandleHealthChanged()

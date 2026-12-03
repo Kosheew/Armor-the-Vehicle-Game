@@ -13,14 +13,14 @@ namespace ArmorRush.UI
         private const float PressedScale = 0.94f;
 
         private Button _button;
-        private SoundService _sound;
-        private HapticsService _haptics;
+        private ISoundService _sound;
+        private IVibrationService _vibration;
 
         [Inject]
-        public void Construct(SoundService sound, HapticsService haptics)
+        public void Construct(ISoundService sound, IVibrationService vibration)
         {
             _sound = sound;
-            _haptics = haptics;
+            _vibration = vibration;
             _button = GetComponent<Button>();
             _button.onClick.AddListener(Click);
         }
@@ -37,7 +37,7 @@ namespace ArmorRush.UI
         private void Click()
         {
             _sound.Play(SoundId.Click);
-            _haptics.Play(HapticId.Selection);
+            _vibration.Play(VibrationId.Selection);
         }
     }
 }

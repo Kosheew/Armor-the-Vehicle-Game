@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c5cd2b6ca424b819e58d019861f9551, type: 3}
   m_Name: Game Settings
   m_EditorClassIdentifier: 
-  frameRate: 30
-  maxEnemies: 25
+  frameRate: 60
+  maxEnemies: 28
   maxBullets: 10
   timeGame: 30
   speedCamera: 10
   cameraOffsetAngleX: 10
   speedGround: 30
   offsetGround: 105
-  spawnIntervalEnemy: 0.9
+  spawnIntervalEnemy: 0.95

@@ -157,8 +157,8 @@ namespace ArmorRush.Meta
         {
             int step = Math.Max(0, level - 1);
             var difficulty = GetDifficulty(level);
-            if (difficulty == LevelDifficulty.Hard) step += 3;
-            else if (difficulty == LevelDifficulty.SuperHard) step += 6;
+            if (difficulty == LevelDifficulty.Hard) step += 2;
+            else if (difficulty == LevelDifficulty.SuperHard) step += 4;
             return new RunModifiers
             {
                 Level = level,

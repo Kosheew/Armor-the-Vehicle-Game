@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using ArmorRush.Meta;
 using TMPro;
 using UnityEngine;
@@ -6,8 +7,11 @@ using UnityEngine.UI;
 
 namespace ArmorRush.UI
 {
+    /// <summary>The menu stands over the live scene; leaving it slides its parts off the car.</summary>
     public class MainMenuScreen : UIView
     {
+        private const float LeaveTime = 0.34f;
+
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private DifficultyBadge difficulty;
@@ -18,6 +22,8 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text dailyText;
 
         private ProgressService _progress;
+
+        public bool IsLeaving { get; private set; }
 
         public void Bind(ProgressService progress, Action play, Action garage, Action settings, Action claimDaily)
         {
@@ -35,6 +41,36 @@ namespace ArmorRush.UI
             difficulty.Show(ProgressService.GetDifficulty(_progress.Level));
             dailyButton.interactable = _progress.CanClaimDaily;
             dailyText.text = _progress.CanClaimDaily ? $"+{_progress.DailyReward}" : "DONE";
+        }
+
+        /// <summary>Slides everything away and then hides the screen.</summary>
+        public void Leave()
+        {
+            if (!IsShown || IsLeaving) return;
+
+            StartCoroutine(LeaveRoutine());
+        }
+
+        private IEnumerator LeaveRoutine()
+        {
+            IsLeaving = true;
+            var group = GetComponent<CanvasGroup>();
+            group.interactable = false;
+            foreach (var slide in GetComponentsInChildren<UISlideIn>()) slide.PlayOut();
+
+            for (float t = 0; t < LeaveTime; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = 1f - t / LeaveTime * t / LeaveTime;
+                yield return null;
+            }
+
+            Hide();
+        }
+
+        private void OnDisable()
+        {
+            IsLeaving = false;
+            if (TryGetComponent(out CanvasGroup group)) group.interactable = true;
         }
     }
 }

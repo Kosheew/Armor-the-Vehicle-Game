@@ -1,7 +1,6 @@
 using ArmorRush.Core;
 using ArmorRush.Services;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Zenject;
 
 namespace ArmorRush.Gameplay
@@ -20,15 +19,16 @@ namespace ArmorRush.Gameplay
         private float _speedChange;
         private EnemySettings.Kind _kind;
         private Vector3 _modelScale;
+        private Quaternion _modelRotation;
 
-        private CustomPool<Enemy> _objectPool;
+        private IPoolService _pools;
+        private IVibrationService _vibration;
         private HealthModel _health;
         private Rigidbody _rb;
         private Animator _animator;
-        private ParticleSystem _particles;
         private RunModifiers _run;
         private RunStats _stats;
-        private SoundService _sound;
+        private ISoundService _sound;
 
         private ITargetHandler _target;
         private IAnimationHandler<float> _speedAnimationHandler;
@@ -37,15 +37,9 @@ namespace ArmorRush.Gameplay
         private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth);
         private float Speed => enemySettings.Speed * _kind.speed;
 
-        public void SetPool<T>(CustomPool<T> pool) where T : Component
-        {
-            if (_objectPool != null) return;
-            _objectPool = pool as CustomPool<Enemy>;
-        }
-
         [Inject]
         public void Construct(ITargetHandler target, IAnimationHandler<float> speedAnimation, IAnimationResetHandler speedReset,
-            RunModifiers run, RunStats stats, SoundService sound)
+            RunModifiers run, RunStats stats, ISoundService sound, IVibrationService vibration, IPoolService pools)
         {
             _target = target;
             _speedAnimationHandler = speedAnimation;
@@ -53,19 +47,22 @@ namespace ArmorRush.Gameplay
             _run = run;
             _stats = stats;
             _sound = sound;
+            _vibration = vibration;
+            _pools = pools;
 
             _rb = GetComponent<Rigidbody>();
             _animator = GetComponent<Animator>();
 
-            // Not parented: the effect has to outlive the enemy going back to the pool.
-            _particles = Instantiate(enemySettings.ParticleHit);
-            SceneManager.MoveGameObjectToScene(_particles.gameObject, gameObject.scene);
-
             _modelScale = model.localScale;
+            _modelRotation = model.localRotation;
             _kind = enemySettings.GetKind(0);
             _health = new HealthModel(MaxHealth);
             _health.Changed += RefreshHealthView;
         }
+
+        public void OnSpawned() => model.localRotation = _modelRotation;
+
+        public void OnDespawned() => Stop();
 
         public void ResetEnemy()
         {
@@ -90,32 +87,27 @@ namespace ArmorRush.Gameplay
             _speedResetHandler.ResetAnimation(_animator);
         }
 
-        public void Despawn()
-        {
-            // An inactive enemy is already in the pool: a second Release would throw.
-            if (!gameObject.activeSelf) return;
-
-            Stop();
-            _objectPool.Release(this);
-        }
+        public void Despawn() => _pools.Despawn(this);
 
         public void TakeDamage(int damage)
         {
             if (!gameObject.activeSelf || _health.IsDepleted) return;
 
-            PlayHitEffect();
             healthView.gameObject.SetActive(true);
             _health.TakeDamage(damage);
             _stats.RegisterHit(transform.position, damage);
 
             if (_health.IsDepleted)
             {
+                PlayEffect(PoolKeys.DeathFx);
                 _stats.RegisterKill();
                 _sound.Play(SoundId.Kill);
+                _vibration.Play(VibrationId.Kill);
                 Despawn();
             }
             else
             {
+                PlayEffect(PoolKeys.HitFx);
                 _sound.Play(SoundId.Hit);
             }
         }
@@ -133,7 +125,7 @@ namespace ArmorRush.Gameplay
             if (!other.gameObject.TryGetComponent(out Car car) || car.Invulnerable) return;
 
             car.TakeDamage(Mathf.RoundToInt(enemySettings.Damage * _kind.damage * _run.EnemyDamage));
-            PlayHitEffect();
+            PlayEffect(PoolKeys.DeathFx);
             Despawn();
         }
 
@@ -162,11 +154,8 @@ namespace ArmorRush.Gameplay
             _rb.linearVelocity = new Vector3(direction.x, _rb.linearVelocity.y, direction.z);
         }
 
-        private void PlayHitEffect()
-        {
-            _particles.transform.position = transform.position + new Vector3(0, 1.5f, 0);
-            _particles.Play();
-        }
+        private void PlayEffect(string key) =>
+            _pools.Spawn<PooledFx>(key, transform.position + Vector3.up * 1.5f, Quaternion.identity);
 
         private void RefreshHealthView() => healthView.Show(_health.Current, _health.Max);
     }

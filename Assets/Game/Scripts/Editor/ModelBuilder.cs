@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using ArmorRush.Gameplay;
 using ArmorRush.Meta;
@@ -110,6 +111,8 @@ namespace ArmorRush.EditorTools
 
                 var kit = meshCar.TryGetComponent(out CarKit existing) ? existing : meshCar.gameObject.AddComponent<CarKit>();
                 SetModules(kit, parts);
+                SetPaints(kit, material, parts.Values.Select(p => p.GetComponent<Renderer>())
+                    .Append(meshCar.GetComponent<Renderer>()).ToArray());
 
                 var flash = meshCar.TryGetComponent(out PaintFlash old) ? old : meshCar.gameObject.AddComponent<PaintFlash>();
                 UIKit.Set(flash, "parts", parts.Values.Select(p => (Object)p.GetComponent<Renderer>()).ToArray());
@@ -160,20 +163,21 @@ namespace ArmorRush.EditorTools
 
         private static void SetModules(CarKit kit, Dictionary<string, GameObject> parts)
         {
+            // The first three purchases of every upgrade each change the car, then once more at level 4.
             var list = new (string part, UpgradeType upgrade, int from, int to)[]
             {
                 ("Armor1", UpgradeType.Armor, 1, int.MaxValue),
-                ("Armor2", UpgradeType.Armor, 3, int.MaxValue),
-                ("Armor3", UpgradeType.Armor, 6, int.MaxValue),
-                ("Barrel1", UpgradeType.Damage, 0, 2),
-                ("Barrel2", UpgradeType.Damage, 3, 5),
-                ("Barrel3", UpgradeType.Damage, 6, int.MaxValue),
+                ("Armor2", UpgradeType.Armor, 2, int.MaxValue),
+                ("Armor3", UpgradeType.Armor, 4, int.MaxValue),
+                ("Barrel1", UpgradeType.Damage, 0, 0),
+                ("Barrel2", UpgradeType.Damage, 1, 3),
+                ("Barrel3", UpgradeType.Damage, 4, int.MaxValue),
                 ("Ammo1", UpgradeType.FireRate, 1, int.MaxValue),
-                ("Ammo2", UpgradeType.FireRate, 3, int.MaxValue),
-                ("Ammo3", UpgradeType.FireRate, 6, int.MaxValue),
+                ("Ammo2", UpgradeType.FireRate, 2, int.MaxValue),
+                ("Ammo3", UpgradeType.FireRate, 4, int.MaxValue),
                 ("Loot1", UpgradeType.CoinBonus, 1, int.MaxValue),
-                ("Loot2", UpgradeType.CoinBonus, 3, int.MaxValue),
-                ("Loot3", UpgradeType.CoinBonus, 6, int.MaxValue)
+                ("Loot2", UpgradeType.CoinBonus, 2, int.MaxValue),
+                ("Loot3", UpgradeType.CoinBonus, 4, int.MaxValue)
             };
 
             var serialized = new SerializedObject(kit);
@@ -190,6 +194,56 @@ namespace ArmorRush.EditorTools
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // A paint job is the same palette with the two body colours swapped.
+        private static void SetPaints(CarKit kit, Material standard, Renderer[] renderers)
+        {
+            var jobs = new (int total, string name, string body, string trim)[]
+            {
+                (0, null, null, null),
+                (5, "Orange", "FF8A1A", "2B2F45"),
+                (10, "Teal", "17C3A8", "F2F2EA"),
+                (16, "Gold", "FFC21F", "6A1FD0")
+            };
+
+            var serialized = new SerializedObject(kit);
+            var paints = serialized.FindProperty("paints");
+            paints.arraySize = jobs.Length;
+            for (int i = 0; i < jobs.Length; i++)
+            {
+                var item = paints.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("fromTotalLevel").intValue = jobs[i].total;
+                item.FindPropertyRelative("material").objectReferenceValue = jobs[i].name == null
+                    ? standard
+                    : PaintMaterial(jobs[i].name, jobs[i].body, jobs[i].trim);
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            UIKit.Set(kit, "painted", renderers.Cast<Object>().ToArray());
+        }
+
+        private static Material PaintMaterial(string name, string body, string trim)
+        {
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            source.LoadImage(File.ReadAllBytes(PalettePath));
+            var pixels = source.GetPixels32();
+            Color32 oldBody = UIKit.Hex("E8352F"), oldTrim = UIKit.Hex("2275E8");
+            Color32 newBody = UIKit.Hex(body), newTrim = UIKit.Hex(trim);
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (Same(pixels[i], oldBody)) pixels[i] = newBody;
+                else if (Same(pixels[i], oldTrim)) pixels[i] = newTrim;
+            }
+
+            source.SetPixels32(pixels);
+            string path = $"Assets/Game/Art/Textures/palette_{name.ToLowerInvariant()}.png";
+            File.WriteAllBytes(path, source.EncodeToPNG());
+            Object.DestroyImmediate(source);
+            return LitMaterial($"Assets/Game/Art/Materials/Kit {name}.mat", ImportPalette(path));
+        }
+
+        private static bool Same(Color32 a, Color32 b) =>
+            Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 6;
 
         private static void BuildGround(Material material)
         {

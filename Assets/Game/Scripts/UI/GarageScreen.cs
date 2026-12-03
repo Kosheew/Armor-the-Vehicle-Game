@@ -9,6 +9,8 @@ namespace ArmorRush.UI
 {
     public class GarageScreen : UIView
     {
+        private const float DriveDelay = 0.3f;
+
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private UpgradeRow[] rows;
         [SerializeField] private Button closeButton;
@@ -19,7 +21,8 @@ namespace ArmorRush.UI
 
         public bool BoughtSomething { get; private set; }
 
-        public void Bind(ProgressService progress, GarageStats stats, SoundService sound, HapticsService haptics, Action close)
+        public void Bind(ProgressService progress, GarageStats stats, ISoundService sound, IVibrationService vibration,
+            Action close)
         {
             _progress = progress;
             _stats = stats;
@@ -27,13 +30,16 @@ namespace ArmorRush.UI
 
             foreach (var row in rows)
             {
+                var bought = row;
                 row.Bind(type =>
                 {
                     if (!_progress.TryUpgrade(type)) return;
 
                     BoughtSomething = true;
-                    sound.Play(SoundId.Coin);
-                    haptics.Play(HapticId.Light);
+                    sound.Play(SoundId.Upgrade);
+                    vibration.Play(VibrationId.Upgrade);
+                    bought.Celebrate();
+                    if (preview.Upgrade(_progress)) sound.PlayDelayed(SoundId.NewPart, 0.18f);
                     Refresh();
                 });
             }
@@ -41,14 +47,16 @@ namespace ArmorRush.UI
 
         public void Open()
         {
-            Refresh();
+            BoughtSomething = false;
             Show();
+            preview.Refresh();
+            Refresh();
+            preview.DriveIn(DriveDelay);
         }
 
         private void Refresh()
         {
             coinsText.text = UIText.Number(_progress.Coins);
-            preview.Refresh();
             foreach (var row in rows) row.Refresh(_progress, _stats);
         }
     }

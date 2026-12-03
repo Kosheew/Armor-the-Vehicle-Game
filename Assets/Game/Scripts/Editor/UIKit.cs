@@ -251,6 +251,8 @@ namespace ArmorRush.EditorTools
                 for (int i = 0; i < array.Length; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = array[i];
             }
             else if (value is int number) property.intValue = number;
+            else if (value is float real) property.floatValue = real;
+            else if (value is Vector2 vector) property.vector2Value = vector;
             else property.objectReferenceValue = (Object)value;
 
             serialized.ApplyModifiedPropertiesWithoutUndo();

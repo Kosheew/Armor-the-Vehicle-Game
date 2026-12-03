@@ -1,5 +1,6 @@
 using ArmorRush.Gameplay;
 using ArmorRush.Infrastructure;
+using ArmorRush.Services;
 using ArmorRush.UI;
 using UnityEngine;
 using Zenject;
@@ -9,6 +10,8 @@ namespace ArmorRush.Flow
     /// <summary>Starts the parts of a run in order and drives them every frame.</summary>
     public class GameController : MonoBehaviour
     {
+        private const float IntroSeconds = 1.15f;
+
         private GameSettings _settings;
         private GameLaunch _launch;
         private GameFlowStateMachine _flow;
@@ -16,13 +19,18 @@ namespace ArmorRush.Flow
         private Car _car;
         private Turret _turret;
         private Ground _ground;
-        private CameraMove _cameraMove;
+        private CameraRig _camera;
         private EnemyManager _enemies;
         private UIRoot _ui;
+        private RunIntro _intro;
+        private PoolService _pools;
+        private ISoundService _sound;
+        private IVibrationService _vibration;
 
         [Inject]
         public void Construct(GameSettings settings, GameLaunch launch, GameFlowStateMachine flow, GameSession session,
-            Car car, Turret turret, Ground ground, CameraMove cameraMove, EnemyManager enemies, UIRoot ui)
+            Car car, Turret turret, Ground ground, CameraRig cameraRig, EnemyManager enemies, UIRoot ui, RunIntro intro,
+            PoolService pools, ISoundService sound, IVibrationService vibration)
         {
             _settings = settings;
             _launch = launch;
@@ -31,9 +39,13 @@ namespace ArmorRush.Flow
             _car = car;
             _turret = turret;
             _ground = ground;
-            _cameraMove = cameraMove;
+            _camera = cameraRig;
             _enemies = enemies;
             _ui = ui;
+            _intro = intro;
+            _pools = pools;
+            _sound = sound;
+            _vibration = vibration;
         }
 
         private void Start()
@@ -42,12 +54,20 @@ namespace ArmorRush.Flow
             Application.targetFrameRate = _settings.FrameRate;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
+            _pools.Prewarm();
             _car.Init();
             _turret.Init();
             _enemies.Init();
+            _camera.Cut(CameraShot.Menu);
+            _car.Damaged += ShakeOnDamage;
             _ui.Init();
 
-            if (_launch.Fight) _session.Play();
+            if (_launch.Fight) _ui.StartRun();
+        }
+
+        private void OnDestroy()
+        {
+            if (_car != null) _car.Damaged -= ShakeOnDamage;
         }
 
         private void Update()
@@ -57,6 +77,7 @@ namespace ArmorRush.Flow
 
             if (Input.GetKeyDown(KeyCode.Escape)) _ui.Back();
 
+            UpdateIntro();
             _session.UpdateObject();
 
             if (_session.State == GameState.Playing && _car.TargetAlive)
@@ -64,18 +85,57 @@ namespace ArmorRush.Flow
                 _turret.UpdateObject();
                 _enemies.UpdateObject();
             }
+            else if (_session.State == GameState.Menu)
+            {
+                if (_intro.Pending) _turret.Center();
+                else _turret.LookAround();
+            }
+
+            UpdateAudio();
         }
 
         private void LateUpdate()
         {
             if (_flow.IsTransitioning) return;
 
-            if (_session.State == GameState.Playing && _car.TargetAlive)
+            if (_intro.Pending) _ground.Drive(_camera.Blend * _camera.Blend);
+            else if (_session.State == GameState.Playing && _car.TargetAlive) _ground.UpdateObject();
+
+            _camera.Tick(Time.unscaledDeltaTime);
+        }
+
+        private void UpdateIntro()
+        {
+            if (!_intro.Pending) return;
+
+            if (!_intro.Started)
             {
-                _ground.UpdateObject();
-                _cameraMove.UpdateObject();
+                _intro.Started = true;
+                _camera.MoveTo(CameraShot.Chase, IntroSeconds);
+                _sound.Play(SoundId.EngineStart);
+                _sound.Play(SoundId.Whoosh);
+                _vibration.Play(VibrationId.EngineStart);
+            }
+            else if (_camera.Arrived)
+            {
+                _intro.Finish();
+                _session.Play();
             }
         }
+
+        private void UpdateAudio()
+        {
+            var state = _session.State;
+            bool driving = _intro.Pending || state == GameState.Playing && _car.TargetAlive;
+
+            _sound.PlayMusic(driving || state == GameState.Paused ? SoundId.GameMusic : SoundId.MenuMusic);
+
+            if (driving) _sound.SetAmbience(SoundId.EngineLoop, _intro.Pending ? _camera.Blend : 1f);
+            else if (state == GameState.Menu) _sound.SetAmbience(SoundId.EngineLoop, 0.05f);
+            else _sound.StopAmbience();
+        }
+
+        private void ShakeOnDamage() => _camera.Shake(_car.TargetAlive ? 0.28f : 0.9f);
 
         private void OnApplicationPause(bool paused)
         {

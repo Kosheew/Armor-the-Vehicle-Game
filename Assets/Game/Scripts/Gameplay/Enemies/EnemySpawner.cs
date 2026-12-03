@@ -1,78 +1,85 @@
-using System.Collections.Generic;
-using ArmorRush.Core;
+using ArmorRush.Services;
 using UnityEngine;
 
 namespace ArmorRush.Gameplay
 {
+    /// <summary>
+    /// A run opens with a thin first wave and builds up: the gap between zombies shrinks as the safe zone gets
+    /// closer, and pairs start to show up in the second half.
+    /// </summary>
     public class EnemySpawner
     {
-        private readonly List<Enemy> _enemies = new List<Enemy>();
+        private const float RoadHalfWidth = 7.5f;
+        private const float SpawnHeight = 1.435f;
 
-        private readonly CustomPool<Enemy> _pool;
+        private const int FirstWave = 5;
+        private const float FirstWaveDistance = 62f;
+        private const float FirstWaveSpacing = 13f;
+        private const float NearDistance = 92f;
+        private const float FarDistance = 112f;
+
+        private const float OpeningPace = 1.45f;
+        private const float FinalPace = 0.68f;
+        private const float PairChance = 0.2f;
+
+        private readonly IPoolService _pools;
+        private readonly ITargetHandler _target;
         private readonly int _maxEnemies;
         private float _spawnDelay;
 
-        public EnemySpawner(CustomPool<Enemy> pool, GameSettings settings)
+        public EnemySpawner(IPoolService pools, ITargetHandler target, GameSettings settings)
         {
-            _pool = pool;
+            _pools = pools;
+            _target = target;
             _maxEnemies = settings.MaxEnemies;
         }
 
-        public void InitialSpawn(Transform[] spawnPoints)
+        public void InitialSpawn()
         {
-            foreach (var spawnPoint in spawnPoints)
-            {
-                if (_pool.CountActive >= _maxEnemies) break;
-                Spawn(spawnPoint.position);
-            }
+            for (int i = 0; i < FirstWave; i++)
+                Spawn(FirstWaveDistance + i * FirstWaveSpacing + Random.Range(0f, 5f));
         }
 
-        public void UpdateSpawning(Transform[] spawnPoints, float spawnInterval)
+        public void UpdateSpawning(float baseInterval, float progress)
         {
             _spawnDelay += Time.deltaTime;
-            if (_spawnDelay < spawnInterval) return;
+            if (_spawnDelay < baseInterval * Mathf.Lerp(OpeningPace, FinalPace, progress)) return;
 
             _spawnDelay = 0;
-            if (_pool.CountActive >= _maxEnemies) return;
-
-            // The near points are only for the opening wave: later ones would pop up next to the car.
-            Spawn(spawnPoints[Random.Range(spawnPoints.Length / 2, spawnPoints.Length)].position);
+            Spawn(Random.Range(NearDistance, FarDistance));
+            if (progress > 0.5f && Random.value < PairChance) Spawn(FarDistance + 4f);
         }
 
+        // Walked backwards: a despawn moves the last enemy into the freed place.
         public void UpdateEnemies()
         {
-            for (int i = 0; i < _enemies.Count; i++)
-            {
-                if (_enemies[i].isActiveAndEnabled)
-                    _enemies[i].UpdateObject();
-            }
+            var active = _pools.GetActive(PoolKeys.Enemy);
+            for (int i = active.Count - 1; i >= 0; i--) ((Enemy)active[i]).UpdateObject();
         }
 
         public void StopAll()
         {
-            foreach (var enemy in _enemies)
-            {
-                if (enemy.isActiveAndEnabled) enemy.Stop();
-            }
+            foreach (var enemy in _pools.GetActive(PoolKeys.Enemy)) ((Enemy)enemy).Stop();
         }
 
         public void DespawnAround(Vector3 center, float radius)
         {
-            foreach (var enemy in _enemies)
+            var active = _pools.GetActive(PoolKeys.Enemy);
+            for (int i = active.Count - 1; i >= 0; i--)
             {
-                if (enemy.isActiveAndEnabled && (enemy.transform.position - center).sqrMagnitude <= radius * radius)
-                    enemy.Despawn();
+                if ((active[i].transform.position - center).sqrMagnitude <= radius * radius) ((Enemy)active[i]).Despawn();
             }
         }
 
-        private void Spawn(Vector3 position)
+        private void Spawn(float distance)
         {
-            var enemy = _pool.Get();
-            enemy.transform.position = position;
+            if (_pools.GetActive(PoolKeys.Enemy).Count >= _maxEnemies) return;
+
+            var car = _target.TargetPosition.position;
+            var position = new Vector3(Random.Range(-RoadHalfWidth, RoadHalfWidth), SpawnHeight, car.z + distance);
+            var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
             enemy.ChangeKind();
             enemy.ResetEnemy();
-
-            if (!_enemies.Contains(enemy)) _enemies.Add(enemy);
         }
     }
 }

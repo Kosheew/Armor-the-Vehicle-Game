@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using ArmorRush.Core;
 using UnityEngine;
 using Zenject;
@@ -8,36 +6,26 @@ namespace ArmorRush.Gameplay
 {
     public class EnemyManager : MonoBehaviour, IUpdatable
     {
-        private Transform[] _spawnPoints;
         private GameSettings _gameSettings;
         private EnemySpawner _spawner;
         private RunModifiers _run;
+        private TimerModel _timer;
 
         [Inject]
-        public void Construct(EnemySpawner spawner, GameSettings gameSettings, RunModifiers run)
+        public void Construct(EnemySpawner spawner, GameSettings gameSettings, RunModifiers run, TimerModel timer)
         {
             _spawner = spawner;
             _gameSettings = gameSettings;
             _run = run;
+            _timer = timer;
         }
 
-        public void Init()
-        {
-            // Nearest first, so the spawner can tell the opening wave from the far points.
-            _spawnPoints = GetComponentsInChildren<Transform>()
-                .Where(t => t != transform)
-                .OrderBy(t => t.position.z)
-                .ToArray();
-
-            if (_spawnPoints.Length == 0) throw new InvalidOperationException("EnemyManager has no spawn points.");
-
-            _spawner.InitialSpawn(_spawnPoints);
-        }
+        public void Init() => _spawner.InitialSpawn();
 
         public void UpdateObject()
         {
             _spawner.UpdateEnemies();
-            _spawner.UpdateSpawning(_spawnPoints, _gameSettings.SpawnIntervalEnemy * _run.SpawnInterval);
+            _spawner.UpdateSpawning(_gameSettings.SpawnIntervalEnemy * _run.SpawnInterval, _timer.Progress);
         }
 
         public void StopAll() => _spawner.StopAll();

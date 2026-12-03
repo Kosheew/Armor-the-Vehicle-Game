@@ -18,11 +18,15 @@ namespace ArmorRush.UI
         [SerializeField] private Button homeButton;
         [SerializeField] private Button continueButton;
 
-        public void Bind(SoundService sound, HapticsService haptics, Action close, Action home)
+        public void Bind(ISoundService sound, IVibrationService vibration, Action close, Action home)
         {
             soundToggle.Bind(() => sound.SoundEnabled, v => sound.SoundEnabled = v);
             musicToggle.Bind(() => sound.MusicEnabled, v => sound.MusicEnabled = v);
-            vibrationToggle.Bind(() => haptics.Enabled, v => haptics.Enabled = v);
+            vibrationToggle.Bind(() => vibration.Enabled, v =>
+            {
+                vibration.Enabled = v;
+                vibration.Play(VibrationId.Medium);
+            });
             closeButton.onClick.AddListener(() => close());
             continueButton.onClick.AddListener(() => close());
             homeButton.onClick.AddListener(() => home());

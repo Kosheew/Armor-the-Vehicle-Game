@@ -32,6 +32,7 @@ namespace ArmorRush.EditorTools
             var scene = EditorSceneManager.OpenScene(ScenePath);
 
             ConfigBuilder.CreateMissing();
+            FxBuilder.Build();
             ArtRenderer.RenderMissing();
             CreateFont();
 
@@ -58,6 +59,7 @@ namespace ArmorRush.EditorTools
             BuildGarageStage(car, ui.GetComponentInChildren<GarageScreen>(true));
             var installer = Object.FindFirstObjectByType<GameSceneInstaller>(FindObjectsInactive.Include);
             Set(installer, "ui", ui);
+            Set(installer, "cameraRig", Camera.main.GetComponent<CameraRig>());
             AddSceneContext(installer.gameObject, installer);
             if (!installer.TryGetComponent(out SceneInitializator _)) installer.gameObject.AddComponent<SceneInitializator>();
 
@@ -66,7 +68,7 @@ namespace ArmorRush.EditorTools
 
             PlayerSettings.companyName = "Kosheew";
             PlayerSettings.productName = "Armor Rush";
-            PlayerSettings.bundleVersion = "0.2.0";
+            PlayerSettings.bundleVersion = "0.3.0";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.kosheew.armorrush");
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.kosheew.armorrush");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -149,6 +151,13 @@ namespace ArmorRush.EditorTools
             Set(preview, "stage", stage);
             Set(preview, "turntable", turntable);
             Set(preview, "kit", model.GetComponent<CarKit>());
+
+            var banner = At("NewPart", screen, Pin.Middle, 285, 380, 610, 144);
+            Skin(banner, "ribbon");
+            var news = Caption(banner, "Text", 30, 0, 550, 144, "NEW PART!", 76, Hex("5A2410"));
+            news.fontSharedMaterial = Outline("FFFFFF");
+            banner.gameObject.SetActive(false);
+            Set(preview, "banner", banner);
             Set(garage, "preview", preview);
             stage.SetActive(false);
         }
@@ -237,6 +246,8 @@ namespace ArmorRush.EditorTools
             Set(root, "win", BuildWin(go.transform));
             Set(root, "outOfArmor", BuildOutOfArmor(go.transform));
             Set(root, "settings", BuildSettings(go.transform));
+            // Last, so the door covers every screen.
+            Set(root, "door", BuildDoor(go.transform));
             return root;
         }
 
@@ -299,38 +310,144 @@ namespace ArmorRush.EditorTools
 
         private static MainMenuScreen BuildMenu(Transform canvas)
         {
-            var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe, background: "white");
-            var backdrop = view.transform.Find("Background").GetComponent<Image>();
-            backdrop.sprite = ArtSprite("road");
-            Envelope(backdrop);
-            var shade = Stretch("Vignette", view.transform);
-            Picture(shade, Sprite("vignette")).color = new Color(1f, 1f, 1f, 0.7f);
-            shade.SetSiblingIndex(1);
+            // No background: the road and the car behind it are the menu's picture.
+            var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe);
+            Shade(view.transform, "TopShade", true, 920f, 0.85f);
+            Shade(view.transform, "BottomShade", false, 1150f, 0.92f);
 
-            Set(view, "coinsText", CoinPlate(safe, 60, 170));
-            Set(view, "settingsButton", RoundButton(safe, "Settings", Pin.Top, 960, 150, "icon_gear"));
+            var coins = CoinPlate(safe, 60, 170);
+            Set(view, "coinsText", coins);
+            Slide(coins.transform.parent, new Vector2(-500, 0), 0.05f);
+            var settings = RoundButton(safe, "Settings", Pin.Top, 960, 150, "icon_gear");
+            Set(view, "settingsButton", settings);
+            Slide(settings.transform, new Vector2(320, 0), 0.05f);
 
-            if (ArtSprite("logo") != null) Art(safe, Pin.Top, "logo", 239, 330, 700);
+            var logo = At("Logo", safe, Pin.Top, 239, 330, 700, 700);
+            if (ArtSprite("logo") != null) Picture(Stretch("Picture", logo), ArtSprite("logo")).preserveAspect = true;
             else
             {
-                var logo = At("Logo", safe, Pin.Top, 89, 390, 1000, 460);
-                Caption(logo, "Armor", 0, 0, 1000, 240, "ARMOR", 230, Hex("FFE14A"));
-                Caption(logo, "Rush", 0, 210, 1000, 250, "RUSH", 250, Hex("FF8A1A"));
+                Caption(logo, "Armor", -150, 40, 1000, 240, "ARMOR", 230, Hex("FFE14A"));
+                Caption(logo, "Rush", -150, 250, 1000, 250, "RUSH", 250, Hex("FF8A1A"));
             }
 
-            Art(safe, Pin.Middle, "car", 239, 870, 700);
+            Slide(logo, new Vector2(0, 1100), 0f);
 
-            Set(view, "garageButton", Card(safe, "Garage", 70, "card_garage", "btn_card_blue", "GARAGE", out _));
-            Set(view, "dailyButton", Card(safe, "Daily", 769, "card_daily", "btn_card_yellow", "+50", out var daily));
+            var garage = Card(safe, "Garage", 70, "card_garage", "btn_card_blue", "GARAGE", out _);
+            Set(view, "garageButton", garage);
+            Slide(garage.transform, new Vector2(-560, 0), 0.1f);
+            var claim = Card(safe, "Daily", 769, "card_daily", "btn_card_yellow", "+50", out var daily);
+            Set(view, "dailyButton", claim);
             Set(view, "dailyText", daily);
+            Slide(claim.transform, new Vector2(560, 0), 0.14f);
 
-            Skin(At("PlayBase", safe, Pin.Bottom, 219, 2060, 740, 236), "play_base");
+            var playBase = At("PlayBase", safe, Pin.Bottom, 219, 2060, 740, 236);
+            Skin(playBase, "play_base");
+            Slide(playBase, new Vector2(0, -620), 0.08f);
             var play = TextButton(At("Play", safe, Pin.Bottom, 256, 2048, 667, 216), "btn_level", "LEVEL 1", 108, out var level);
             Set(view, "playButton", play);
+            Slide(play.transform, new Vector2(0, -620), 0.08f);
             play.gameObject.AddComponent<UIPulse>();
             Set(view, "levelText", level);
-            Set(view, "difficulty", Badge(At("BadgeSlot", safe, Pin.Bottom, 437, 1978, 304, 84), 0, 0, 304));
+            var badge = At("BadgeSlot", safe, Pin.Bottom, 437, 1978, 304, 84);
+            Set(view, "difficulty", Badge(badge, 0, 0, 304));
+            Slide(badge, new Vector2(0, -620), 0.08f);
             return view;
+        }
+
+        private static void Shade(Transform view, string name, bool top, float height, float alpha)
+        {
+            var rect = Node(name, view);
+            rect.anchorMin = new Vector2(0f, top ? 1f : 0f);
+            rect.anchorMax = new Vector2(1f, top ? 1f : 0f);
+            rect.pivot = new Vector2(0.5f, top ? 1f : 0f);
+            rect.sizeDelta = new Vector2(0f, height);
+            rect.SetAsFirstSibling();
+
+            var image = Picture(rect, Gradient(top));
+            var color = Hex("1B1260");
+            color.a = alpha;
+            image.color = color;
+        }
+
+        // Opaque at the edge of the screen, gone towards the car.
+        private static Sprite Gradient(bool top)
+        {
+            string path = $"Assets/Game/Art/UI/Sprites/{(top ? "shade_top" : "shade_bottom")}.png";
+            if (!System.IO.File.Exists(path))
+            {
+                var texture = new Texture2D(4, 128, TextureFormat.RGBA32, false);
+                for (int y = 0; y < 128; y++)
+                {
+                    float k = top ? y / 127f : 1f - y / 127f;
+                    for (int x = 0; x < 4; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, k * k * (3f - 2f * k)));
+                }
+
+                System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path);
+            }
+
+            return UIKit.Sprite(top ? "shade_top" : "shade_bottom");
+        }
+
+        private static void Slide(Component element, Vector2 offset, float delay)
+        {
+            var slide = element.gameObject.AddComponent<UISlideIn>();
+            Set(slide, "offset", offset);
+            Set(slide, "delay", delay);
+        }
+
+        private static GarageDoor BuildDoor(Transform canvas)
+        {
+            var root = Stretch("GarageDoor", canvas);
+            var view = root.gameObject.AddComponent<GarageDoor>();
+            var door = Stretch("Door", root);
+            Set(view, "door", door);
+
+            const int slats = 15;
+            for (int i = 0; i <= slats; i++)
+            {
+                var slat = Band(door, "Slat", i / (float)slats, (i + 1f) / slats);
+                Picture(slat, Sprite("white"), true).color = Hex(i % 2 == 0 ? "5560D8" : "4A52C2");
+                var groove = Band(slat, "Groove", 0f, 0f);
+                groove.sizeDelta = new Vector2(0f, 16f);
+                Picture(groove, Sprite("white")).color = Hex("2A2A82");
+                var shine = Band(slat, "Shine", 1f, 1f);
+                shine.sizeDelta = new Vector2(0f, 8f);
+                Picture(shine, Sprite("white")).color = new Color(1f, 1f, 1f, 0.22f);
+            }
+
+            // The striped lower edge of the door.
+            var edge = Band(door, "Edge", 0f, 0f);
+            edge.pivot = new Vector2(0.5f, 0f);
+            edge.sizeDelta = new Vector2(0f, 120f);
+            Picture(edge, Sprite("white")).color = Hex("FFC82E");
+            edge.gameObject.AddComponent<RectMask2D>();
+            for (int i = -9; i <= 9; i++)
+            {
+                var stripe = Node("Stripe", edge);
+                stripe.sizeDelta = new Vector2(62f, 220f);
+                stripe.anchoredPosition = new Vector2(i * 140f, 0f);
+                stripe.localRotation = Quaternion.Euler(0f, 0f, -35f);
+                Picture(stripe, Sprite("white")).color = Hex("26235C");
+            }
+
+            var sign = At("Sign", door, Pin.Middle, 185, 1130, 808, 190);
+            Skin(sign, "ribbon");
+            var title = Caption(sign, "Title", 40, 0, 728, 190, "GARAGE", 110, Hex("5A2410"));
+            title.fontSharedMaterial = Outline("FFFFFF");
+            root.gameObject.SetActive(false);
+            return view;
+        }
+
+        // A horizontal strip of the parent between two heights, as shares of it.
+        private static RectTransform Band(Transform parent, string name, float from, float to)
+        {
+            var rect = Node(name, parent);
+            rect.anchorMin = new Vector2(0f, from);
+            rect.anchorMax = new Vector2(1f, to);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            return rect;
         }
 
         private static Button Card(Transform safe, string name, float x, string card, string buttonSprite, string text,
@@ -355,15 +472,21 @@ namespace ArmorRush.EditorTools
         {
             var view = View<HudScreen>("gameplay_screen", canvas, out var safe);
 
-            Set(view, "pauseButton", RoundButton(safe, "Pause", Pin.Top, 50, 170, "icon_pause"));
-            Set(view, "coinsText", CoinPlate(safe, 800, 190));
+            var pause = RoundButton(safe, "Pause", Pin.Top, 50, 170, "icon_pause");
+            Set(view, "pauseButton", pause);
+            Slide(pause.transform, new Vector2(0, 450), 0.05f);
+            var coins = CoinPlate(safe, 800, 190);
+            Set(view, "coinsText", coins);
+            Slide(coins.transform.parent, new Vector2(0, 450), 0.1f);
 
             var plaque = Skin(At("TimePlaque", safe, Pin.Top, 429, 150, 320, 260), "time_plaque").transform;
+            Slide(plaque, new Vector2(0, 500), 0f);
             Caption(plaque, "Title", 0, 22, 320, 60, "TIME", 50);
             Set(view, "timeText", Caption(plaque, "Value", 0, 80, 320, 160, "30", 130));
 
             var zone = At("SafeZone", safe, Pin.Top, 150, 470, 880, 76);
             Skin(zone, "bar_safe");
+            Slide(zone, new Vector2(0, 750), 0.12f);
             Set(view, "safeZoneFill", Fill("Fill", zone, "fill_safe", 10));
             Set(view, "safeZoneText", Label(Stretch("Text", zone), "SAFE ZONE 0%", 40));
 
@@ -372,6 +495,7 @@ namespace ArmorRush.EditorTools
             Set(view, "aimHint", hint.gameObject);
 
             var panel = Skin(At("ArmorPanel", safe, Pin.Bottom, 90, 2130, 1000, 200), "armor_panel").transform;
+            Slide(panel, new Vector2(0, -500), 0.06f);
             Caption(panel, "Title", 50, 22, 400, 70, "ARMOR", 54, align: TextAlignmentOptions.Left);
             Set(view, "armorText", Caption(panel, "Value", 450, 22, 500, 70, "150 / 150", 54, align: TextAlignmentOptions.Right));
             var bar = Box("Bar", panel, 46, 106, 908, 62);
@@ -531,6 +655,7 @@ namespace ArmorRush.EditorTools
             var fill = Fill("Fill", bar, "fill_row", 6);
             var buy = TextButton(Box("Buy", card, 735, 55, 306, 140), "btn_price", "0", 60, out var cost);
 
+            Slide(card, new Vector2(1250, 0), 0.5f + index * 0.07f);
             var row = card.gameObject.AddComponent<UpgradeRow>();
             Set(row, "type", (int)type);
             Set(row, "levelText", level);

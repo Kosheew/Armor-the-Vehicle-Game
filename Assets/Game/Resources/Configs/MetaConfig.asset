@@ -12,33 +12,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3e9c02f45e87db47b4e3c3d08c6e7ac, type: 3}
   m_Name: MetaConfig
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.MetaConfig
-  enemyHealthPerLevel: 0.08
-  enemyDamagePerLevel: 0.04
-  spawnIntervalPerLevel: 0.04
-  minSpawnInterval: 0.45
+  enemyHealthPerLevel: 0.06
+  enemyDamagePerLevel: 0.03
+  spawnIntervalPerLevel: 0.025
+  minSpawnInterval: 0.6
   coinsPerKill: 2
-  winReward: 60
-  winRewardPerLevel: 10
+  winReward: 70
+  winRewardPerLevel: 12
   reviveCost: 100
   dailyRewards: 320000004b000000640000007d00000096000000c80000002c010000
   upgrades:
   - type: 0
     baseCost: 50
-    costGrowth: 1.5
+    costGrowth: 1.42
     maxLevel: 20
     bonusPerLevel: 0.15
   - type: 1
     baseCost: 60
-    costGrowth: 1.5
+    costGrowth: 1.42
     maxLevel: 20
-    bonusPerLevel: 0.12
+    bonusPerLevel: 0.15
   - type: 2
     baseCost: 80
-    costGrowth: 1.5
+    costGrowth: 1.42
     maxLevel: 20
     bonusPerLevel: 0.08
   - type: 3
     baseCost: 120
-    costGrowth: 1.5
+    costGrowth: 1.42
     maxLevel: 20
     bonusPerLevel: 0.1
