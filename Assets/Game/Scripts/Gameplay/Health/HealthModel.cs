@@ -40,5 +40,17 @@ namespace ArmorRush.Gameplay
             _currentHealth = Math.Max(0, Math.Min(health, _maxHealth));
             Changed?.Invoke();
         }
+
+        /// <summary>
+        /// A new max that keeps the current value: a growth is added to it, a drop only clamps it.
+        /// A depleted model stays depleted.
+        /// </summary>
+        public void ChangeMax(int maxHealth)
+        {
+            maxHealth = Math.Max(1, maxHealth);
+            int growth = Math.Max(0, maxHealth - _maxHealth);
+            _maxHealth = maxHealth;
+            Restore(IsDepleted ? 0 : _currentHealth + growth);
+        }
     }
 }

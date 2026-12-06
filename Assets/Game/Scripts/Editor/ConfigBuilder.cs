@@ -21,6 +21,7 @@ namespace ArmorRush.EditorTools
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MetaConfig>(), $"{Folder}/MetaConfig.asset");
 
             FillSoundConfig();
+            PerkConfigBuilder.CreateMissing();
             AssetDatabase.SaveAssets();
         }
 

@@ -1,5 +1,6 @@
 using System.IO;
 using ArmorRush.Core;
+using ArmorRush.Gameplay;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace ArmorRush.Installers
         {
             Container.Bind<MetaConfig>().FromMethod(_ => AssetsLoader.Get<MetaConfig>(nameof(MetaConfig))).AsSingle();
             Container.Bind<SoundConfig>().FromMethod(_ => AssetsLoader.Get<SoundConfig>(nameof(SoundConfig))).AsSingle();
+            Container.Bind<PerkCatalog>().FromMethod(_ => AssetsLoader.Get<PerkCatalog>(nameof(PerkCatalog))).AsSingle();
 
             Container.Bind<PoolsConfiguration>()
                 .FromMethod(_ => AssetsLoader.Get<PoolsConfiguration>(nameof(PoolsConfiguration))).AsSingle();

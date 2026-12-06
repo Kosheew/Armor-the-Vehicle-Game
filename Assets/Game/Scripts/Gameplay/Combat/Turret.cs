@@ -20,6 +20,7 @@ namespace ArmorRush.Gameplay
         private float _muzzleYawOffset;
         private float _cooldownCounter;
         private float _aimYaw;
+        private int _fanSide;
 
         private IPoolService _pools;
         private ITouchHandler _touchHandler;
@@ -108,9 +109,29 @@ namespace ArmorRush.Gameplay
             Vector3 forward = Flat(muzzlePoint.forward).normalized;
             var rotation = Quaternion.LookRotation(forward);
             _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, rotation).Launch(forward, _run.Damage);
+            if (_run.ExtraBullets > 0) ShootFan(forward);
             _pools.Spawn<PooledFx>(PoolKeys.MuzzleFx, muzzlePoint.position, rotation);
             _sound.Play(SoundId.Shot);
             _cooldownCounter = 0;
+        }
+
+        // Multishot perk: extra bullets at reduced damage, 7°, 14°... off the aim, taking turns left and right.
+        // With a single extra bullet the side swaps every shot, so the fan stays even over time.
+        private void ShootFan(Vector3 forward)
+        {
+            int count = _run.ExtraBullets;
+            float damage = _run.Damage * PerkConstants.ExtraBulletDamage;
+
+            for (int i = 0; i < count; i++)
+            {
+                float side = (i + _fanSide) % 2 == 0 ? 1f : -1f;
+                float angle = side * PerkConstants.FanStepAngle * (i / 2 + 1);
+                Vector3 direction = Quaternion.Euler(0, angle, 0) * forward;
+                _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, Quaternion.LookRotation(direction))
+                    .Launch(direction, damage);
+            }
+
+            _fanSide ^= 1;
         }
 
         private static float Yaw(Vector3 direction) => Vector3.SignedAngle(Vector3.forward, direction, Vector3.up);
