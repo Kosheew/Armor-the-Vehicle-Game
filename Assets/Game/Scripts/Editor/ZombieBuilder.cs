@@ -136,6 +136,28 @@ namespace ArmorRush.EditorTools
                     s.Box("Head", new Vector3(0f, 0.6f, 0.26f), new Vector3(0.5f, 0.09f, 0.1f), Paint.Armor);
                 }
             };
+            yield return new Look
+            {
+                Name = "Exploder", Skin = Paint.SkinGreen, Shirt = Paint.ShirtRed, Pants = Paint.PantsKhaki, Bulk = 1.1f,
+                Extra = (s, look) =>
+                {
+                    // a belt of dynamite across the chest, with a lit fuse
+                    for (int i = -1; i <= 1; i++)
+                        s.Box("Spine2", new Vector3(i * 0.15f, 0.02f, 0.34f), new Vector3(0.09f, 0.4f, 0.09f), Paint.Wound);
+                    s.Box("Spine2", new Vector3(0f, 0.02f, 0.4f), new Vector3(0.52f, 0.07f, 0.04f), Paint.Metal);
+                    s.Ball("Spine2", new Vector3(0f, 0.27f, 0.34f), Vector3.one * 0.07f, Paint.Eye);
+                }
+            };
+            yield return new Look
+            {
+                Name = "Spitter", Skin = Paint.SkinTeal, Shirt = Paint.ShirtDark, Pants = Paint.PantsDenim, Bulk = 0.95f,
+                Extra = (s, look) =>
+                {
+                    // a swollen acid sac on the throat and a gaping mouth
+                    s.Ball("Neck", new Vector3(0f, -0.02f, 0.1f), new Vector3(0.18f, 0.16f, 0.16f), Paint.Eye);
+                    s.Box("Head", new Vector3(0f, 0.1f, 0.33f), new Vector3(0.3f, 0.14f, 0.04f), Paint.Mouth);
+                }
+            };
         }
 
         private static Mesh Create(SkinnedMeshRenderer body, Look look)

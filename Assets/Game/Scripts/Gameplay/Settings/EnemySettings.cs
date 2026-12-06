@@ -19,6 +19,14 @@ namespace ArmorRush.Gameplay
             public int fromLevel = 1;
             [Tooltip("How often it spawns compared with the others")]
             public float weight = 1f;
+            public EnemyBehavior behavior;
+            [Tooltip("How many of this kind may be alive at once, 0 for no limit")]
+            public int maxAlive;
+            [Tooltip("Up to this level (inclusive) only one may be alive")]
+            public int singleUntilLevel;
+
+            /// <summary>The cap on live zombies of this kind at a level, 0 for none.</summary>
+            public int MaxAliveAt(int level) => maxAlive > 0 && level <= singleUntilLevel ? 1 : maxAlive;
         }
 
         [SerializeField, Tooltip("Particle effect triggered when the enemy is hit")]
@@ -39,7 +47,9 @@ namespace ArmorRush.Gameplay
             new Kind { name = "Walker", weight = 5f },
             new Kind { name = "Worker", health = 1.2f, speed = 0.9f, weight = 3f },
             new Kind { name = "Punk", health = 0.6f, speed = 1.5f, damage = 0.8f, size = 0.9f, fromLevel = 2, weight = 2.5f },
-            new Kind { name = "Brute", health = 2.8f, speed = 0.7f, damage = 2f, size = 1.3f, fromLevel = 3, weight = 0.8f }
+            new Kind { name = "Brute", health = 2.8f, speed = 0.7f, damage = 2f, size = 1.3f, fromLevel = 3, weight = 0.8f },
+            new Kind { name = "Exploder", health = 0.7f, speed = 1.25f, damage = 4f, fromLevel = 6, weight = 1.2f, behavior = EnemyBehavior.Exploder, maxAlive = 3, singleUntilLevel = 10 },
+            new Kind { name = "Spitter", health = 0.8f, speed = 0.8f, damage = 0.9f, fromLevel = 8, weight = 1.5f, behavior = EnemyBehavior.Spitter, maxAlive = 2, singleUntilLevel = 12 }
         };
 
         public ParticleSystem ParticleHit => particleHit;

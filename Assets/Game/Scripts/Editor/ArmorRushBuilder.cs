@@ -33,6 +33,7 @@ namespace ArmorRush.EditorTools
 
             ConfigBuilder.CreateMissing();
             FxBuilder.Build();
+            ExplosiveKindsBuilder.Build();
             ArtRenderer.RenderMissing();
             CreateFont();
 

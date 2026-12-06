@@ -636,6 +636,8 @@ GameObject:
   - component: {fileID: 2296369532778661405}
   - component: {fileID: 7211296644301316516}
   - component: {fileID: 6543107243286652826}
+  - component: {fileID: 1016551695210630216}
+  - component: {fileID: 4160471637467623996}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -766,6 +768,40 @@ MonoBehaviour:
   - {fileID: 4300000, guid: cdc0ac49131689e498c1b041b276ef82, type: 2}
   - {fileID: 4300000, guid: ee9377a53e5a4024286efd9134cb7131, type: 2}
   - {fileID: 4300000, guid: 43b5e715251c9304895559134d0af884, type: 2}
+  - {fileID: 4300000, guid: e24cdc9a9a8ab324ca8a62f66cc7a941, type: 2}
+  - {fileID: 4300000, guid: 389e416d93647b149ab3a7d2d7a4116f, type: 2}
+--- !u!114 &1016551695210630216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2546308943737124474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d9cccbcf3e063447baeb0c5e37237d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.ExploderBehaviour
+  radius: 6
+  pulseRate: {x: 1.5, y: 6}
+  urgentDistance: 8
+  calmDistance: 45
+--- !u!114 &4160471637467623996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2546308943737124474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd3e24f74c9ffe14e876c87ef96f25f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.SpitterBehaviour
+  holdDistance: 28
+  interval: 2.5
+  flightTime: 1.2
+  telegraph: 0.5
 --- !u!1 &2787494345606730302
 GameObject:
   m_ObjectHideFlags: 0

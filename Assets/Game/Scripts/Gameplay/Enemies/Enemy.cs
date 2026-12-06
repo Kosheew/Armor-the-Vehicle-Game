@@ -18,6 +18,9 @@ namespace ArmorRush.Gameplay
 
         private float _speedChange;
         private EnemySettings.Kind _kind;
+        private int _kindIndex;
+        private EnemyAbility[] _abilities;
+        private EnemyAbility _ability;
         private Vector3 _modelScale;
         private Quaternion _modelRotation;
 
@@ -35,6 +38,11 @@ namespace ArmorRush.Gameplay
         private IAnimationResetHandler _speedResetHandler;
 
         private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth);
+        public int KindIndex => _kindIndex;
+
+        /// <summary>What this zombie deals to the car: on contact, as a blast, or as a spit.</summary>
+        public int ContactDamage => Mathf.RoundToInt(enemySettings.Damage * _kind.damage * _run.EnemyDamage);
+
         private float Speed => enemySettings.Speed * _kind.speed;
 
         [Inject]
@@ -56,6 +64,8 @@ namespace ArmorRush.Gameplay
             _modelScale = model.localScale;
             _modelRotation = model.localRotation;
             _kind = enemySettings.GetKind(0);
+            _abilities = GetComponents<EnemyAbility>();
+            foreach (var ability in _abilities) ability.Bind(this);
             _health = new HealthModel(MaxHealth);
             _health.Changed += RefreshHealthView;
         }
@@ -75,7 +85,13 @@ namespace ArmorRush.Gameplay
         public void ChangeKind()
         {
             int index = enemySettings.PickKind(_run.Level);
+            if (IsCrowded(index)) index = 0;
+
+            _ability?.End();
+            _kindIndex = index;
             _kind = enemySettings.GetKind(index);
+            _ability = FindAbility(_kind.behavior);
+            _ability?.Begin();
             skin.Show(index);
             model.localScale = _modelScale * _kind.size;
         }
@@ -100,6 +116,7 @@ namespace ArmorRush.Gameplay
             if (_health.IsDepleted)
             {
                 PlayEffect(PoolKeys.DeathFx);
+                _ability?.Killed();
                 _stats.RegisterKill();
                 _sound.Play(SoundId.Kill);
                 _vibration.Play(VibrationId.Kill);
@@ -115,7 +132,10 @@ namespace ArmorRush.Gameplay
         public void UpdateObject()
         {
             MoveEnemy();
-            if (gameObject.activeSelf) _speedAnimationHandler.UpdateAnimation(_animator, _speedChange);
+            if (!gameObject.activeSelf) return;
+
+            _ability?.Tick();
+            _speedAnimationHandler.UpdateAnimation(_animator, _speedChange);
         }
 
         private void OnCollisionEnter(Collision other)
@@ -126,6 +146,7 @@ namespace ArmorRush.Gameplay
 
             car.TakeDamage(Mathf.RoundToInt(enemySettings.Damage * _kind.damage * _run.EnemyDamage));
             PlayEffect(PoolKeys.DeathFx);
+            _ability?.Touched();
             Despawn();
         }
 
@@ -137,6 +158,12 @@ namespace ArmorRush.Gameplay
             if (toTarget.z > 30f || transform.position.y < -10f)
             {
                 Despawn();
+                return;
+            }
+
+            if (_ability != null && _ability.Holds(toTarget.sqrMagnitude))
+            {
+                HoldPosition(toTarget);
                 return;
             }
 
@@ -152,6 +179,45 @@ namespace ArmorRush.Gameplay
 
             direction *= Speed;
             _rb.linearVelocity = new Vector3(direction.x, _rb.linearVelocity.y, direction.z);
+        }
+
+        // Stands still and keeps facing the car.
+        private void HoldPosition(Vector3 toTarget)
+        {
+            _rb.linearVelocity = new Vector3(0f, _rb.linearVelocity.y, 0f);
+            _speedChange = Mathf.Lerp(_speedChange, 0f, Time.deltaTime * TurnSharpness);
+            if (!_target.TargetAlive || toTarget.sqrMagnitude < 0.01f) return;
+
+            Quaternion targetRotation = Quaternion.LookRotation(toTarget.normalized);
+            model.rotation = Quaternion.Lerp(model.rotation, targetRotation, Time.deltaTime * TurnSharpness);
+        }
+
+        private EnemyAbility FindAbility(EnemyBehavior behavior)
+        {
+            if (behavior == EnemyBehavior.None) return null;
+
+            foreach (var ability in _abilities)
+            {
+                if (ability.Behavior == behavior) return ability;
+            }
+
+            return null;
+        }
+
+        // Kinds with a cap fall back to the plain walker once enough of them are on the road.
+        private bool IsCrowded(int index)
+        {
+            int limit = enemySettings.GetKind(index).MaxAliveAt(_run.Level);
+            if (limit <= 0) return false;
+
+            int alive = 0;
+            var active = _pools.GetActive(PoolKeys.Enemy);
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (active[i] != this && ((Enemy)active[i])._kindIndex == index) alive++;
+            }
+
+            return alive >= limit;
         }
 
         private void PlayEffect(string key) =>

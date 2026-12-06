@@ -102,7 +102,7 @@ namespace ArmorRush.EditorTools
             });
         }
 
-        private static PooledFx Effect(string name, float lifeTime, System.Action<GameObject> fill)
+        internal static PooledFx Effect(string name, float lifeTime, System.Action<GameObject> fill)
         {
             var root = new GameObject(name);
             fill(root);
@@ -116,7 +116,7 @@ namespace ArmorRush.EditorTools
             return prefab.GetComponent<PooledFx>();
         }
 
-        private static void Burst(GameObject root, string name, Material material, Mesh mesh, int count, float life,
+        internal static void Burst(GameObject root, string name, Material material, Mesh mesh, int count, float life,
             Vector2 speed, Vector2 size, float gravity, Color a, Color b)
         {
             var go = new GameObject(name);
@@ -163,7 +163,7 @@ namespace ArmorRush.EditorTools
             renderer.receiveShadows = false;
         }
 
-        private static Material Material(string name, Color color)
+        internal static Material Material(string name, Color color)
         {
             string path = $"Assets/Game/Art/Materials/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
