@@ -40,5 +40,6 @@ namespace ArmorRush.Services
         public const string MuzzleFx = "MuzzleFx";
         public const string BlastFx = "BlastFx";
         public const string SpitProjectile = "SpitProjectile";
+        public const string SlamZone = "SlamZone";
     }
 }

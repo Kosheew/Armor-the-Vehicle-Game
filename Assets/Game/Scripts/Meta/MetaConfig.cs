@@ -37,6 +37,8 @@ namespace ArmorRush.Meta
         public int winReward = 70;
         public int winRewardPerLevel = 12;
         public int reviveCost = 100;
+        [Tooltip("Boss levels: the win part of the reward is multiplied by this")]
+        public float bossRewardMul = 1.5f;
 
         [Header("Daily reward, one entry per day of the streak; the last one repeats")]
         public int[] dailyRewards = { 50, 75, 100, 125, 150, 200, 300 };

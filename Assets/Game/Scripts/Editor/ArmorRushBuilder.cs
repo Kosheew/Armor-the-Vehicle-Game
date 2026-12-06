@@ -34,6 +34,7 @@ namespace ArmorRush.EditorTools
             ConfigBuilder.CreateMissing();
             FxBuilder.Build();
             ExplosiveKindsBuilder.Build();
+            BossBuilder.Build();
             ArtRenderer.RenderMissing();
             CreateFont();
 
@@ -502,7 +503,38 @@ namespace ArmorRush.EditorTools
             var bar = Box("Bar", panel, 46, 106, 908, 62);
             Skin(bar, "bar_armor");
             Set(view, "armorFill", Fill("Fill", bar, "fill_armor", 8));
+            BuildBossHud(safe, plaque, zone);
             return view;
+        }
+
+        // The boss bar replaces the time plaque and the safe zone bar on a boss level.
+        private static void BuildBossHud(Transform safe, Transform plaque, RectTransform zone)
+        {
+            var root = Stretch("BossHud", safe);
+            var hud = root.gameObject.AddComponent<BossHud>();
+
+            var bar = At("BossBar", root, Pin.Top, 90, 300, 1000, 76);
+            Skin(bar, "bar_armor");
+            Set(hud, "barRoot", bar);
+            var ghost = Fill("Ghost", bar, "fill_safe", 8);
+            ghost.color = Hex("FFD43A");
+            Set(hud, "ghost", ghost);
+            Set(hud, "fill", Fill("Fill", bar, "fill_wrecked", 8));
+            Label(Stretch("Name", bar), "BOSS", 44);
+
+            var meter = At("SlamMeter", root, Pin.Middle, 330, 1050, 520, 60);
+            Skin(meter, "bar_armor");
+            Set(hud, "meterRoot", meter.gameObject);
+            Set(hud, "meterFill", Fill("Fill", meter, "fill_safe", 6));
+            Label(Box("Hint", meter, 0, 70, 520, 70), "SHOOT IT TO STOP THE SLAM!", 40, Hex("FFD43A"));
+
+            var banner = At("Banner", root, Pin.Middle, 90, 640, 1000, 200);
+            Set(hud, "bannerText", Label(banner, "BOSS!", 150, Hex("E53333")));
+
+            var vignette = Picture(Stretch("Vignette", root), Sprite("white"));
+            vignette.color = new Color(0.9f, 0.1f, 0.1f, 0.2f);
+            Set(hud, "vignette", vignette);
+            Set(hud, "hiddenOnBoss", new Object[] { plaque.gameObject, zone.gameObject });
         }
 
         private static DamageNumbers BuildDamageNumbers(Transform canvas)
@@ -583,6 +615,7 @@ namespace ArmorRush.EditorTools
             Picture(At("Title", safe, Pin.Middle, 69, 520, 1040, 281), Sprite("you_win"));
             Skin(At("Coins", safe, Pin.Middle, 230, 830, 720, 620), "coins_pile");
             Set(view, "rewardText", Label(At("Reward", safe, Pin.Middle, 189, 1480, 800, 180), "+90", 150, Hex("FFE14A")));
+            Set(view, "bossBonusText", Label(At("BossBonus", safe, Pin.Middle, 189, 1650, 800, 90), "BOSS BONUS +0", 62, Hex("7CFF4A")));
 
             Set(view, "homeButton", TextButton(At("Home", safe, Pin.Top, 799, 175, 330, 130), "btn_next", "HOME", 52, out _));
             view.transform.Find("SafeArea/Home").GetComponent<Image>().sprite = Sprite("btn_wide_blue");

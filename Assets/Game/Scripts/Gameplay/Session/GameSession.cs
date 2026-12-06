@@ -31,6 +31,7 @@ namespace ArmorRush.Gameplay
         private readonly ISoundService _sound;
         private readonly IVibrationService _vibration;
         private readonly PerkService _perks;
+        private readonly BossRun _boss;
 
         private readonly IRewardedAds _ads;
         private readonly IAnalytics _analytics;
@@ -57,9 +58,14 @@ namespace ArmorRush.Gameplay
         /// <summary>True while an ad is on screen: the run must not be left until it reports back.</summary>
         public bool IsShowingAd { get; private set; }
 
+        /// <summary>What the boss added to the reward of this run, 0 when there was none.</summary>
+        public int BossBonus { get; private set; }
+
         public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
-            ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics, PerkService perks)
+            ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics, PerkService perks,
+            BossRun boss)
         {
+            _boss = boss;
             _perks = perks;
             _analytics = analytics;
             _ads = ads;
@@ -73,6 +79,10 @@ namespace ArmorRush.Gameplay
 
             Level = _progress.Level;
             _timer.Completed += Win;
+
+            // On a boss level the boss decides the end of the run, not the clock.
+            _timer.Endless = _boss.IsBossLevel;
+            _boss.Beaten += Win;
         }
 
         public void Play()
@@ -153,6 +163,10 @@ namespace ArmorRush.Gameplay
             _car.Invulnerable = false;
             _timer.Start();
             SetState(GameState.Playing);
+
+            // The boss may have fallen while the car was going down.
+            if (_boss.Defeated) Win();
+            else _boss.Revive();
         }
 
         /// <summary>Pays whatever an unfinished run earned. Called before the scene is left.</summary>
@@ -222,7 +236,9 @@ namespace ArmorRush.Gameplay
             if (_rewardPaid) return;
 
             _rewardPaid = true;
-            Reward = _progress.FinishRun(Level, _stats.Kills, won);
+            bool boss = won && _boss.IsBossLevel;
+            Reward = _progress.FinishRun(Level, _stats.Kills, won, boss);
+            BossBonus = boss ? _progress.BossBonus(Level) : 0;
         }
 
         private void SetState(GameState state)

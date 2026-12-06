@@ -6,6 +6,9 @@ namespace ArmorRush.Gameplay
     {
         private bool _isRunning;
 
+        /// <summary>Boss levels: the time still counts, but running out is not a win.</summary>
+        public bool Endless { get; set; }
+
         public float Elapsed { get; private set; }
         public float Duration { get; }
         public float Progress => Duration > 0 ? Math.Min(1f, Elapsed / Duration) : 1f;
@@ -27,7 +30,7 @@ namespace ArmorRush.Gameplay
             if (!_isRunning) return;
 
             Elapsed += deltaTime;
-            if (Elapsed < Duration) return;
+            if (Endless || Elapsed < Duration) return;
 
             Stop();
             Completed?.Invoke();

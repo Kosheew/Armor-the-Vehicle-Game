@@ -1,0 +1,165 @@
+using ArmorRush.Gameplay;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using Zenject;
+
+namespace ArmorRush.UI
+{
+    /// <summary>
+    /// The boss part of the HUD: the health bar, the banner, the red edge and the stagger meter during a slam.
+    /// Everything moves on unscaled time and nothing is allocated while it runs.
+    /// </summary>
+    public class BossHud : MonoBehaviour
+    {
+        private static readonly Color Calm = new Color(0.9f, 0.2f, 0.2f, 1f);
+        private static readonly Color Stunned = new Color(0.56f, 0.85f, 1f, 1f);
+        private const float BarGrowTime = 0.35f;
+        private const float GhostSpeed = 0.35f;
+        private const float BannerTime = 1.6f;
+        private const float BannerPop = 0.2f;
+
+        [SerializeField] private RectTransform barRoot;
+        [SerializeField] private Image fill;
+        [SerializeField] private Image ghost;
+        [SerializeField] private TMP_Text bannerText;
+        [SerializeField] private Image vignette;
+        [SerializeField] private GameObject meterRoot;
+        [SerializeField] private Image meterFill;
+        [SerializeField, Tooltip("The time plaque and the safe zone bar: there is no clock on a boss level")]
+        private GameObject[] hiddenOnBoss;
+
+        private BossRun _boss;
+        private float _target = 1f;
+        private float _shown = 1f;
+        private float _ghost = 1f;
+        private float _grow = 1f;
+        private float _banner = BannerTime;
+        private float _stun;
+        private bool _slam;
+        private bool _bar;
+
+        [Inject]
+        public void Construct(BossRun boss)
+        {
+            _boss = boss;
+            foreach (var item in hiddenOnBoss) item.SetActive(!boss.IsBossLevel);
+
+            boss.Appeared += OnAppeared;
+            boss.HealthChanged += OnHealth;
+            boss.SlamStarted += OnSlamStarted;
+            boss.SlamEnded += OnSlamEnded;
+            boss.Staggered += OnStaggered;
+            boss.Enraged += OnEnraged;
+            boss.Beaten += OnBeaten;
+            HideAll();
+        }
+
+        private void OnDestroy()
+        {
+            if (_boss == null) return;
+
+            _boss.Appeared -= OnAppeared;
+            _boss.HealthChanged -= OnHealth;
+            _boss.SlamStarted -= OnSlamStarted;
+            _boss.SlamEnded -= OnSlamEnded;
+            _boss.Staggered -= OnStaggered;
+            _boss.Enraged -= OnEnraged;
+            _boss.Beaten -= OnBeaten;
+        }
+
+        private void HideAll()
+        {
+            barRoot.gameObject.SetActive(false);
+            meterRoot.SetActive(false);
+            vignette.gameObject.SetActive(false);
+            bannerText.gameObject.SetActive(false);
+        }
+
+        private void OnAppeared()
+        {
+            _bar = true;
+            _target = _shown = _ghost = 1f;
+            _grow = 0f;
+            barRoot.gameObject.SetActive(true);
+            Banner("BOSS!", Calm);
+        }
+
+        private void OnHealth(float share) => _target = share;
+
+        private void OnSlamStarted(float seconds)
+        {
+            _slam = true;
+            meterRoot.SetActive(true);
+            vignette.gameObject.SetActive(true);
+        }
+
+        private void OnSlamEnded(bool landed)
+        {
+            _slam = false;
+            meterRoot.SetActive(false);
+            vignette.gameObject.SetActive(false);
+        }
+
+        private void OnStaggered()
+        {
+            _stun = BossConstants.StaggerSeconds;
+            Banner("STAGGERED!", Stunned);
+        }
+
+        private void OnEnraged() => Banner("ENRAGED!", Calm);
+
+        private void OnBeaten()
+        {
+            _bar = false;
+            barRoot.gameObject.SetActive(false);
+            OnSlamEnded(false);
+            Banner("BOSS DOWN!", Color.white);
+        }
+
+        private void Banner(string text, Color color)
+        {
+            bannerText.text = text;
+            bannerText.color = color;
+            bannerText.gameObject.SetActive(true);
+            _banner = 0f;
+        }
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+
+            if (_bar)
+            {
+                _grow = Mathf.Min(1f, _grow + dt / BarGrowTime);
+                barRoot.localScale = new Vector3(1f, _grow, 1f);
+                _shown = Mathf.MoveTowards(_shown, _target, dt * 2f);
+                _ghost = _ghost > _shown ? Mathf.MoveTowards(_ghost, _shown, dt * GhostSpeed) : _shown;
+                fill.fillAmount = _shown;
+                ghost.fillAmount = _ghost;
+
+                if (_stun > 0f) _stun -= dt;
+                fill.color = _stun > 0f ? Stunned : Calm;
+            }
+
+            if (_slam)
+            {
+                meterFill.fillAmount = _boss.StaggerProgress;
+                var color = vignette.color;
+                color.a = 0.15f + 0.15f * Mathf.Sin(Time.unscaledTime * 14f);
+                vignette.color = color;
+            }
+
+            if (_banner < BannerTime)
+            {
+                _banner += dt;
+                float pop = Mathf.Clamp01(_banner / BannerPop);
+                bannerText.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, pop);
+                var color = bannerText.color;
+                color.a = Mathf.Clamp01((BannerTime - _banner) / 0.4f);
+                bannerText.color = color;
+                if (_banner >= BannerTime) bannerText.gameObject.SetActive(false);
+            }
+        }
+    }
+}

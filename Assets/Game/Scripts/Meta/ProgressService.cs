@@ -53,13 +53,21 @@ namespace ArmorRush.Meta
             return true;
         }
 
-        public int FinishRun(int level, int kills, bool won)
+        /// <summary>What a boss level adds to the win reward on top of the normal one (before any rewarded double).</summary>
+        public int BossBonus(int level)
+        {
+            float win = _config.winReward + _config.winRewardPerLevel * (level - 1);
+            return Mathf.RoundToInt(win * (_config.bossRewardMul - 1f) * GetBonus(UpgradeType.CoinBonus));
+        }
+
+        public int FinishRun(int level, int kills, bool won, bool boss = false)
         {
             float reward = kills * _config.coinsPerKill;
 
             if (won)
             {
-                reward += _config.winReward + _config.winRewardPerLevel * (level - 1);
+                float win = _config.winReward + _config.winRewardPerLevel * (level - 1);
+                reward += boss ? win * _config.bossRewardMul : win;
                 _save.Data.level = Math.Max(_save.Data.level, level + 1);
             }
 

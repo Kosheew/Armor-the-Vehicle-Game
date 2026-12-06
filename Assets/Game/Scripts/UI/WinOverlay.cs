@@ -12,6 +12,7 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text rewardText;
         [SerializeField] private TMP_Text nextText;
+        [SerializeField] private TMP_Text bossBonusText;
         [SerializeField] private DifficultyBadge difficulty;
         [SerializeField] private Button nextButton;
         [SerializeField] private Button claimButton;
@@ -33,8 +34,10 @@ namespace ArmorRush.UI
             homeButton.onClick.AddListener(() => home());
         }
 
-        public void Open(int nextLevel, int coins, int reward, bool canDouble)
+        public void Open(int nextLevel, int coins, int reward, bool canDouble, int bossBonus = 0)
         {
+            bossBonusText.gameObject.SetActive(bossBonus > 0);
+            bossBonusText.text = $"BOSS BONUS +{UIText.Number(bossBonus)}";
             claimButton.gameObject.SetActive(canDouble);
             coinsText.text = UIText.Number(coins);
             // The reward counts up; a doubled one continues from where it stood.

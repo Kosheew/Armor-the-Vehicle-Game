@@ -34,13 +34,15 @@ namespace ArmorRush.UI
         private RunIntro _intro;
         private RunModifiers _run;
         private CameraRig _camera;
+        private BossRun _boss;
         private CarKit _kit;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
             IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
-            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig)
+            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss)
         {
+            _boss = boss;
             _flow = flow;
             _progress = progress;
             _sound = sound;
@@ -131,13 +133,15 @@ namespace ArmorRush.UI
             {
                 _sound.Play(SoundId.PopupOpen);
                 outOfArmor.Open(_timer.Elapsed, _timer.Duration, _progress.Coins, _session.ReviveCost,
-                    _session.ReviveByAd, !_session.ReviveUsed, _session.CanRevive);
+                    _session.ReviveByAd, !_session.ReviveUsed, _session.CanRevive,
+                    _boss.IsBossLevel ? _boss.HealthShare : -1f);
             }
             else outOfArmor.Hide();
         }
 
         private void OpenWin() =>
-            win.Open(_session.Level + 1, _progress.Coins, _session.Reward, _session.CanDoubleReward);
+            win.Open(_session.Level + 1, _progress.Coins, _session.Reward, _session.CanDoubleReward,
+                _session.BossBonus);
 
         private void RefreshResult()
         {

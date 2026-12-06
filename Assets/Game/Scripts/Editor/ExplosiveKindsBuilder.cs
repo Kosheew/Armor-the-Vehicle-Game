@@ -139,7 +139,7 @@ namespace ArmorRush.EditorTools
             EditorUtility.SetDirty(config);
         }
 
-        private static void Add(SerializedProperty entries, Object entry)
+        internal static void Add(SerializedProperty entries, Object entry)
         {
             for (int i = 0; i < entries.arraySize; i++)
             {
@@ -150,7 +150,7 @@ namespace ArmorRush.EditorTools
             entries.GetArrayElementAtIndex(entries.arraySize - 1).objectReferenceValue = entry;
         }
 
-        private static PoolEntry Entry(string key, int size, Component prefab)
+        internal static PoolEntry Entry(string key, int size, Component prefab)
         {
             string path = $"{PoolFolder}/{key}.asset";
             var entry = AssetDatabase.LoadAssetAtPath<PoolEntry>(path);
