@@ -35,7 +35,8 @@ namespace ArmorRush.Gameplay
         private float offsetGround = 52f;
 
         [Header("Spawn Settings")]
-        [SerializeField] private float spawnIntervalEnemy = 2f;
+        [SerializeField, Tooltip("Not used any more: the spawn interval is set per wave in LevelWaves")]
+        private float spawnIntervalEnemy = 2f;
         public int MaxEnemies => maxEnemies;
         public int MaxBullets => maxBullets;
         public float TimeGame => timeGame;

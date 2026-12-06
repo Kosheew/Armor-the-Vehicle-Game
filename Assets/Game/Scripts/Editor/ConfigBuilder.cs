@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using ArmorRush.Gameplay;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using UnityEditor;
@@ -12,6 +13,10 @@ namespace ArmorRush.EditorTools
     {
         private const string Folder = "Assets/Game/Resources/Configs";
 
+        // Batchmode entry: -executeMethod ArmorRush.EditorTools.ConfigBuilder.Build
+        [MenuItem("Armor Rush/Create Configs")]
+        public static void Build() => CreateMissing();
+
         public static void CreateMissing()
         {
             Directory.CreateDirectory(Folder);
@@ -22,7 +27,54 @@ namespace ArmorRush.EditorTools
 
             FillSoundConfig();
             PerkConfigBuilder.CreateMissing();
+            FillWaves();
             AssetDatabase.SaveAssets();
+        }
+
+        // Levels 1-10 get the waves the game had before they became data. Existing assets are never overwritten.
+        private static void FillWaves()
+        {
+            string folder = $"{Folder}/Waves";
+            Directory.CreateDirectory(folder);
+            AssetDatabase.Refresh();
+
+            var levels = new LevelWaves[10];
+            for (int i = 0; i < levels.Length; i++)
+            {
+                string path = $"{folder}/LevelWaves_L{i + 1:00}.asset";
+                var asset = AssetDatabase.LoadAssetAtPath<LevelWaves>(path);
+                if (asset == null)
+                {
+                    asset = ScriptableObject.CreateInstance<LevelWaves>();
+                    asset.Setup(i + 1, DefaultWaves());
+                    AssetDatabase.CreateAsset(asset, path);
+                }
+
+                levels[i] = asset;
+            }
+
+            string catalogPath = $"{Folder}/WaveCatalog.asset";
+            var catalog = AssetDatabase.LoadAssetAtPath<WaveCatalog>(catalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<WaveCatalog>();
+                catalog.Setup(levels);
+                AssetDatabase.CreateAsset(catalog, catalogPath);
+            }
+        }
+
+        // The old hard-coded spawner: a thin first wave of 5, then a stream that speeds up, with pairs in the second half.
+        private static WaveConfig[] DefaultWaves()
+        {
+            return new[]
+            {
+                new WaveConfig { minDistance = 62f, maxDistance = 67f, distanceStep = 13f, count = 5 },
+                new WaveConfig
+                {
+                    interval = 0.95f, paceStart = 1.45f, paceEnd = 0.68f, minDistance = 92f, maxDistance = 112f,
+                    pairChance = 0.2f, pairFromProgress = 0.5f
+                }
+            };
         }
 
         // Only missing sounds are added, so volumes tuned by hand survive a rebuild.

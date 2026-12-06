@@ -6,17 +6,13 @@ namespace ArmorRush.Gameplay
 {
     public class EnemyManager : MonoBehaviour, IUpdatable
     {
-        private GameSettings _gameSettings;
         private EnemySpawner _spawner;
-        private RunModifiers _run;
         private TimerModel _timer;
 
         [Inject]
-        public void Construct(EnemySpawner spawner, GameSettings gameSettings, RunModifiers run, TimerModel timer)
+        public void Construct(EnemySpawner spawner, TimerModel timer)
         {
             _spawner = spawner;
-            _gameSettings = gameSettings;
-            _run = run;
             _timer = timer;
         }
 
@@ -25,7 +21,7 @@ namespace ArmorRush.Gameplay
         public void UpdateObject()
         {
             _spawner.UpdateEnemies();
-            _spawner.UpdateSpawning(_gameSettings.SpawnIntervalEnemy * _run.SpawnInterval, _timer.Progress);
+            _spawner.UpdateSpawning(_timer.Elapsed, _timer.Progress);
         }
 
         public void StopAll() => _spawner.StopAll();

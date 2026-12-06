@@ -96,10 +96,13 @@ namespace ArmorRush.Gameplay
             _burnLeft = PerkConstants.BurnSeconds;
         }
 
-        /// <summary>Turns into one of the kinds the level has unlocked. Call before <see cref="ResetEnemy"/>.</summary>
-        public void ChangeKind()
+        /// <summary>
+        /// Turns into the given kind, or into one of the kinds the level has unlocked when the index is out of range.
+        /// Call before <see cref="ResetEnemy"/>.
+        /// </summary>
+        public void ChangeKind(int kindIndex = -1)
         {
-            int index = enemySettings.PickKind(_run.Level);
+            int index = kindIndex >= 0 && kindIndex < enemySettings.KindCount ? kindIndex : enemySettings.PickKind(_run.Level);
             _kind = enemySettings.GetKind(index);
             skin.Show(index);
             model.localScale = _modelScale * _kind.size;

@@ -4,50 +4,92 @@ using UnityEngine;
 namespace ArmorRush.Gameplay
 {
     /// <summary>
-    /// A run opens with a thin first wave and builds up: the gap between zombies shrinks as the safe zone gets
-    /// closer, and pairs start to show up in the second half.
+    /// Spawns what the level's <see cref="LevelWaves"/> say: bursts at a set time and streams whose gap shrinks as the
+    /// safe zone gets closer. Everything it needs per wave is allocated once, when the run starts.
     /// </summary>
     public class EnemySpawner
     {
         private const float RoadHalfWidth = 7.5f;
         private const float SpawnHeight = 1.435f;
-
-        private const int FirstWave = 5;
-        private const float FirstWaveDistance = 62f;
-        private const float FirstWaveSpacing = 13f;
-        private const float NearDistance = 92f;
-        private const float FarDistance = 112f;
-
-        private const float OpeningPace = 1.45f;
-        private const float FinalPace = 0.68f;
-        private const float PairChance = 0.2f;
+        private const float PairOffset = 4f;
 
         private readonly IPoolService _pools;
         private readonly ITargetHandler _target;
+        private readonly WaveCatalog _catalog;
+        private readonly RunModifiers _run;
         private readonly int _maxEnemies;
-        private float _spawnDelay;
 
-        public EnemySpawner(IPoolService pools, ITargetHandler target, GameSettings settings)
+        private WaveConfig[] _waves = System.Array.Empty<WaveConfig>();
+        private float[] _delay = System.Array.Empty<float>();
+        private int[] _spawned = System.Array.Empty<int>();
+        private bool[] _launched = System.Array.Empty<bool>();
+
+        public EnemySpawner(IPoolService pools, ITargetHandler target, GameSettings settings, WaveCatalog catalog,
+            RunModifiers run)
         {
             _pools = pools;
             _target = target;
+            _catalog = catalog;
+            _run = run;
             _maxEnemies = settings.MaxEnemies;
         }
 
         public void InitialSpawn()
         {
-            for (int i = 0; i < FirstWave; i++)
-                Spawn(FirstWaveDistance + i * FirstWaveSpacing + Random.Range(0f, 5f));
+            var level = _catalog.Get(_run.Level);
+            if (level == null || level.Waves == null)
+            {
+                Debug.LogError($"[EnemySpawner] No waves for level {_run.Level}");
+                return;
+            }
+
+            _waves = level.Waves;
+            _delay = new float[_waves.Length];
+            _spawned = new int[_waves.Length];
+            _launched = new bool[_waves.Length];
+
+            for (int i = 0; i < _waves.Length; i++)
+            {
+                if (_waves[i].interval <= 0f && _waves[i].startTime <= 0f) LaunchBurst(i);
+            }
         }
 
-        public void UpdateSpawning(float baseInterval, float progress)
+        public void UpdateSpawning(float elapsed, float progress)
         {
-            _spawnDelay += Time.deltaTime;
-            if (_spawnDelay < baseInterval * Mathf.Lerp(OpeningPace, FinalPace, progress)) return;
+            for (int i = 0; i < _waves.Length; i++)
+            {
+                var wave = _waves[i];
+                if (elapsed < wave.startTime) continue;
 
-            _spawnDelay = 0;
-            Spawn(Random.Range(NearDistance, FarDistance));
-            if (progress > 0.5f && Random.value < PairChance) Spawn(FarDistance + 4f);
+                if (wave.interval <= 0f)
+                {
+                    LaunchBurst(i);
+                    continue;
+                }
+
+                if (wave.duration > 0f && elapsed >= wave.startTime + wave.duration) continue;
+                if (wave.count > 0 && _spawned[i] >= wave.count) continue;
+
+                _delay[i] += Time.deltaTime;
+                float gap = wave.interval * _run.SpawnInterval * Mathf.Lerp(wave.paceStart, wave.paceEnd, progress);
+                if (_delay[i] < gap) continue;
+
+                _delay[i] = 0;
+                _spawned[i]++;
+                Spawn(wave, Random.Range(wave.minDistance, wave.maxDistance));
+                if (progress > wave.pairFromProgress && Random.value < wave.pairChance)
+                    Spawn(wave, wave.maxDistance + PairOffset);
+            }
+        }
+
+        private void LaunchBurst(int index)
+        {
+            if (_launched[index]) return;
+
+            _launched[index] = true;
+            var wave = _waves[index];
+            for (int i = 0; i < wave.count; i++)
+                Spawn(wave, wave.minDistance + i * wave.distanceStep + Random.Range(0f, wave.maxDistance - wave.minDistance));
         }
 
         // Walked backwards: a despawn moves the last enemy into the freed place.
@@ -71,14 +113,16 @@ namespace ArmorRush.Gameplay
             }
         }
 
-        private void Spawn(float distance)
+        private void Spawn(WaveConfig wave, float distance)
         {
             if (_pools.GetActive(PoolKeys.Enemy).Count >= _maxEnemies) return;
 
             var car = _target.TargetPosition.position;
-            var position = new Vector3(Random.Range(-RoadHalfWidth, RoadHalfWidth), SpawnHeight, car.z + distance);
+            float x = Mathf.Clamp((wave.lane + Random.Range(-wave.spread, wave.spread)) * RoadHalfWidth, -RoadHalfWidth,
+                RoadHalfWidth);
+            var position = new Vector3(x, SpawnHeight, car.z + distance);
             var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
-            enemy.ChangeKind();
+            enemy.ChangeKind(wave.kind);
             enemy.ResetEnemy();
         }
     }
