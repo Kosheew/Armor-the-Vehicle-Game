@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18d0e76fa08584b498096f1ad85fe233, type: 3}
+  m_Name: frost
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
+  id: frost
+  displayName: Frost
+  icon: {fileID: 0}
+  rarity: 2
+  weight: 3
+  maxStacks: 2
+  unlockLevel: 12
+  stat: 9
+  valuePerStack: 0.88

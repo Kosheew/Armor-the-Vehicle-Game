@@ -6,7 +6,7 @@ using Zenject;
 
 namespace ArmorRush.Gameplay
 {
-    public class Car : MonoBehaviour, IDamageable, ITargetHandler
+    public class Car : MonoBehaviour, IDamageable, ITargetHandler, IRefreshableMaxHealth, IUpdatable
     {
         [SerializeField] private CarSettings carSettings;
         [SerializeField] private HealthView healthView;
@@ -19,6 +19,9 @@ namespace ArmorRush.Gameplay
         private ISoundService _sound;
         private IVibrationService _vibration;
         private RunModifiers _run;
+
+        // Fractions of a point of armor restored by the repair perk, kept until they add up to a whole point.
+        private float _regenBuffer;
 
         public event Action HealthChanged;
 
@@ -46,7 +49,7 @@ namespace ArmorRush.Gameplay
         public void Init()
         {
             _animator = GetComponent<Animator>();
-            _health = new HealthModel(Mathf.RoundToInt(carSettings.Health * _run.CarHealth));
+            _health = new HealthModel(MaxHealthFromRun);
 
             _particleDie = Instantiate(carSettings.ParticleDie, transform.position, Quaternion.identity, transform);
 
@@ -56,7 +59,37 @@ namespace ArmorRush.Gameplay
         }
 
         /// <summary>Picks up upgrades bought while the car stands in the menu.</summary>
-        public void ApplyUpgrades() => _health.Reset(Mathf.RoundToInt(carSettings.Health * _run.CarHealth));
+        public void ApplyUpgrades() => _health.Reset(MaxHealthFromRun);
+
+        /// <summary>Armor Plating perk: max armor grows mid-run and the car is healed by the growth.</summary>
+        public void RefreshMaxHealth()
+        {
+            if (_health == null || MaxHealthFromRun == _health.Max) return;
+
+            _health.ChangeMax(MaxHealthFromRun);
+        }
+
+        /// <summary>Called every frame of a running fight while the car is alive.</summary>
+        public void UpdateObject() => Regenerate(Time.deltaTime);
+
+        private int MaxHealthFromRun => Mathf.RoundToInt(carSettings.Health * _run.CarHealth);
+
+        // Field Repair perk: a share of max armor per second, applied in whole points.
+        private void Regenerate(float deltaTime)
+        {
+            if (_run.RegenPerSecond <= 0f || !TargetAlive || _health.Current >= _health.Max)
+            {
+                _regenBuffer = 0f;
+                return;
+            }
+
+            _regenBuffer += _run.RegenPerSecond * _health.Max * deltaTime;
+            if (_regenBuffer < 1f) return;
+
+            int points = (int)_regenBuffer;
+            _regenBuffer -= points;
+            _health.Restore(_health.Current + points);
+        }
 
         public void TakeDamage(int damage)
         {

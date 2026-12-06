@@ -7,27 +7,39 @@ namespace ArmorRush.Gameplay
     /// <summary>
     /// Flies by sweeping a sphere over the ground it covers in a frame: a fast bullet cannot skip through a
     /// zombie between physics steps, and the thickness forgives an aim that is nearly right.
+    /// Perks (pierce, crit, splash, burn) are read from <see cref="RunModifiers"/>; with none picked a bullet
+    /// hits the nearest zombie once and is gone.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class Bullet : MonoBehaviour, IPooledObject
     {
         private const float Radius = 0.55f;
 
+        // Zombies one bullet can hit; far more than the pierce perk allows.
+        private const int MaxTargets = 8;
+
         private static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         [SerializeField] private BulletSettings bulletSettings;
 
+        // Zombies this bullet already went through, so a piercing bullet does not hit one twice.
+        private readonly Enemy[] _struck = new Enemy[MaxTargets];
+
         private IPoolService _pools;
+        private RunModifiers _run;
         private Vector3 _direction;
         private float _life;
         private int _damage;
+        private int _struckCount;
+        private int _pierceLeft;
 
         public int BaseDamage => bulletSettings.Damage;
 
         [Inject]
-        public void Construct(IPoolService pools)
+        public void Construct(IPoolService pools, RunModifiers run)
         {
             _pools = pools;
+            _run = run;
             GetComponent<Rigidbody>().isKinematic = true;
             foreach (var shape in GetComponentsInChildren<Collider>(true)) shape.enabled = false;
         }
@@ -37,6 +49,8 @@ namespace ArmorRush.Gameplay
             _direction = direction.normalized;
             _damage = Mathf.RoundToInt(bulletSettings.Damage * damageMultiplier);
             _life = bulletSettings.ReturnTimePool;
+            _pierceLeft = Mathf.Min(_run.Pierce, MaxTargets - 1);
+            _struckCount = 0;
         }
 
         public void OnSpawned()
@@ -44,7 +58,12 @@ namespace ArmorRush.Gameplay
             foreach (var trail in GetComponentsInChildren<TrailRenderer>(true)) trail.Clear();
         }
 
-        public void OnDespawned() => _life = 0f;
+        public void OnDespawned()
+        {
+            _life = 0f;
+            for (int i = 0; i < _struckCount; i++) _struck[i] = null;
+            _struckCount = 0;
+        }
 
         private void Update()
         {
@@ -53,18 +72,27 @@ namespace ArmorRush.Gameplay
             _life -= Time.deltaTime;
             float step = bulletSettings.BulletSpeed * Time.deltaTime;
 
-            if (TryHit(step, out var target))
+            // A piercing bullet can pass several zombies within one frame's sweep.
+            while (TryHit(step, out var target))
             {
-                _pools.Despawn(this);
-                target.TakeDamage(_damage);
-                return;
+                if (_pierceLeft <= 0)
+                {
+                    // Same order as before perks: back to the pool first, then the damage.
+                    _pools.Despawn(this);
+                    Strike(target);
+                    return;
+                }
+
+                _pierceLeft--;
+                _struck[_struckCount++] = target;
+                Strike(target);
             }
 
             transform.position += _direction * step;
             if (_life <= 0f) _pools.Despawn(this);
         }
 
-        // The nearest zombie on the way; everything else is flown past.
+        // The nearest zombie on the way that this bullet has not hit yet; everything else is flown past.
         private bool TryHit(float distance, out Enemy target)
         {
             target = null;
@@ -75,13 +103,55 @@ namespace ArmorRush.Gameplay
             for (int i = 0; i < count; i++)
             {
                 if (Hits[i].distance >= nearest) continue;
-                if (!Hits[i].collider.TryGetComponent(out Enemy enemy)) continue;
+                if (!Hits[i].collider.TryGetComponent(out Enemy enemy) || WasStruck(enemy)) continue;
 
                 nearest = Hits[i].distance;
                 target = enemy;
             }
 
             return target != null;
+        }
+
+        private bool WasStruck(Enemy enemy)
+        {
+            for (int i = 0; i < _struckCount; i++)
+            {
+                if (_struck[i] == enemy) return true;
+            }
+
+            return false;
+        }
+
+        // Random rolls only happen when the perk is picked, so a run without perks plays as before.
+        private void Strike(Enemy target)
+        {
+            // Lit before the hit: if the hit kills, the despawn puts the fire out again.
+            if (_run.BurnDps > 0f) target.Ignite(_damage * _run.BurnDps);
+
+            int damage = _damage;
+            if (_run.CritChance > 0f && Random.value < _run.CritChance) damage *= PerkConstants.CritMultiplier;
+
+            Vector3 point = target.transform.position;
+            target.TakeDamage(damage);
+
+            if (_run.SplashChance > 0f && Random.value < _run.SplashChance) Splash(point, target);
+        }
+
+        // Explosive Rounds: part of the bullet damage to every other zombie near the hit.
+        private void Splash(Vector3 center, Enemy struck)
+        {
+            int damage = Mathf.RoundToInt(_damage * PerkConstants.SplashDamage);
+            const float radiusSqr = PerkConstants.SplashRadius * PerkConstants.SplashRadius;
+
+            // Walked backwards: a kill despawns and moves the last enemy into the freed place.
+            var active = _pools.GetActive(PoolKeys.Enemy);
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                var enemy = (Enemy)active[i];
+                if (enemy == struck || (enemy.transform.position - center).sqrMagnitude > radiusSqr) continue;
+
+                enemy.TakeDamage(damage);
+            }
         }
     }
 }

@@ -84,6 +84,7 @@ namespace ArmorRush.Flow
             {
                 _turret.UpdateObject();
                 _enemies.UpdateObject();
+                _car.UpdateObject();
             }
             else if (_session.State == GameState.Menu)
             {

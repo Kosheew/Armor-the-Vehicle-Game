@@ -30,6 +30,7 @@ namespace ArmorRush.Gameplay
         private readonly ProgressService _progress;
         private readonly ISoundService _sound;
         private readonly IVibrationService _vibration;
+        private readonly PerkService _perks;
 
         private readonly IRewardedAds _ads;
         private readonly IAnalytics _analytics;
@@ -57,8 +58,9 @@ namespace ArmorRush.Gameplay
         public bool IsShowingAd { get; private set; }
 
         public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
-            ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics)
+            ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics, PerkService perks)
         {
+            _perks = perks;
             _analytics = analytics;
             _ads = ads;
             _timer = timer;
@@ -78,6 +80,7 @@ namespace ArmorRush.Gameplay
             if (State != GameState.Menu) return;
 
             _car.Invulnerable = false;
+            _perks.StartRun();
             _timer.Start();
             _attempt = _progress.RegisterAttempt(Level);
             Track("level_start");

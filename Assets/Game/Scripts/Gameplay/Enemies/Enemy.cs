@@ -21,6 +21,12 @@ namespace ArmorRush.Gameplay
         private Vector3 _modelScale;
         private Quaternion _modelRotation;
 
+        // Incendiary perk: damage per second, seconds left, time to the next tick, damage not dealt yet.
+        private float _burnDps;
+        private float _burnLeft;
+        private float _burnTick;
+        private float _burnBuffer;
+
         private IPoolService _pools;
         private IVibrationService _vibration;
         private HealthModel _health;
@@ -35,7 +41,8 @@ namespace ArmorRush.Gameplay
         private IAnimationResetHandler _speedResetHandler;
 
         private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth);
-        private float Speed => enemySettings.Speed * _kind.speed;
+        // Frost perk slows every zombie through RunModifiers.EnemySpeed (1 without the perk).
+        private float Speed => enemySettings.Speed * _kind.speed * _run.EnemySpeed;
 
         [Inject]
         public void Construct(ITargetHandler target, IAnimationHandler<float> speedAnimation, IAnimationResetHandler speedReset,
@@ -62,13 +69,31 @@ namespace ArmorRush.Gameplay
 
         public void OnSpawned() => model.localRotation = _modelRotation;
 
-        public void OnDespawned() => Stop();
+        public void OnDespawned()
+        {
+            Stop();
+            Extinguish();
+        }
 
         public void ResetEnemy()
         {
             _health.Reset(MaxHealth);
             healthView.gameObject.SetActive(false);
             Stop();
+            Extinguish();
+        }
+
+        /// <summary>
+        /// Incendiary perk: sets the zombie on fire for a few seconds. A new hit refreshes the time;
+        /// the stronger fire wins, fires do not add up.
+        /// </summary>
+        public void Ignite(float damagePerSecond)
+        {
+            if (!gameObject.activeSelf || _health.IsDepleted || damagePerSecond <= 0f) return;
+
+            if (_burnLeft <= 0f) _burnTick = PerkConstants.BurnTickSeconds;
+            _burnDps = Mathf.Max(_burnDps, damagePerSecond);
+            _burnLeft = PerkConstants.BurnSeconds;
         }
 
         /// <summary>Turns into one of the kinds the level has unlocked. Call before <see cref="ResetEnemy"/>.</summary>
@@ -115,7 +140,36 @@ namespace ArmorRush.Gameplay
         public void UpdateObject()
         {
             MoveEnemy();
-            if (gameObject.activeSelf) _speedAnimationHandler.UpdateAnimation(_animator, _speedChange);
+            if (!gameObject.activeSelf) return;
+
+            _speedAnimationHandler.UpdateAnimation(_animator, _speedChange);
+            if (_burnLeft > 0f) Burn(Time.deltaTime);
+        }
+
+        // Fire damage is gathered every frame and dealt in whole points every tick; the rest goes out with the fire.
+        private void Burn(float deltaTime)
+        {
+            float burning = Mathf.Min(deltaTime, _burnLeft);
+            _burnBuffer += _burnDps * burning;
+            _burnLeft -= burning;
+            _burnTick -= burning;
+            if (_burnTick > 0f && _burnLeft > 0f) return;
+
+            _burnTick += PerkConstants.BurnTickSeconds;
+            int damage = _burnLeft > 0f ? (int)_burnBuffer : Mathf.RoundToInt(_burnBuffer);
+            _burnBuffer -= damage;
+            if (_burnLeft <= 0f) Extinguish();
+
+            // May kill and despawn this zombie, which also puts the fire out.
+            if (damage > 0) TakeDamage(damage);
+        }
+
+        private void Extinguish()
+        {
+            _burnDps = 0f;
+            _burnLeft = 0f;
+            _burnTick = 0f;
+            _burnBuffer = 0f;
         }
 
         private void OnCollisionEnter(Collision other)
