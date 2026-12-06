@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 171385231e59a784993f527160fc0aa2, type: 3}
+  m_Name: WaveCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.WaveCatalog
+  levels:
+  - {fileID: 11400000, guid: 50ae983480dc01e499c919c3974eb392, type: 2}
+  - {fileID: 11400000, guid: 99871f9424ce7ff4ba30bafe0a337c1d, type: 2}
+  - {fileID: 11400000, guid: ed8a9021eca37744eb9d728433f8f021, type: 2}
+  - {fileID: 11400000, guid: 4157ec834683ef64ca8b159d9d8ac681, type: 2}
+  - {fileID: 11400000, guid: 4cee0c75467502c49938bb7b1d0e0c22, type: 2}
+  - {fileID: 11400000, guid: 0ee6ab53c5055cf4c800dd549e436c3c, type: 2}
+  - {fileID: 11400000, guid: 85666a0795f4909429f502746d9b3baa, type: 2}
+  - {fileID: 11400000, guid: 45da760c422a5234eb2198e4bde39f25, type: 2}
+  - {fileID: 11400000, guid: b18df2896fa7af1428959079eabe4086, type: 2}
+  - {fileID: 11400000, guid: da23651750cbd9f45a7303155cb65b96, type: 2}

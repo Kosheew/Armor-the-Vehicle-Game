@@ -1,5 +1,6 @@
 using System.IO;
 using ArmorRush.Core;
+using ArmorRush.Gameplay;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace ArmorRush.Installers
         public override void InstallBindings()
         {
             Container.Bind<MetaConfig>().FromMethod(_ => AssetsLoader.Get<MetaConfig>(nameof(MetaConfig))).AsSingle();
+            Container.Bind<WaveCatalog>().FromMethod(_ => AssetsLoader.Get<WaveCatalog>(nameof(WaveCatalog))).AsSingle();
             Container.Bind<SoundConfig>().FromMethod(_ => AssetsLoader.Get<SoundConfig>(nameof(SoundConfig))).AsSingle();
 
             Container.Bind<PoolsConfiguration>()

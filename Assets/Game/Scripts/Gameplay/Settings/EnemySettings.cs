@@ -46,6 +46,7 @@ namespace ArmorRush.Gameplay
         public int Damage => damage;
         public float Speed => speed;
         public int Health => health;
+        public int KindCount => kinds.Length;
 
         /// <summary>A weighted random kind among those the level has unlocked.</summary>
         public int PickKind(int level)
