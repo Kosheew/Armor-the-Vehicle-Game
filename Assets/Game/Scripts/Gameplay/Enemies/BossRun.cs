@@ -11,7 +11,8 @@ namespace ArmorRush.Gameplay
         private readonly RunModifiers _run;
         private BossBehaviour _boss;
 
-        public bool IsBossLevel { get; }
+        /// <summary>False when the boss could not be spawned: the level then ends like a normal one.</summary>
+        public bool IsBossLevel { get; private set; }
         public float SpawnTime { get; }
         public bool Spawned { get; private set; }
         public bool Defeated { get; private set; }
@@ -22,6 +23,7 @@ namespace ArmorRush.Gameplay
         /// <summary>How close the slam is to being cancelled, 0 to 1; only meaningful during the wind-up.</summary>
         public float StaggerProgress { get; set; }
 
+        public event Action Failed;
         public event Action Appeared;
         public event Action<float> HealthChanged;
         public event Action<float> SlamStarted;
@@ -38,8 +40,23 @@ namespace ArmorRush.Gameplay
             SpawnTime = waves != null ? waves.BossTime : 0f;
         }
 
-        /// <summary>The spawner calls this when it is time.</summary>
-        public bool ShouldSpawn(float elapsed) => IsBossLevel && !Spawned && elapsed >= SpawnTime;
+        /// <summary>The spawner calls this when it is time. Also true again when the boss vanished without being killed.</summary>
+        public bool ShouldSpawn(float elapsed) => IsBossLevel && !Defeated && _boss == null && elapsed >= SpawnTime;
+
+        /// <summary>The boss cannot be spawned: the level stops being a boss level so it can still finish.</summary>
+        public void Fail()
+        {
+            if (!IsBossLevel) return;
+
+            IsBossLevel = false;
+            Failed?.Invoke();
+        }
+
+        /// <summary>The boss left the road without being killed (fell, turned into another kind).</summary>
+        public void Forget(BossBehaviour boss)
+        {
+            if (_boss == boss) _boss = null;
+        }
 
         /// <summary>Density of the ordinary zombies: lower around the boss. Higher means a longer wait between spawns.</summary>
         public float Density => !IsBossLevel ? 1f : Spawned ? BossConstants.DensityDuring : BossConstants.DensityBefore;

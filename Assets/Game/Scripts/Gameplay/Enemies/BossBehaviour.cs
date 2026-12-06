@@ -68,6 +68,7 @@ namespace ArmorRush.Gameplay
         public override void End()
         {
             CancelSlam(false);
+            _boss.Forget(this);
             base.End();
         }
 

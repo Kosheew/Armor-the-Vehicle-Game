@@ -83,6 +83,7 @@ namespace ArmorRush.Gameplay
             // On a boss level the boss decides the end of the run, not the clock.
             _timer.Endless = _boss.IsBossLevel;
             _boss.Beaten += Win;
+            _boss.Failed += () => _timer.Endless = false;
         }
 
         public void Play()
@@ -131,6 +132,7 @@ namespace ArmorRush.Gameplay
                 _rewardDoubled = true;
                 _progress.AddCoins(Reward);
                 Reward *= 2;
+                BossBonus *= 2;
                 _sound.Play(SoundId.Coin);
                 _vibration.Play(VibrationId.Coin);
                 RewardChanged?.Invoke();
@@ -238,7 +240,7 @@ namespace ArmorRush.Gameplay
             _rewardPaid = true;
             bool boss = won && _boss.IsBossLevel;
             Reward = _progress.FinishRun(Level, _stats.Kills, won, boss);
-            BossBonus = boss ? _progress.BossBonus(Level) : 0;
+            BossBonus = boss ? _progress.BossBonus(Level, _stats.Kills) : 0;
         }
 
         private void SetState(GameState state)

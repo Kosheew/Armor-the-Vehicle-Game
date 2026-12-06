@@ -87,6 +87,8 @@ namespace ArmorRush.Gameplay
 
         public void OnDespawned()
         {
+            // Lets the ability clean up (a slam zone, the boss record); End is safe to call twice.
+            _ability?.End();
             Stop();
             Extinguish();
         }
@@ -151,8 +153,9 @@ namespace ArmorRush.Gameplay
             if (_health.IsDepleted)
             {
                 PlayEffect(PoolKeys.DeathFx);
-                _ability?.Killed();
+                // The kill is counted first: a boss death can end the run and pay the reward at once.
                 _stats.RegisterKill();
+                _ability?.Killed();
                 _sound.Play(SoundId.Kill);
                 _vibration.Play(VibrationId.Kill);
                 Despawn();

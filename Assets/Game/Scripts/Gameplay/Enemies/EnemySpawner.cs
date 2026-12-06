@@ -126,7 +126,24 @@ namespace ArmorRush.Gameplay
         {
             var position = new Vector3(0f, SpawnHeight, _target.TargetPosition.position.z + BossConstants.SpawnDistance);
             var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
-            enemy.ChangeKind(enemy.BossKind);
+            int kind = enemy.BossKind;
+            if (kind < 0)
+            {
+                Debug.LogError($"[EnemySpawner] Level {_run.Level} has a boss but EnemySettings has no boss kind");
+                enemy.Despawn();
+                _boss.Fail();
+                return;
+            }
+
+            enemy.ChangeKind(kind);
+            if (!enemy.IsBoss)
+            {
+                Debug.LogError("[EnemySpawner] The boss kind turned into a plain zombie");
+                enemy.Despawn();
+                _boss.Fail();
+                return;
+            }
+
             enemy.ResetEnemy();
         }
 
