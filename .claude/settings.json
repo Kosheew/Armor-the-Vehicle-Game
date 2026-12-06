@@ -1,0 +1,28 @@
+{
+  "model": "sonnet",
+  "autoCompactWindow": 150000,
+  "enabledPlugins": {
+    "raccoons-unity@raccoons-skills": true,
+    "raccoons-setup@raccoons-skills": true,
+    "raccoons-core@raccoons-skills": true,
+    "raccoons-monetization@raccoons-skills": true,
+    "raccoons-analytics@raccoons-skills": true,
+    "raccoons-meta@raccoons-skills": true,
+    "raccoons-art@raccoons-skills": true,
+    "raccoons-levels@raccoons-skills": true,
+    "raccoons-release@raccoons-skills": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(./Library/**)",
+      "Read(./Temp/**)",
+      "Read(./Obj/**)",
+      "Read(./Logs/**)",
+      "Read(./Builds/**)",
+      "Read(./UserSettings/**)",
+      "Read(./**/*.keystore)",
+      "Read(./**/google-services.json)",
+      "Read(./**/GoogleService-Info.plist)"
+    ]
+  }
+}
