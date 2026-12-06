@@ -17,6 +17,9 @@ namespace ArmorRush.Gameplay
         [SerializeField, Tooltip("Seconds from the start of the run")]
         private float bossTime;
 
+        [SerializeField, Min(0.1f), Tooltip("Multiplier of the boss health on this level, 1 = the base health")]
+        private float bossHpMul = 1f;
+
         [Header("Perk gates (data only)")]
         [SerializeField] private GateWindow[] gates;
 
@@ -24,12 +27,18 @@ namespace ArmorRush.Gameplay
         public WaveConfig[] Waves => waves;
         public bool HasBoss => hasBoss;
         public float BossTime => bossTime;
+        public float BossHpMul => bossHpMul;
         public GateWindow[] Gates => gates;
 
-        public void Setup(int firstLevel, WaveConfig[] levelWaves)
+        public void Setup(int firstLevel, WaveConfig[] levelWaves, bool boss = false, float bossSpawnTime = 0f,
+            GateWindow[] gateWindows = null, float bossHealthMul = 1f)
         {
             level = firstLevel;
             waves = levelWaves;
+            hasBoss = boss;
+            bossTime = bossSpawnTime;
+            gates = gateWindows;
+            bossHpMul = bossHealthMul;
         }
     }
 }

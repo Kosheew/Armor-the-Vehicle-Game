@@ -1,0 +1,208 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b323fd6f12958044f8f2f62bfd94e89c, type: 3}
+  m_Name: LevelWaves_L20
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.LevelWaves
+  level: 20
+  waves:
+  - startTime: 0
+    duration: 0
+    kind: 0
+    count: 4
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 62
+    maxDistance: 67
+    distanceStep: 13
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 20
+    kind: 0
+    count: 0
+    interval: 7.65
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 20
+    duration: 0
+    kind: 0
+    count: 0
+    interval: 10.7
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 20
+    kind: 1
+    count: 0
+    interval: 12.25
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 20
+    duration: 0
+    kind: 1
+    count: 0
+    interval: 17.15
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 20
+    kind: 2
+    count: 0
+    interval: 12.25
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 20
+    duration: 0
+    kind: 2
+    count: 0
+    interval: 17.15
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 20
+    kind: 3
+    count: 0
+    interval: 20.4
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 20
+    duration: 0
+    kind: 3
+    count: 0
+    interval: 28.55
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 20
+    kind: 4
+    count: 0
+    interval: 20.4
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 22
+    duration: 0
+    kind: 4
+    count: 1
+    interval: 2
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 20
+    kind: 5
+    count: 0
+    interval: 20.4
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 26
+    duration: 0
+    kind: 5
+    count: 1
+    interval: 2
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  hasBoss: 1
+  bossTime: 20
+  bossHpMul: 1.5
+  gates:
+  - startTime: 4
+    duration: 6
+  - startTime: 9
+    duration: 6
+  - startTime: 14
+    duration: 6
