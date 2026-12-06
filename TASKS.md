@@ -1,11 +1,166 @@
 # Tasks
 
 ## Todo
+- [ ] T-011 CPI test: creative brief for 5 × 15 s concepts · @game-designer · $1.00
+  - concepts and hooks from Docs/Business/2026-12-06-cpi-test-plan.md; shot list per video, first 2 s hook, end card
+  - start after T-010 (human decision 2026-12-06); T-012 waits for this brief
+- [ ] T-012 CPI test: recording-only scene with perk gates and a giant boss (no game logic) · @developer-middle · after T-011, T-025, T-027 · $2.00
+  - separate scene, not in build; reuse current car, turret, zombies; art from Figma "Armor-the-Vehicle — Casual UI" (Screens page)
+  - moved by lead 2026-12-06: record with the real perk gates (T-025) and boss (T-027) instead of fakes; the scene only scripts camera and run
+- [ ] T-013 CPI test: record and cut 5 videos 9:16 1080×1920 via unity-agent record · @animator · $1.50
+  - after T-011, T-012; 15 s each, + 2 variants of the best hook
+- [ ] T-014 Store listing art: icon (2 variants) and 4 screenshots from Figma art · @icon-agent · $1.00
+  - use the studio art-generation skill and the Figma file; English captions
+- [ ] T-015 CTR test: one-page landing (video, 3 screenshots, "Coming soon" store button, e-mail form, pixel events view/store_click/email_submit) · @developer-junior · $0.80
+  - static HTML for GitHub Pages / Netlify; texts in English; layout from Figma art
+- [ ] T-016 CTR test: Meta Ads (FB / IG Reels) account, Meta Pixel on landing, 5 ad sets × $60–140, 1–2 non-EU countries, 3–5 days · @human · $0.00
+  - budget $300–700 total; export results to Docs/Business/<date>-ctr-test-results.md
+- [ ] T-017 CTR test: results report, proxy CPI, pick the winning concept · @founder · $1.00
+  - after T-016; compare with LTV thresholds in Docs/Business/2026-12-06-armor-rush-review.md 4.1
+- [ ] T-010 Market scan: live top charts and CPI benchmarks for the test budget · @founder · $1.50
+  - needs WebSearch / WebFetch allowed
+- [ ] T-019 Perk, boss and new-zombie icons (10 perks + boss + Exploder + Spitter) in Figma "Casual UI" style · @icon-agent · after T-018, T-020 · $1.00
+  - export PNG 256×256 to Art/Icons/Perks/ (outside Assets; the developer imports them); briefs from T-018 section 1
+  - agent name unconfirmed: SKILLS-CATALOG.md was not readable by lead; hub should map @icon-agent to the raccoons-art icon agent
+- [ ] T-025 Perk gates in the world: 3 choice moments per run, shoot-to-break gates, perk toast + HUD perk row, reroll hook (ads stub) · @developer-middle · after T-024, T-020, T-019 · $2.50
+  - size: M — uses PerkService and existing aim/bullets; UI per T-020 sections 1-2
+  - from T-023: windows 4-10/9-15/14-20 overlap — next gate window opens only after the previous one closes
+- [ ] T-028 FTUE: levels 1-3 unlosable, hint finger, first-upgrade prompt, tutorial_step markers · @developer-middle · after T-020, T-025 · $1.50
+  - size: M; skill: hint-finger — use its DOTween fallback (no Spine runtime, see T-040); register new save keys (save-system skill)
+- [ ] T-029 Sounds: gate hit/break, perk pick, boss warning/attack/death, exploder blast, spitter spit; wire via SoundService · @sound-designer · after T-025, T-026, T-027 · $1.00
+  - CC0 or generated only; Docs/Audio/CREDITS.md updated
+- [ ] T-030 EditMode tests: perk stacking, wave config parsing, boss HP formula, FTUE unlosable rule · @tester · after T-024, T-027, T-028 · $1.50
+  - Assets/Game/Tests/EditMode; run via unity-agent test
+- [ ] T-031 Firebase Analytics + Crashlytics: FirebaseAnalytics implements IAnalytics, init order in Bootstrap, callbacks on main thread · @developer-senior · $3.00
+  - size: L — SDK + init order; needs google-services.json; skill (confirm prefix in SKILLS-CATALOG): firebase-integration
+- [ ] T-032 Remote Config service + economy re-curve: defaults in code, overrides MetaConfig/ads pacing, ~10-12 keys from T-018 §5 and T-021 §4 · @developer-senior · after T-031, T-018, T-021 · $2.50
+  - size: L — economy/money values and fetch timing before first run; safe fallback when offline
+- [ ] T-033 Analytics events per T-021 plan (run, perk, boss, tutorial, upgrade, coins, ads, ad_impression revenue) · @developer-middle · after T-031, T-021, T-025, T-027, T-028 · $1.50
+  - size: M — calls through IAnalytics only; skill (confirm prefix): mobile-analytics-integration
+- [ ] T-034 AppLovin MAX: MaxRewardedAds implements IRewardedAds, interstitial service, MAX consent flow (non-EEA, no ATT yet) · @developer-senior · $3.50
+  - size: L — ads SDK, consent, main-thread callbacks; needs SDK key + ad unit ids; skill (confirm prefix): applovin-max-ads
+- [ ] T-035 Rewarded placements: revive, double_reward, reroll_perk, free_upgrade (cap 3/day from RC), not-ready states · @developer-senior · after T-034, T-025, T-032 · $2.00
+  - size: L — grants rewards and coins (money rule); replaces SimulatedRewardedAds in release
+- [ ] T-036 Interstitial pacing and popup order after a level (from level 5, 90 s cooldown, 60 s after rewarded, never before revive) · @developer-middle · after T-034, T-032 · $1.50
+  - size: M — rules are fixed, values from RC; skills (confirm prefix): game-flow, ui-screens-popups
+- [ ] T-037 Debug menu for QA: coins, level jump, force boss, give perk, reset FTUE, RC values, MAX mediation debugger · @developer-middle · after T-032, T-027 · $1.50
+  - size: M — dev builds only; skill (confirm prefix): debug-menu
+- [ ] T-038 EditMode tests: interstitial pacing, rewarded caps, RC defaults/fallback, economy curve (38k full upgrade) · @tester · after T-035, T-036 · $1.50
+- [ ] T-039 Review SDK + money diff (T-031..T-036) before the soft-launch build · @reviewer · after T-038 · $1.00
+- [ ] T-040 Remove Spine Examples, TutorialInfo and the unused Spine runtime after a GUID reference check of scenes/prefabs · @developer-junior · after T-028 · $0.50
+  - size: S — delete in the Unity Editor only; done when no missing scripts and build compiles
+- [ ] T-041 Android release setup: build menu (AAB, IL2CPP ARM64, current target API), studio bundle id, version 0.4.0 · @developer-junior · $0.60
+  - size: S — PlayerSettings via an editor script run in the Editor; bundle id and keystore from the human
+  - provider: or-code
+  - key: ATV-41
+- [ ] T-042 Privacy policy page + Google Play Data safety answers (Firebase, Crashlytics, AppLovin MAX + networks) · @scribe · after T-031, T-034 · $0.50
+  - Docs/Store/privacy-policy.md + Docs/Store/data-safety.md; company name, contact e-mail and host from the human
+- [ ] T-043 Store listing texts in English (title, short and long description, ASO keywords zombie/car/defense) · @scribe · after T-018 · $0.40
+- [ ] T-044 Device smoke test, MAX test ads, closed-test upload to Google Play · @human · after T-039, T-040, T-041, T-042 · $0.00
+
+
+
+### Soft launch #1 — from Figma Screens (Docs/Design/2026-12-06-figma-feature-map.md; coins only, no gems — human 2026-12-06)
+- [ ] T-047 Daily gift popup: 7-day strip, streak, claim, T-018 values from Remote Config key `econ_daily_rewards` · @developer-middle · $1.50 · after T-032
+  - size: M — UI over the existing ProgressService daily logic; change MetaConfig.dailyRewards defaults to 80/120/160/200/260/340/500; no new save keys beyond existing lastDailyDay/dailyStreak
+  - reward is plain coins; the x2 video part is a separate task (T-048)
+  - key: ATV-47
+- [ ] T-048 Rewarded placements `daily_x2` and `free_coins` (+100, 5/day) with caps and not-ready states · @developer-senior · $1.50 · after T-035, T-047
+  - size: L — grants coins and daily caps saved per day (money and saves rule); reuses the T-035 pattern
+  - key: ATV-48
+- [ ] T-049 Restyle spec: HUD, win, wrecked, garage, pause in "Steel & Hazard" v2 style, merged with T-020/T-045 additions · @designer · $0.50 · after T-046
+  - one page of changes per screen, colors/fonts/sizes from the v2 PNGs; no new logic
+- [ ] T-050 Apply the restyle to HUD, win, wrecked, garage, pause in Unity · @developer-middle · $2.00 · after T-049, T-025, T-027
+  - size: M — visual work in the Editor builders only, no logic change; hide gem counters
+  - key: ATV-50
+- [ ] T-051 Sounds for the daily popup, claim, coin count-up, UI taps in the new style · @sound-designer · $0.50 · after T-047
+  - CC0 or generated; update Docs/Audio/CREDITS.md
+- [ ] T-052 Analytics events for meta: daily_gift_view, daily_gift_claim (day, x2), free_coins_claim · @analyst · $0.50 · after T-021
+  - extend Docs/Analytics/2026-12-06-event-plan.md; names and params only, no code
+- [ ] T-053 EditMode tests: daily streak (reset after a missed day, last day repeats), daily/free_coins caps, T-018 default values · @tester · $1.00 · after T-048
+
+## Later — Phase D (not in scope, unassigned; only if D1 ≥ 35%)
+- No Ads, Starter Pack, 2 coin packs (Unity IAP + receipt check); one random-reward system (chest or wheel); chapter strip instead of map
+- iOS build with ATT and Restore purchases; EEA consent (UMP/TCF)
+- [ ] T-054 Shop, offers and chest UI spec (v2 style): shop, No Ads, Starter Pack, chest reveal, chapter strip, honest-timer and odds rules · @designer · $1.00 · after T-046
+  - coins only; gems and "-80%" excluded until decisions D1 and D6 are answered
+- [ ] T-055 IAP service: Unity IAP, products No Ads / Starter / 2-3 coin packs, receipt check, Restore purchases, entitlement saved · @developer-senior · $3.50 · after T-054
+  - size: L — IAP SDK, money, saves; save-system skill for new keys; callbacks on main thread
+  - key: ATV-55
+- [ ] T-056 Shop screen + No Ads popup + Starter Pack popup with real timer from save data · @developer-middle · $2.50 · after T-055
+  - size: M — UI over the IAP service; Starter timer stored as an absolute end time, ends the offer for real
+  - key: ATV-56
+- [ ] T-057 Win chest: fill by wins, open on the win screen, reward table in Remote Config (coins only) · @developer-senior · $2.50 · after T-054, T-032
+  - size: L — random rewards and saves (money rule); odds shown to the player
+  - key: ATV-57
+- [ ] T-058 Chest reveal animation and coin burst (DOTween, no Spine runtime) · @animator · $0.80 · after T-057
+- [ ] T-059 Chapter plan for levels 1-30 (chapters of 10, boss at 5/10, chapter reward points) and chapter strip rules · @level-designer · $0.60 · after T-023
+  - feeds the strip UI; no new levels, only grouping and pacing notes in Docs/Design/waves-1-30.md
+- [ ] T-060 Chapter strip screen replacing the level number on the menu · @developer-middle · $1.50 · after T-059, T-054
+  - size: M — reads ProgressService level, no saves beyond what exists
+  - key: ATV-60
+- [ ] T-061 Sounds for shop purchase, chest open, chapter complete · @sound-designer · $0.50 · after T-057
+- [ ] T-062 Analytics events for shop, IAP, offers, chest, chapter and the Phase D A/B test (Starter at level 3 vs level 8) · @analyst · $0.50 · after T-054
+- [ ] T-063 EditMode tests: offer expiry, IAP entitlement restore, chest odds sum and reward caps · @tester · $1.50 · after T-056, T-057
 
 ## In progress
 
 ## Review
-- [?] T-001 Fill in CLAUDE.md for this repository · @scout · $0.30
-  - versions, SDKs, folder structure, test command
+- [?] T-064 Enter waves 1-30 from Docs/Design/waves-1-30.md into ConfigBuilder.FillWaves; GameSettings 30 s / 28 enemies; boss HP up from L15; peaks L22/L27 max +25% · @developer-middle · ~150k tok · after T-027, T-023
+  - size: M — data entry plus a new LevelWaves.bossHpMul field (default 1) read by the boss spawn; LevelWaves.Setup gets hasBoss/bossTime/gates; GameSettings timeGame 30, maxEnemies 28 via the builder
+  - human decisions 2026-12-06: Exploder stays from L6; boss TTK at full upgrades 8-14 s from L15 (raise bossHpMul, ~1.3-1.5); smooth L22/L27 peaks to +25%; gate windows 4/9/14 s
+  - key: ATV-64
+  - started by lead 2026-12-06 on feature/ATV-64-waves
+  - done 2026-12-06: commit c36d193 on feature/ATV-64-waves; 22 LevelWaves (L09 removed, falls back to L08); bossHpMul 1.4/1.5/1.6/1.7 on L15/20/25/30; build exit 0
+- [?] T-023 Wave content for levels 1-30 (bands, Exploder/Spitter entry, boss levels 5/10/…) and a validation pass · @level-designer · after T-022, T-026 · $1.00
+  - follow T-018 section 6; record difficulty per level in Docs/Design/waves-1-30.md
+  - human decisions 2026-12-06: gate windows at 4/9/14 s (boss spawns 20 s), boss_stagger_pct stays 8% (L5 needs upgrades), Reroll bottom above ArmorPanel, 2 gates on L2 (finger on left)
+  - started by lead 2026-12-06: part 1 = design doc only (Docs/Design/waves-1-30.md); applying data to LevelWaves assets follows after T-027 merges
+  - part 1 done 2026-12-06: Docs/Design/waves-1-30.md (21 LevelWaves + L31 fallback, all kinds explicit); data entry is T-064
+- [?] T-045 Reconcile UI spec with T-018: real perk ids/rarities, boss Slam + stagger UI, gate counts per level, reroll 1 per run, first upgrade after L1 · @designer · after T-018, T-020 · $0.50
+  - update Docs/Design/2026-12-06-ui-spec-soft-launch-1.md; close open questions 2-5 from the T-018 spec
+  - provider: claude — human's choice 2026-12-06; docs only, no TaskFlow key needed
+  - branch: develop
+  - started by lead 2026-12-06 (docs only, uncommitted until merge to develop)
+  - done 2026-12-06: spec reconciled, "Changes vs T-020" on top; 7 open conflicts in §12.2 for the human
+- [?] T-046 Draw the 18 missing `sl1 /` frames in Figma "Casual UI" · @icon-agent · after T-045 · $1.50
+  - needs Figma access for the agent; if none — human draws or the developer builds from the spec directly
 
 ## Done
+- [x] T-027 Boss every 5th level: scaled Brute, one telegraphed attack, boss HP bar, kill-to-win instead of timer, revive works · @developer-middle · after T-018, T-020, T-022 · $2.50
+  - size: M — scaled existing zombie, one attack; UI per T-020 section 3
+  - human decisions 2026-12-06: gate windows at 4/9/14 s (boss spawns 20 s), boss_stagger_pct stays 8% (L5 needs upgrades), Reroll bottom above ArmorPanel, 2 gates on L2 (finger on left)
+  - key: ATV-27
+  - started by lead 2026-12-06 on feature/ATV-27-boss
+  - done 2026-12-06: commit 97e4e8e on feature/ATV-27-boss; batchmode build exit 0; not checked in Play (BossRun binding, Slam timing, HUD layout); boss speed 0.27 instead of 0.45
+  - review fixes d19f5f7; approved by human 2026-12-06; merged into develop (0094ae8), branch deleted; TaskFlow move to Done pending (no board access)
+- [x] T-024 Perk system core: PerkConfig SO, PerkService applying perks to RunModifiers, stacking, offer/reroll API · @developer-senior · after T-018 · $3.00
+  - size: L — new system touching Turret, Bullet, Car and run balance; 8-10 perks from T-018, no gate visuals here
+  - key: ATV-24
+  - started by lead 2026-12-06 in main folder on feature/ATV-24-perk-system
+  - done 2026-12-06: commit 504966a on feature/ATV-24-perk-system; compiles (batchmode), 10 perk assets; not playtested (Pick wired in T-025); frost must exclude boss (T-027)
+  - approved by human 2026-12-06; merged into develop (3220624), branch deleted; TaskFlow move to Done pending (no board access)
+- [x] T-022 Data-driven waves: WaveConfig / LevelWaves ScriptableObjects, EnemySpawner reads them, ConfigBuilder creates default assets · @developer-middle · after T-018 · $2.00
+  - size: M — extends EnemySpawner + Settings pattern, no money/saves; done when level 1-10 play from data with the same feel as now
+  - key: ATV-22
+  - started by lead 2026-12-06 on feature/ATV-22-data-driven-waves
+  - done 2026-12-06: commit 4be3d15 on feature/ATV-22-data-driven-waves; WaveCatalog + LevelWaves L01-L10 reproduce old numbers; WaveConfig is a serializable class, not SO; not playtested
+  - approved by human 2026-12-06; merged into develop (ebf29aa), branch deleted; TaskFlow move to Done pending (no board access)
+- [x] T-026 Exploder and Spitter zombies: new EnemySettings kinds + behaviour (blast on car, ranged spit) · @developer-middle · after T-018 · $2.00
+  - size: M — two behaviours on existing Enemy/pool; visuals as ZombieBuilder variants, no new 3D models
+  - key: ATV-26
+  - started by lead 2026-12-06 on feature/ATV-26-exploder-spitter
+  - done 2026-12-06: commit 19b78c2 on feature/ATV-26-exploder-spitter; kinds at index 4/5, behaviours as EnemyAbility components; not playtested; spawner from ATV-22 must respect MaxAliveAt on merge
+  - approved by human 2026-12-06; merged into develop (d524a61), branch deleted; TaskFlow move to Done pending (no board access)
+- [x] T-001 Fill in CLAUDE.md for this repository · @scout · $0.30
+  - versions, SDKs, folder structure, test command
+- [x] T-018 Soft launch #1 design spec: 8-10 perks + gate rules, boss, Exploder/Spitter, FTUE, economy + RC keys, wave guidance · @game-designer · $1.50
+  - done 2026-12-06: Docs/Design/2026-12-06-soft-launch-1-spec.md — 10 perks, 7 new RunModifiers fields, boss Slam + stagger, 12 RC keys, waves L1-30; approved by human in chat 2026-12-06
+  - open questions use spec defaults until playtest: gates block bullets/spawn?, 20% armor floor L1-2, fromLevel Worker/Punk/Brute 2/3/4, boss_hp_mul 40 + stagger 8%
+  - code risk for T-027: exclude boss from DespawnAround in ContinueRun
+- [x] T-021 Analytics event plan, soft-launch #1 gates, ads pacing RC keys, first A/B test · @analyst · $1.00
+  - done 2026-12-06: Docs/Analytics/2026-12-06-event-plan.md — 22 events, 13 RC keys, A/B inter_cooldown 90 vs 60; approved by human in chat 2026-12-06
+  - bug for T-033: GameSession sends level_fail before the revive decision → one run_end per run_start
+- [x] T-020 UI spec: perk gates, reroll, boss bar/banner, FTUE finger, rewarded entry points, popup order, debug menu · @designer · $1.50
+  - done 2026-12-06: Docs/Design/2026-12-06-ui-spec-soft-launch-1.md; approved by human in chat 2026-12-06
+  - 18 Figma frames missing (prefix `sl1 /`); DOTween not in project; no localisation system (ui.* keys EN/UA proposed)
