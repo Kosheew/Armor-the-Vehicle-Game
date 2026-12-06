@@ -17,6 +17,7 @@ namespace ArmorRush.Gameplay
         private readonly ITargetHandler _target;
         private readonly WaveCatalog _catalog;
         private readonly RunModifiers _run;
+        private readonly BossRun _boss;
         private readonly int _maxEnemies;
 
         private WaveConfig[] _waves = System.Array.Empty<WaveConfig>();
@@ -25,8 +26,9 @@ namespace ArmorRush.Gameplay
         private bool[] _launched = System.Array.Empty<bool>();
 
         public EnemySpawner(IPoolService pools, ITargetHandler target, GameSettings settings, WaveCatalog catalog,
-            RunModifiers run)
+            RunModifiers run, BossRun boss)
         {
+            _boss = boss;
             _pools = pools;
             _target = target;
             _catalog = catalog;
@@ -56,6 +58,8 @@ namespace ArmorRush.Gameplay
 
         public void UpdateSpawning(float elapsed, float progress)
         {
+            if (_boss.ShouldSpawn(elapsed)) SpawnBoss();
+
             for (int i = 0; i < _waves.Length; i++)
             {
                 var wave = _waves[i];
@@ -71,7 +75,8 @@ namespace ArmorRush.Gameplay
                 if (wave.count > 0 && _spawned[i] >= wave.count) continue;
 
                 _delay[i] += Time.deltaTime;
-                float gap = wave.interval * _run.SpawnInterval * Mathf.Lerp(wave.paceStart, wave.paceEnd, progress);
+                float gap = wave.interval * _run.SpawnInterval * Mathf.Lerp(wave.paceStart, wave.paceEnd, progress) /
+                            _boss.Density;
                 if (_delay[i] < gap) continue;
 
                 _delay[i] = 0;
@@ -109,8 +114,37 @@ namespace ArmorRush.Gameplay
             var active = _pools.GetActive(PoolKeys.Enemy);
             for (int i = active.Count - 1; i >= 0; i--)
             {
-                if ((active[i].transform.position - center).sqrMagnitude <= radius * radius) ((Enemy)active[i]).Despawn();
+                var enemy = (Enemy)active[i];
+                if (enemy.IsBoss) continue;
+
+                if ((enemy.transform.position - center).sqrMagnitude <= radius * radius) enemy.Despawn();
             }
+        }
+
+        // Ignores the cap on live zombies: the boss must always come.
+        private void SpawnBoss()
+        {
+            var position = new Vector3(0f, SpawnHeight, _target.TargetPosition.position.z + BossConstants.SpawnDistance);
+            var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
+            int kind = enemy.BossKind;
+            if (kind < 0)
+            {
+                Debug.LogError($"[EnemySpawner] Level {_run.Level} has a boss but EnemySettings has no boss kind");
+                enemy.Despawn();
+                _boss.Fail();
+                return;
+            }
+
+            enemy.ChangeKind(kind);
+            if (!enemy.IsBoss)
+            {
+                Debug.LogError("[EnemySpawner] The boss kind turned into a plain zombie");
+                enemy.Despawn();
+                _boss.Fail();
+                return;
+            }
+
+            enemy.ResetEnemy();
         }
 
         private void Spawn(WaveConfig wave, float distance)

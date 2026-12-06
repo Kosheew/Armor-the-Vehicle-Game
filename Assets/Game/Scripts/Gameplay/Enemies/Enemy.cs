@@ -45,12 +45,18 @@ namespace ArmorRush.Gameplay
 
         private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth);
         public int KindIndex => _kindIndex;
+        public int BossKind => enemySettings.FindKind(EnemyBehavior.Boss);
+        public bool IsBoss => _kind.behavior == EnemyBehavior.Boss;
+
+        /// <summary>Health now and at most, as the health bar shows them.</summary>
+        public int Health => _health.Current;
+        public int HealthMax => _health.Max;
 
         /// <summary>What this zombie deals to the car: on contact, as a blast, or as a spit.</summary>
         public int ContactDamage => Mathf.RoundToInt(enemySettings.Damage * _kind.damage * _run.EnemyDamage);
 
         // Frost perk slows every zombie through RunModifiers.EnemySpeed (1 without the perk).
-        private float Speed => enemySettings.Speed * _kind.speed * _run.EnemySpeed;
+        private float Speed => enemySettings.Speed * _kind.speed * (_ability != null && _ability.IgnoresFrost ? 1f : _run.EnemySpeed);
 
         [Inject]
         public void Construct(ITargetHandler target, IAnimationHandler<float> speedAnimation, IAnimationResetHandler speedReset,
@@ -81,6 +87,8 @@ namespace ArmorRush.Gameplay
 
         public void OnDespawned()
         {
+            // Lets the ability clean up (a slam zone, the boss record); End is safe to call twice.
+            _ability?.End();
             Stop();
             Extinguish();
         }
@@ -121,7 +129,7 @@ namespace ArmorRush.Gameplay
             _kind = enemySettings.GetKind(index);
             _ability = FindAbility(_kind.behavior);
             _ability?.Begin();
-            skin.Show(index);
+            skin.Show(_kind.lookOf > 0 ? _kind.lookOf : index);
             model.localScale = _modelScale * _kind.size;
         }
 
@@ -145,8 +153,9 @@ namespace ArmorRush.Gameplay
             if (_health.IsDepleted)
             {
                 PlayEffect(PoolKeys.DeathFx);
-                _ability?.Killed();
+                // The kill is counted first: a boss death can end the run and pay the reward at once.
                 _stats.RegisterKill();
+                _ability?.Killed();
                 _sound.Play(SoundId.Kill);
                 _vibration.Play(VibrationId.Kill);
                 Despawn();
@@ -155,6 +164,7 @@ namespace ArmorRush.Gameplay
             {
                 PlayEffect(PoolKeys.HitFx);
                 _sound.Play(SoundId.Hit);
+                _ability?.Damaged(damage);
             }
         }
 
@@ -198,6 +208,7 @@ namespace ArmorRush.Gameplay
         {
             // Only the car is hurt by a collision; enemies must not kill each other.
             if (!gameObject.activeSelf) return;
+            if (_ability != null && !_ability.HurtsOnTouch) return;
             if (!other.gameObject.TryGetComponent(out Car car) || car.Invulnerable) return;
 
             car.TakeDamage(ContactDamage);
@@ -211,7 +222,7 @@ namespace ArmorRush.Gameplay
             Vector3 toTarget = _target.TargetPosition.position - transform.position;
 
             // Enemies that missed the car or fell off the road free their pool slot.
-            if (toTarget.z > 30f || transform.position.y < -10f)
+            if ((toTarget.z > 30f && (_ability == null || !_ability.Persistent)) || transform.position.y < -10f)
             {
                 Despawn();
                 return;

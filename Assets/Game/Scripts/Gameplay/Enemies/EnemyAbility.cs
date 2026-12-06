@@ -38,6 +38,18 @@ namespace ArmorRush.Gameplay
         /// <summary>Shot dead.</summary>
         public virtual void Killed() { }
 
+        /// <summary>Hurt but alive; the damage just taken.</summary>
+        public virtual void Damaged(int damage) { }
+
+        /// <summary>False for a zombie that must not hurt the car and vanish on contact.</summary>
+        public virtual bool HurtsOnTouch => true;
+
+        /// <summary>True for a zombie that must stay on the road however far it is from the car.</summary>
+        public virtual bool Persistent => false;
+
+        /// <summary>True for a zombie the frost perk does not slow.</summary>
+        public virtual bool IgnoresFrost => false;
+
         /// <summary>Ran into the car; the contact damage has been dealt.</summary>
         public virtual void Touched() { }
 

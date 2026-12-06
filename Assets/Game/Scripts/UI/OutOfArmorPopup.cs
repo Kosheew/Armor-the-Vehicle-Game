@@ -24,14 +24,26 @@ namespace ArmorRush.UI
             homeButton.onClick.AddListener(() => home());
         }
 
-        public void Open(float elapsed, float duration, int coins, int reviveCost, bool byAd, bool offered, bool affordable)
+        public void Open(float elapsed, float duration, int coins, int reviveCost, bool byAd, bool offered, bool affordable,
+            float bossLeft = -1f)
         {
             float progress = duration > 0 ? elapsed / duration : 0f;
 
             coinsText.text = UIText.Number(coins);
-            survivedText.text = $"You survived {Mathf.FloorToInt(elapsed)} / {Mathf.RoundToInt(duration)} s";
-            progressFill.fillAmount = progress;
-            cheerText.text = progress > 0.6f ? "So close to the safe zone!" : "Upgrade your car and try again!";
+            if (bossLeft >= 0f)
+            {
+                // A boss level: the bar shows what is left of the boss, not the time.
+                survivedText.text = $"Boss HP left: {Mathf.CeilToInt(bossLeft * 100f)}%";
+                progressFill.fillAmount = bossLeft;
+                cheerText.text = bossLeft < 0.3f ? "Almost down! Try again!" : "Upgrade your car and try again!";
+            }
+            else
+            {
+                survivedText.text = $"You survived {Mathf.FloorToInt(elapsed)} / {Mathf.RoundToInt(duration)} s";
+                progressFill.fillAmount = progress;
+                cheerText.text = progress > 0.6f ? "So close to the safe zone!" : "Upgrade your car and try again!";
+            }
+
             reviveText.text = byAd ? "AD  REVIVE" : $"REVIVE  {reviveCost}";
             reviveButton.gameObject.SetActive(offered);
             reviveButton.interactable = affordable;

@@ -5,6 +5,7 @@ namespace ArmorRush.Gameplay
     {
         None,
         Exploder,
-        Spitter
+        Spitter,
+        Boss
     }
 }

@@ -638,6 +638,7 @@ GameObject:
   - component: {fileID: 6543107243286652826}
   - component: {fileID: 1016551695210630216}
   - component: {fileID: 4160471637467623996}
+  - component: {fileID: 7909466254291630296}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -802,6 +803,18 @@ MonoBehaviour:
   interval: 2.5
   flightTime: 1.2
   telegraph: 0.5
+--- !u!114 &7909466254291630296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2546308943737124474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af7a04f65b25fe441b9aed6ce6723684, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BossBehaviour
 --- !u!1 &2787494345606730302
 GameObject:
   m_ObjectHideFlags: 0
