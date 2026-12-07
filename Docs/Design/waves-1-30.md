@@ -2,6 +2,8 @@
 
 Дані для `LevelWaves` / `WaveConfig` / `GateWindow`. Джерела: `2026-12-06-soft-launch-1-spec.md` п.6, `2026-12-06-ui-spec-soft-launch-1.md`, код `Assets/Game/Scripts/Gameplay/Settings/*`, `EnemySpawner`, `ProgressService.BuildModifiers`. Усе, що позначено **(A)**, - припущення до плейтесту і Firebase.
 
+**Рішення людини 2026-12-06 (human decisions 2026-12-06), уже внесені в таблиці нижче:** Exploder лишається з L6; `timeGame` 30 і `maxEnemies` 28 (задає `ConfigBuilder`); `boss_hp_mul` (поле `bossHpMul` у `LevelWaves`) 1.4 / 1.5 / 1.6 / 1.7 на L15 / L20 / L25 / L30, щоб TTK боса з повною прокачкою був 8-14 с (п.3.2); пік L22 і L27 не вищий за +25% над сусідніми рівнями (було +40%): `interval` потоків L22 помножено на 1.15, L27 і L31 на 1.14 (п.3.1, п.4 прапорець 8).
+
 Рішення людини (не обговорюються): вікна воріт на 4 / 9 / 14 с; боси на L5,10,15,20,25,30, спавн боса на 20 с; L1 без воріт, L2 одне вікно з 2 воротами, L3 два вікна, L4+ три; stagger боса 8% (L5 розрахований на куплені апгрейди); пар немає на L1-3; адди L5 без Exploder/Spitter.
 
 ## 0. Як читати і вводити
@@ -93,7 +95,7 @@
 
 ### L5 - asset `LevelWaves_L05` (рівні 5)
 
-`Level` = 5; `hasBoss` = true; `bossTime` = 20; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute. бос, фаза A x0.7 / фаза B x0.5.
+`Level` = 5; `hasBoss` = true; `bossTime` = 20; `bossHpMul` = 1; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute. бос, фаза A x0.7 / фаза B x0.5.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -149,7 +151,7 @@
 
 ### L10 - asset `LevelWaves_L10` (рівні 10)
 
-`Level` = 10; `hasBoss` = true; `bossTime` = 20; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
+`Level` = 10; `hasBoss` = true; `bossTime` = 20; `bossHpMul` = 1; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -197,7 +199,7 @@
 
 ### L15 - asset `LevelWaves_L15` (рівні 15)
 
-`Level` = 15; `hasBoss` = true; `bossTime` = 20; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
+`Level` = 15; `hasBoss` = true; `bossTime` = 20; `bossHpMul` = 1.4; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -245,7 +247,7 @@
 
 ### L20 - asset `LevelWaves_L20` (рівні 20)
 
-`Level` = 20; `hasBoss` = true; `bossTime` = 20; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
+`Level` = 20; `hasBoss` = true; `bossTime` = 20; `bossHpMul` = 1.5; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -279,21 +281,21 @@
 
 ### L22 - asset `LevelWaves_L22` (рівні 22-24)
 
-`Level` = 22; `hasBoss` = false; `bossTime` = 0; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter.
+`Level` = 22; `hasBoss` = false; `bossTime` = 0; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. Інтервали = значення першої версії x1.15 (рішення людини 2026-12-06: пік +25%, не +40%).
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 0 | 0 | 0 (Walker) | 5 | 0 | 1 | 1 | 62 | 67 | 13 | 0 | 1 | 0 | 0.5 |
-| 2 | 0 | 0 | 0 (Walker) | 0 | 5.85 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 3 | 0 | 0 | 1 (Worker) | 0 | 8.2 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 4 | 0 | 0 | 2 (Punk) | 0 | 8.2 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 5 | 0 | 0 | 3 (Brute) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
-| 6 | 0 | 0 | 4 (Exploder) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
-| 7 | 0 | 0 | 5 (Spitter) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 2 | 0 | 0 | 0 (Walker) | 0 | 6.73 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 3 | 0 | 0 | 1 (Worker) | 0 | 9.43 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 4 | 0 | 0 | 2 (Punk) | 0 | 9.43 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 5 | 0 | 0 | 3 (Brute) | 0 | 13.05 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 6 | 0 | 0 | 4 (Exploder) | 0 | 13.05 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 7 | 0 | 0 | 5 (Spitter) | 0 | 13.05 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
 
 ### L25 - asset `LevelWaves_L25` (рівні 25)
 
-`Level` = 25; `hasBoss` = true; `bossTime` = 20; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
+`Level` = 25; `hasBoss` = true; `bossTime` = 20; `bossHpMul` = 1.6; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -327,21 +329,21 @@
 
 ### L27 - asset `LevelWaves_L27` (рівні 27-29)
 
-`Level` = 27; `hasBoss` = false; `bossTime` = 0; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter.
+`Level` = 27; `hasBoss` = false; `bossTime` = 0; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. Інтервали = значення першої версії x1.14 (рішення людини 2026-12-06: пік +25%, не +40%).
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 0 | 0 | 0 (Walker) | 5 | 0 | 1 | 1 | 62 | 67 | 13 | 0 | 1 | 0 | 0.5 |
-| 2 | 0 | 0 | 0 (Walker) | 0 | 5.85 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 3 | 0 | 0 | 1 (Worker) | 0 | 8.2 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 4 | 0 | 0 | 2 (Punk) | 0 | 8.2 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 5 | 0 | 0 | 3 (Brute) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
-| 6 | 0 | 0 | 4 (Exploder) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
-| 7 | 0 | 0 | 5 (Spitter) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 2 | 0 | 0 | 0 (Walker) | 0 | 6.67 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 3 | 0 | 0 | 1 (Worker) | 0 | 9.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 4 | 0 | 0 | 2 (Punk) | 0 | 9.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 5 | 0 | 0 | 3 (Brute) | 0 | 12.94 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 6 | 0 | 0 | 4 (Exploder) | 0 | 12.94 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 7 | 0 | 0 | 5 (Spitter) | 0 | 12.94 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
 
 ### L30 - asset `LevelWaves_L30` (рівні 30)
 
-`Level` = 30; `hasBoss` = true; `bossTime` = 20; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
+`Level` = 30; `hasBoss` = true; `bossTime` = 20; `bossHpMul` = 1.7; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter. бос, фаза A x0.7 / фаза B x0.5.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -359,19 +361,19 @@
 | 12 | 0 | 20 | 5 (Spitter) | 0 | 16.2 | 1 | 1 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
 | 13 | 26 | 0 | 5 (Spitter) | 1 | 2 | 1 | 1 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
 
-### L31 (копія L27, не бос) - asset `LevelWaves_L31` (рівні 31+)
+### L31 (копія L27 з її новими інтервалами, не бос) - asset `LevelWaves_L31` (рівні 31+)
 
 `Level` = 31; `hasBoss` = false; `bossTime` = 0; `gates[]` = {startTime 4, duration 6}; {startTime 9, duration 6}; {startTime 14, duration 6}. Види: Walker, Worker, Punk, Brute, Exploder, Spitter.
 
 | # | startTime | duration | kind | count | interval | paceStart | paceEnd | minDistance | maxDistance | distanceStep | lane | spread | pairChance | pairFromProgress |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 0 | 0 | 0 (Walker) | 5 | 0 | 1 | 1 | 62 | 67 | 13 | 0 | 1 | 0 | 0.5 |
-| 2 | 0 | 0 | 0 (Walker) | 0 | 5.85 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 3 | 0 | 0 | 1 (Worker) | 0 | 8.2 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 4 | 0 | 0 | 2 (Punk) | 0 | 8.2 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
-| 5 | 0 | 0 | 3 (Brute) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
-| 6 | 0 | 0 | 4 (Exploder) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
-| 7 | 0 | 0 | 5 (Spitter) | 0 | 11.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 2 | 0 | 0 | 0 (Walker) | 0 | 6.67 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 3 | 0 | 0 | 1 (Worker) | 0 | 9.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 4 | 0 | 0 | 2 (Punk) | 0 | 9.35 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0.2 | 0.5 |
+| 5 | 0 | 0 | 3 (Brute) | 0 | 12.94 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 6 | 0 | 0 | 4 (Exploder) | 0 | 12.94 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
+| 7 | 0 | 0 | 5 (Spitter) | 0 | 12.94 | 1.3 | 0.75 | 92 | 112 | 0 | 0 | 1 | 0 | 0.5 |
 
 Примітка про L31: після L30 asset L30 (з босом) діяв би на всі рівні далі. Asset `LevelWaves_L31` - копія L27 без боса, щоб L31+ не мали боса на кожному рівні. Босів L35+ ця частина не покриває.
 
@@ -408,15 +410,17 @@
 | 19 | 28 | 2113 | 94 | 130 | 12/9/11 | 460 | x1.9 | 0.28 | - |
 | 20 | 16 | 1327 | 54 | 71 | 12/10/11 | 482 | x1.0 | 0.15 | бос |
 | 21 | 28 | 2235 | 99 | 137 | 13/10/11 | 507 | x2.0 | 0.27 | - |
-| 22 | 30 | 2534 | 113 | 196 | 13/10/13 | 507 | x2.9 | 0.39 | стрибок +40% після відпочинку |
-| 23 | 30 | 2601 | 116 | 201 | 13/11/13 | 530 | x3.0 | 0.38 | - |
-| 24 | 30 | 2669 | 119 | 207 | 13/11/14 | 530 | x3.0 | 0.39 | - |
+| 22 | ~27 | ~2200 | 98 | 170 | 13/10/13 | 507 | x2.5 | 0.34 | стрибок +24% після відпочинку (було +43%) |
+| 23 | ~27 | ~2260 | 101 | 175 | 13/11/13 | 530 | x2.6 | 0.33 | - |
+| 24 | ~27 | ~2320 | 103 | 180 | 13/11/14 | 530 | x2.6 | 0.34 | - |
 | 25 | 16 | 1427 | 58 | 88 | 14/11/14 | 557 | x1.3 | 0.16 | бос |
 | 26 | 30 | 2803 | 125 | 156 | 14/12/14 | 581 | x2.3 | 0.27 | - |
-| 27 | 30 | 2871 | 128 | 222 | 15/12/14 | 609 | x3.3 | 0.37 | стрибок +40% після відпочинку |
-| 28 | 30 | 2938 | 131 | 227 | 15/12/15 | 609 | x3.3 | 0.37 | - |
-| 29 | 30 | 3005 | 134 | 233 | 15/12/16 | 609 | x3.4 | 0.38 | - |
+| 27 | ~27 | ~2520 | 112 | 195 | 15/12/14 | 609 | x2.9 | 0.32 | стрибок +25% після відпочинку (було +42%) |
+| 28 | ~27 | ~2580 | 115 | 199 | 15/12/15 | 609 | x2.9 | 0.33 | - |
+| 29 | ~27 | ~2640 | 118 | 204 | 15/12/16 | 609 | x3.0 | 0.33 | - |
 | 30 | 16 | 1662 | 68 | 103 | 15/12/16 | 609 | x1.5 | 0.17 | бос |
+
+Рядки L22-24 і L27-29 перераховано після рішення людини 2026-12-06 (пік = стара величина / коефіцієнт 1.15 для L22-24 і 1.14 для L27-29, кількість ворогів і HP округлено, `~`). Пік L22 = 170 проти 137 на L21 (+24%), L27 = 195 проти 156 на L26 (+25%).
 
 На босових рівнях `peak` рахується лише до ~32 с (початок бою); адди бою - в п.3.2.
 
@@ -424,16 +428,18 @@
 
 `TTK` = HP боса / eff dps (чистий час стрільби по босу). Ціль spec п.2.2: 8-14 с. `TTK(половина)` - те саме, якщо гравець купив лише половину модельних апгрейдів (реалістичніше для не ідеального проходження). `boss_hp_mul під 11 с` = 40 * 11 / TTK.
 
-| L | HP боса | eff dps | TTK, с | TTK(половина), с | TTK на чистій базі, с | boss_hp_mul під 11 с | адди 20-32 с |
-|---|---|---|---|---|---|---|---|
-| 5 | 1850 | 165 | 11.2 | 14.2 | 27 | 39 | 2 |
-| 10 | 2421 | 277 | 8.7 | 13.0 | 35 | 50 | 4 |
-| 15 | 2666 | 373 | 7.2 | 11.4 | 39 | 62 | 5 |
-| 20 | 3237 | 482 | 6.7 | 11.2 | 47 | 65 | 5 |
-| 25 | 3482 | 557 | 6.3 | 10.7 | 51 | 70 | 5 |
-| 30 | 4053 | 609 | 6.7 | 11.5 | 59 | 66 | 5 |
+| L | HP боса | `bossHpMul` | eff dps | TTK, с (повна прокачка) | TTK(половина), с | TTK на чистій базі, с | boss_hp_mul під 11 с | адди 20-32 с |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 1850 | 1 | 165 | 11.2 | 14.2 | 27 | 39 | 2 |
+| 10 | 2421 | 1 | 277 | 8.7 | 13.0 | 35 | 50 | 4 |
+| 15 | 2666 | 1.4 | 373 | 10.1 | 16.0 | 39 | 62 | 5 |
+| 20 | 3237 | 1.5 | 482 | 10.1 | 16.8 | 47 | 65 | 5 |
+| 25 | 3482 | 1.6 | 557 | 10.1 | 17.1 | 51 | 70 | 5 |
+| 30 | 4053 | 1.7 | 609 | 11.4 | 19.6 | 59 | 66 | 5 |
 
-Вихід: при повній модельній прокачці `boss_hp_mul` = 40 дає ціль 8-14 с лише на L5 (11 с) і L10 (9 с); з L15 TTK 6-7 с, бо HP боса росте лише з `EnemyHealth` (+6% за рівень), а сила гравця - з кожним апгрейдом. Якщо гравець купив лише половину апгрейдів (реалістичніше, п.4), TTK 11-14 с у цілі на всіх босах. Рекомендація: лишити 40, не підганяти наосліп; після Firebase (`boss_killed.time_to_kill`) при медіані < 8 с на L15+ піднімати `boss_hp_mul` до 55 (верх A/B-діапазону) для L15+. Це рішення game-designer, у даних хвиль воно не зашите.
+Рішення людини 2026-12-06: `bossHpMul` 1.4 / 1.5 / 1.6 / 1.7 на L15 / L20 / L25 / L30 (L5 і L10 = 1). Колонки TTK вже з цим множником (HP боса x `bossHpMul`): повна прокачка дає 10.1 / 10.1 / 10.1 / 11.4 с, тобто в цілі 8-14 с; при половині прокачки TTK 16-20 с (довше за ціль, але це гірший за модель сценарій; перевірити по `boss_killed.time_to_kill`). Таблиця нижче - вихідний аналіз до рішення.
+
+Вихід (до рішення): при повній модельній прокачці `boss_hp_mul` = 40 дає ціль 8-14 с лише на L5 (11 с) і L10 (9 с); з L15 TTK 6-7 с, бо HP боса росте лише з `EnemyHealth` (+6% за рівень), а сила гравця - з кожним апгрейдом. Якщо гравець купив лише половину апгрейдів (реалістичніше, п.4), TTK 11-14 с у цілі на всіх босах. Рекомендація: лишити 40, не підганяти наосліп; після Firebase (`boss_killed.time_to_kill`) при медіані < 8 с на L15+ піднімати `boss_hp_mul` до 55 (верх A/B-діапазону) для L15+. Це рішення game-designer, у даних хвиль воно не зашите.
 
 ## 4. Прапорці (де рівень може бути занадто важким чи занадто легким)
 
@@ -446,14 +452,15 @@
 5. **L5 (перший бос) важкий для гравця, що не купував апгрейди.** Бос 1850 HP: на чистій базі TTK ~27 с при stagger 8% (150 HP за 1.2 с телеграфа = 125 dps, база 68-91 dps не збиває удар). Модель припускає 4 рівні Damage + 1 FireRate + 4 Armor (~165 eff dps, stagger досяжний). Цільовий win 65-70% залежить від того, що гравець дійшов до L5 з купленими апгрейдами (економіка дає ~565 монет до L5).
 6. **L6 суперечність spec.** L6 і відпочинковий (щільність x0.9), і вхід Exploder (`fromLevel` 6). У даних: Exploder у ній є (interval 11.1, maxAlive 1 до L10 дає не більше одного живого), решта щільності x0.9. Якщо game-designer хоче чистий відпочинок - прибрати рядок 6 (Exploder) з `LevelWaves_L06`, а вхід лишити на L7.
 7. **Дебютні види підняті над вагами spec**, щоб новий ворог точно зустрівся гравцю: Brute interval 11 на L4-6 і ~14 на L7-10 (за вагою вийшло б 25-30 с, тобто один Brute наприкінці); Exploder interval 10 на L6-7; Spitter interval 10 на L8-10 (за вагою 16.5). Решта - строго за вагами п.6 (інтервал = 1/(R * вага / сума ваг), R = 0.575 / 0.63 / 0.68 за вороги/с для L4-10 / L11-20 / L21+).
-8. **L22 і L27 - найрізкіші стрибки після відпочинку** (пік +40% до L21/L26). Це пилка за задумом (відпочинок x0.9 з попереднім складом, далі повний склад з 3 Brute/Exploder/Spitter), але якщо L22 дасть fail > 40% - зменшити `maxAlive`/інтервал Brute на L22 до 2 шт.
+8. **L22 і L27 - найрізкіші стрибки після відпочинку.** Рішення людини 2026-12-06: пік обмежено до +25% (L22 170 проти 137, L27 195 проти 156; було +40%), тож `interval` потоків піднято x1.15 / x1.14. Початкова версія: пік +40% до L21/L26. Це пилка за задумом (відпочинок x0.9 з попереднім складом, далі повний склад з 3 Brute/Exploder/Spitter), але якщо L22 дасть fail > 40% - зменшити `maxAlive`/інтервал Brute на L22 до 2 шт.
 9. **Монети L1.** При 12 вбивствах L1 дає 12*3 + 80 = 116 монет (економіка spec п.5 рахує 140 при 20 вбивствах). Damage (50) + Armor (40) = 90 все одно доступні, `t04_buy_upgrade` не ламається; перевірити текст/ціну в FTUE.
 10. **Бос-рівні і `progress`.** Бос-рівень без таймера: `progress` у `EnemySpawner.UpdateSpawning` береться з `_timer.Progress`. Дані на бос-рівнях не залежать від нього (pace 1/1, пар 0), але розробнику потрібно, щоб `elapsed` тік на бос-рівні далі після 30 с (фаза B - `startTime` 20/22/26 без `duration`), а таймер не завершував забіг.
-11. **Значення за замовчуванням у коді не збігаються зі spec.** `GameSettings.cs`: `maxEnemies` 25, `timeGame` 20 (spec п.0 вважає 28 і 30 з asset). Модель припускає 30 с і 28; якщо в asset 20 с, `progress` (темп потоків, пари з 50%) рахується від 20 с, а третє вікно воріт (14-20 с) збігається з кінцем забігу. Перевірити asset перед застосуванням.
+11. **Значення за замовчуванням у коді не збігаються зі spec.** `GameSettings.cs`: `maxEnemies` 25, `timeGame` 20 у коді, але asset `Game Settings.asset` уже має 28 і 30; рішення людини 2026-12-06 - 30 с і 28, `ConfigBuilder.FillGameSettings` це гарантує. Модель припускає 30 с і 28; якщо в asset 20 с, `progress` (темп потоків, пари з 50%) рахується від 20 с, а третє вікно воріт (14-20 с) збігається з кінцем забігу. Перевірити asset перед застосуванням.
 12. **Пари і `maxAlive`.** Пари тільки у Walker/Worker/Punk. Понад ліміт Exploder/Spitter стає Walker (`Enemy.IsCrowded`), тож реальна частка Walker трохи вища за дані.
 
 ## 5. Як застосувати (follow-up, не в цій задачі)
 
-1. `developer-junior`: у `ConfigBuilder.FillWaves` (editor-only) розширити `Setup` до `Setup(level, waves, hasBoss, bossTime, gates)` і створити 22 asset `LevelWaves_Lxx` з п.2 (поля вводити 1 в 1); `WaveCatalog.Levels` = усі 22 за зростанням `Level`. Існуючі asset L01-L10 не перезаписуються (правило FillWaves), тому спершу видалити їх або вписати дані руками.
+0. **Зроблено в T-064 (ATV-64):** дані внесено в `Assets/Game/Scripts/Editor/WaveTables.cs`, `ConfigBuilder.FillWaves` ПЕРЕЗАПИСУЄ asset `LevelWaves_Lxx` (вони генеровані) і видаляє зайві (L09), `WaveCatalog` = усі 22 за зростанням; `bossHpMul` застосовується в `Enemy.MaxHealth` для боса.
+1. (історично) `developer-junior`: у `ConfigBuilder.FillWaves` (editor-only) розширити `Setup` до `Setup(level, waves, hasBoss, bossTime, gates)` і створити 22 asset `LevelWaves_Lxx` з п.2 (поля вводити 1 в 1); `WaveCatalog.Levels` = усі 22 за зростанням `Level`. Існуючі asset L01-L10 не перезаписуються (правило FillWaves), тому спершу видалити їх або вписати дані руками.
 2. Код (developer-middle): наступне вікно воріт не відкривати до закриття попереднього (п.4, 1); `EnemySpawner` не має покладатися на `progress` на бос-рівнях (п.4, 10); перевірити `timeGame`/`maxEnemies` в asset (п.4, 11).
 3. Після 100+ забігів на L1-10: перерахувати п.3 з реальними `level_fail` / `boss_killed` і підігнати R (`interval` потоків) та `boss_hp_mul`.

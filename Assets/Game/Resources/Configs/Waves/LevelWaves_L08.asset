@@ -16,7 +16,7 @@ MonoBehaviour:
   waves:
   - startTime: 0
     duration: 0
-    kind: -1
+    kind: 0
     count: 5
     interval: 0
     paceStart: 1
@@ -30,18 +30,95 @@ MonoBehaviour:
     pairFromProgress: 0.5
   - startTime: 0
     duration: 0
-    kind: -1
+    kind: 0
     count: 0
-    interval: 0.95
-    paceStart: 1.45
-    paceEnd: 0.68
+    interval: 4.95
+    paceStart: 1.3
+    paceEnd: 0.75
     minDistance: 92
     maxDistance: 112
     distanceStep: 0
     lane: 0
     spread: 1
-    pairChance: 0.2
+    pairChance: 0.15
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 0
+    kind: 1
+    count: 0
+    interval: 8.25
+    paceStart: 1.3
+    paceEnd: 0.75
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0.15
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 0
+    kind: 2
+    count: 0
+    interval: 9.9
+    paceStart: 1.3
+    paceEnd: 0.75
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0.15
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 0
+    kind: 3
+    count: 0
+    interval: 14
+    paceStart: 1.3
+    paceEnd: 0.75
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 0
+    kind: 4
+    count: 0
+    interval: 20.6
+    paceStart: 1.3
+    paceEnd: 0.75
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 0
+    duration: 0
+    kind: 5
+    count: 0
+    interval: 10
+    paceStart: 1.3
+    paceEnd: 0.75
+    minDistance: 92
+    maxDistance: 112
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
     pairFromProgress: 0.5
   hasBoss: 0
   bossTime: 0
-  gates: []
+  bossHpMul: 1
+  gates:
+  - startTime: 4
+    duration: 6
+  - startTime: 9
+    duration: 6
+  - startTime: 14
+    duration: 6

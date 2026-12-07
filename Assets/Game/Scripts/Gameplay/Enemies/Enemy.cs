@@ -37,13 +37,15 @@ namespace ArmorRush.Gameplay
         private Animator _animator;
         private RunModifiers _run;
         private RunStats _stats;
+        private BossRun _boss;
         private ISoundService _sound;
 
         private ITargetHandler _target;
         private IAnimationHandler<float> _speedAnimationHandler;
         private IAnimationResetHandler _speedResetHandler;
 
-        private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth);
+        private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth *
+                                                  (IsBoss ? _boss.HealthMul : 1f));
         public int KindIndex => _kindIndex;
         public int BossKind => enemySettings.FindKind(EnemyBehavior.Boss);
         public bool IsBoss => _kind.behavior == EnemyBehavior.Boss;
@@ -60,8 +62,10 @@ namespace ArmorRush.Gameplay
 
         [Inject]
         public void Construct(ITargetHandler target, IAnimationHandler<float> speedAnimation, IAnimationResetHandler speedReset,
-            RunModifiers run, RunStats stats, ISoundService sound, IVibrationService vibration, IPoolService pools)
+            RunModifiers run, RunStats stats, ISoundService sound, IVibrationService vibration, IPoolService pools,
+            BossRun boss)
         {
+            _boss = boss;
             _target = target;
             _speedAnimationHandler = speedAnimation;
             _speedResetHandler = speedReset;

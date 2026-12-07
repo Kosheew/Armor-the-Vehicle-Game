@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ArmorRush.Gameplay;
@@ -12,6 +13,8 @@ namespace ArmorRush.EditorTools
     internal static class ConfigBuilder
     {
         private const string Folder = "Assets/Game/Resources/Configs";
+        private const string GameSettingsPath = "Assets/Game/Configs/Gameplay/Game Settings.asset";
+        private const float BossSeconds = 20f;
 
         // Batchmode entry: -executeMethod ArmorRush.EditorTools.ConfigBuilder.Build
         [MenuItem("Armor Rush/Create Configs")]
@@ -28,29 +31,42 @@ namespace ArmorRush.EditorTools
             FillSoundConfig();
             PerkConfigBuilder.CreateMissing();
             FillWaves();
+            FillGameSettings();
             AssetDatabase.SaveAssets();
         }
 
-        // Levels 1-10 get the waves the game had before they became data. Existing assets are never overwritten.
+        // The waves are generated data (Docs/Design/waves-1-30.md, typed in WaveTables): every run OVERWRITES the
+        // LevelWaves assets, so edit WaveTables, not the assets. Assets not in the table (like the old L09) are deleted.
         private static void FillWaves()
         {
             string folder = $"{Folder}/Waves";
             Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
 
-            var levels = new LevelWaves[10];
-            for (int i = 0; i < levels.Length; i++)
+            var entries = WaveTables.All().OrderBy(entry => entry.Level).ToList();
+            var levels = new LevelWaves[entries.Count];
+            var wanted = new HashSet<string>();
+            for (int i = 0; i < entries.Count; i++)
             {
-                string path = $"{folder}/LevelWaves_L{i + 1:00}.asset";
+                var entry = entries[i];
+                string path = $"{folder}/LevelWaves_L{entry.Level:00}.asset";
+                wanted.Add(path);
                 var asset = AssetDatabase.LoadAssetAtPath<LevelWaves>(path);
                 if (asset == null)
                 {
                     asset = ScriptableObject.CreateInstance<LevelWaves>();
-                    asset.Setup(i + 1, DefaultWaves());
                     AssetDatabase.CreateAsset(asset, path);
                 }
 
+                asset.Setup(entry.Level, entry.Waves, entry.HasBoss, entry.HasBoss ? BossSeconds : 0f, entry.Gates, entry.BossHpMul);
+                EditorUtility.SetDirty(asset);
                 levels[i] = asset;
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:LevelWaves", new[] { folder }))
+            {
+                string stale = AssetDatabase.GUIDToAssetPath(guid);
+                if (!wanted.Contains(stale)) AssetDatabase.DeleteAsset(stale);
             }
 
             string catalogPath = $"{Folder}/WaveCatalog.asset";
@@ -58,23 +74,28 @@ namespace ArmorRush.EditorTools
             if (catalog == null)
             {
                 catalog = ScriptableObject.CreateInstance<WaveCatalog>();
-                catalog.Setup(levels);
                 AssetDatabase.CreateAsset(catalog, catalogPath);
             }
+
+            catalog.Setup(levels);
+            EditorUtility.SetDirty(catalog);
         }
 
-        // The old hard-coded spawner: a thin first wave of 5, then a stream that speeds up, with pairs in the second half.
-        private static WaveConfig[] DefaultWaves()
+        // Human decision 2026-12-06: a run lasts 30 s and up to 28 zombies are alive at once.
+        private static void FillGameSettings()
         {
-            return new[]
+            var settings = AssetDatabase.LoadAssetAtPath<GameSettings>(GameSettingsPath);
+            if (settings == null)
             {
-                new WaveConfig { minDistance = 62f, maxDistance = 67f, distanceStep = 13f, count = 5 },
-                new WaveConfig
-                {
-                    interval = 0.95f, paceStart = 1.45f, paceEnd = 0.68f, minDistance = 92f, maxDistance = 112f,
-                    pairChance = 0.2f, pairFromProgress = 0.5f
-                }
-            };
+                Debug.LogWarning($"[ArmorRush] No GameSettings at {GameSettingsPath}");
+                return;
+            }
+
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty("timeGame").floatValue = 30f;
+            serialized.FindProperty("maxEnemies").intValue = 28;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
         }
 
         // Only missing sounds are added, so volumes tuned by hand survive a rebuild.

@@ -14,6 +14,9 @@ namespace ArmorRush.Gameplay
         /// <summary>False when the boss could not be spawned: the level then ends like a normal one.</summary>
         public bool IsBossLevel { get; private set; }
         public float SpawnTime { get; }
+
+        /// <summary>Multiplier of the boss health on this level (1 when the level has no boss).</summary>
+        public float HealthMul { get; }
         public bool Spawned { get; private set; }
         public bool Defeated { get; private set; }
 
@@ -38,6 +41,7 @@ namespace ArmorRush.Gameplay
             var waves = catalog.Get(run.Level);
             IsBossLevel = run.Level % BossConstants.EveryLevels == 0 && waves != null && waves.HasBoss;
             SpawnTime = waves != null ? waves.BossTime : 0f;
+            HealthMul = waves != null ? waves.BossHpMul : 1f;
         }
 
         /// <summary>The spawner calls this when it is time. Also true again when the boss vanished without being killed.</summary>
