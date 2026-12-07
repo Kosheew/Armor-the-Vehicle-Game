@@ -25,6 +25,7 @@ namespace ArmorRush.Installers
                 .FromMethod(_ => new SaveService(Path.Combine(Application.persistentDataPath, "save.json")))
                 .AsSingle();
             Container.Bind<ProgressService>().AsSingle();
+            Container.Bind<FtueService>().AsSingle();
             Container.Bind<IVibrationService>().To<VibrationService>().AsSingle();
             Container.Bind<IAnalytics>().To<LogAnalytics>().AsSingle();
             Container.Bind<IRewardedAds>().To<SimulatedRewardedAds>().AsSingle();

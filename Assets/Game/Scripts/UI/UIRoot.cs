@@ -36,12 +36,14 @@ namespace ArmorRush.UI
         private CameraRig _camera;
         private BossRun _boss;
         private CarKit _kit;
+        private FtueService _ftue;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
             IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
-            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss)
+            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss, FtueService ftue)
         {
+            _ftue = ftue;
             _boss = boss;
             _flow = flow;
             _progress = progress;
@@ -68,7 +70,7 @@ namespace ArmorRush.UI
             settings.Bind(_sound, _vibration, CloseSettings, GoHome);
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
             outOfArmor.Bind(_session.Revive, Retry, GoHome);
-            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage);
+            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, _ftue);
 
             _session.StateChanged += Show;
             _session.RewardChanged += RefreshResult;

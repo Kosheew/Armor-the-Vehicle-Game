@@ -251,7 +251,45 @@ namespace ArmorRush.EditorTools
             Set(root, "settings", BuildSettings(go.transform));
             // Last, so the door covers every screen.
             Set(root, "door", BuildDoor(go.transform));
+            BuildHintCanvas(go.GetComponentInChildren<GarageScreen>(true));
             return root;
+        }
+
+        // The tutorial hand and its caption live on their own canvas above the screens, below the loading canvas.
+        private static void BuildHintCanvas(GarageScreen garage)
+        {
+            var go = CreateCanvas("HintCanvas", 50);
+            go.GetComponent<GraphicRaycaster>().enabled = false;
+            var guide = go.AddComponent<FtueGuide>();
+
+            var caption = Label(Node("Caption", go.transform), "", 64);
+            caption.rectTransform.sizeDelta = new Vector2(900, 120);
+            caption.gameObject.SetActive(false);
+
+            var fingerRect = Node("Finger", go.transform);
+            fingerRect.sizeDelta = Vector2.zero;
+            var finger = fingerRect.gameObject.AddComponent<HintFinger>();
+
+            var ring = Node("Ring", fingerRect);
+            ring.sizeDelta = new Vector2(120, 120);
+            var ringImage = Picture(ring, Sprite("glow"));
+            ringImage.enabled = false;
+
+            // The hand is 512 px; its pivot is the fingertip (215, 90 from the top left), tilted around the tip.
+            var hand = Node("Hand", fingerRect);
+            hand.sizeDelta = new Vector2(256, 256);
+            hand.pivot = new Vector2(215f / 512f, 1f - 90f / 512f);
+            hand.localRotation = Quaternion.Euler(0f, 0f, -25f);
+            var group = hand.gameObject.AddComponent<CanvasGroup>();
+            Picture(hand, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Art/Sprites/Hand.png"));
+
+            Set(finger, "hand", hand);
+            Set(finger, "handGroup", group);
+            Set(finger, "ring", ring);
+            Set(finger, "ringImage", ringImage);
+            Set(guide, "finger", finger);
+            Set(guide, "caption", caption);
+            Set(guide, "garage", garage);
         }
 
         // A view is a full screen root; its background bleeds past the safe area, its content stays inside.
