@@ -1,0 +1,29 @@
+{
+    "name": "VGames.AgentBridge.Recording",
+    "rootNamespace": "VGames.AgentBridge",
+    "references": [
+        "VGames.AgentBridge.Editor",
+        "Unity.Recorder",
+        "Unity.Recorder.Base",
+        "Unity.Recorder.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "VGAMES_RECORDER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.recorder",
+            "expression": "4.0.0",
+            "define": "VGAMES_RECORDER"
+        }
+    ],
+    "noEngineReferences": false
+}

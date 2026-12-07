@@ -10,8 +10,8 @@ namespace ArmorRush.Gameplay
     {
         public const int LastUnlosableLevel = 3;
 
-        /// <summary>The share of max armor that is always left on an unlosable level.</summary>
-        public const float ArmorFloorShare = 0.2f;
+        /// <summary>The percent of max armor that is always left on an unlosable level.</summary>
+        public const int ArmorFloorPercent = 20;
 
         public static bool IsUnlosable(int level) => level >= 1 && level <= LastUnlosableLevel;
 
@@ -20,7 +20,7 @@ namespace ArmorRush.Gameplay
         {
             if (!IsUnlosable(level)) return 0;
 
-            return Math.Min(Math.Max(1, maxArmor), Math.Max(1, (int)Math.Ceiling(maxArmor * ArmorFloorShare)));
+            return Math.Min(Math.Max(1, maxArmor), Math.Max(1, (maxArmor * ArmorFloorPercent + 99) / 100));
         }
 
         /// <summary>How much of a hit really lands: on an unlosable level the armor stops at the floor.</summary>
