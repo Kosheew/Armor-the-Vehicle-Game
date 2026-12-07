@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ArmorRush.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,11 +8,25 @@ namespace ArmorRush.Tests
     public class PerkEffectsTests
     {
         private RunModifiers _run;
+        private readonly List<PerkConfig> _created = new List<PerkConfig>();
 
         [SetUp]
         public void SetUp() => _run = new RunModifiers();
 
-        private static PerkConfig Make(PerkStat stat, float value) => TestPerkFactory.Perk("p", stat, value);
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var perk in _created)
+                if (perk != null) Object.DestroyImmediate(perk);
+            _created.Clear();
+        }
+
+        private PerkConfig Make(PerkStat stat, float value)
+        {
+            var perk = TestPerkFactory.Perk("p", stat, value);
+            _created.Add(perk);
+            return perk;
+        }
 
         [Test]
         public void ApplyStack_FireRateTwice_MultipliesCompound()

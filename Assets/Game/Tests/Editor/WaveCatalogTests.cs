@@ -6,6 +6,7 @@ using UnityEngine;
 namespace ArmorRush.Tests
 {
     /// <summary>Lookup rules of WaveCatalog (in-memory) and the shipped Resources/Configs/WaveCatalog.asset.</summary>
+    [Category("ShippedData")]
     public class WaveCatalogTests
     {
         private const string CatalogPath = "Assets/Game/Resources/Configs/WaveCatalog.asset";

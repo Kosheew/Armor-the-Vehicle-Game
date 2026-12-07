@@ -10,6 +10,7 @@ namespace ArmorRush.Tests
     /// property of a MonoBehaviour. These tests check every input of that formula and recompute it here.
     /// Candidate to extract: a pure static EnemyHealthMath.Max(base, kindMul, runMul, bossMul).
     /// </summary>
+    [Category("ShippedData")]
     public class BossHealthTests
     {
         private const string SettingsPath = "Assets/Game/Configs/Gameplay/Enemy Settings.asset";
