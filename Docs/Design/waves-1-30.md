@@ -464,3 +464,40 @@
 1. (історично) `developer-junior`: у `ConfigBuilder.FillWaves` (editor-only) розширити `Setup` до `Setup(level, waves, hasBoss, bossTime, gates)` і створити 22 asset `LevelWaves_Lxx` з п.2 (поля вводити 1 в 1); `WaveCatalog.Levels` = усі 22 за зростанням `Level`. Існуючі asset L01-L10 не перезаписуються (правило FillWaves), тому спершу видалити їх або вписати дані руками.
 2. Код (developer-middle): наступне вікно воріт не відкривати до закриття попереднього (п.4, 1); `EnemySpawner` не має покладатися на `progress` на бос-рівнях (п.4, 10); перевірити `timeGame`/`maxEnemies` в asset (п.4, 11).
 3. Після 100+ забігів на L1-10: перерахувати п.3 з реальними `level_fail` / `boss_killed` і підігнати R (`interval` потоків) та `boss_hp_mul`.
+
+## 6. Chapters (T-059)
+
+Лише групування і темп, нових рівнів немає. Джерела: п.1 (пилка), `2026-12-07-shop-offers-chest-spec.md` п.6 (strip, `ChapterService`, `chapterRewardBits`), `Docs/Screens/v2/road_map_screen.png`, `MetaConfig.dailyRewards` = 80 / 120 / 160 / 200 / 260 / 340 / 500. Усе **(A)** до Firebase.
+
+### 6.1 Рішення: розмір розділу = 10
+
+- Боси стоять на L5, 10, 15... Розділ з 10 рівнів = рівно 2 боси, вузол боса на 5 і 10 (як у spec п.6 і `GetDifficulty`: %5 Hard, %10 SuperHard). Макет Figma ("11 / 20", бос 15) - це приклад, не вимога; у ньому на розділ було б 4 боси.
+- Розділ = один цикл пилки з п.1 (бос, відпочинок, 3 рівні наростання, бос): 10 рівнів ~ 10-15 хв гри, нагорода раз на 5 рівнів, а не раз на 20. Для soft launch (30 рівнів) 3 розділи дають 3 завершення і 3 "площі" замість 1.5.
+- Тема розділу збігається з появою ворогів: R1 вводить види (Exploder L6, Spitter L8), R2 - щільність до плато і Brute/Exploder/Spitter разом, R3 - повний склад і піки L22/L27.
+- Фон/назви - лише текст і колір вузлів; рівні різного розділу не потребують нових LevelWaves.
+
+### 6.2 Дані для `ChapterConfig` (по одному запису на розділ)
+
+`chapterIndex` з 1. `rewardNodes` = `level -> coins`; рівень 5-й в розділі = нагорода за боса (малий скриня на вузлі, у Figma синя поруч з босом), 10-й = area chest (велика скриня біля смуги; спейс `chapter_rewards`). Суми в діапазоні `dailyRewards` 80-500 (максимум = день 7); при win-нагороді 80 + 10 * level (L5 ~130 монет за прохід) бос-скриня 100-200 дорівнює ~1 проходу, area chest 250-500 ~ 2-4.
+
+| chapterIndex | name | firstLevel | lastLevel | bossLevels | rewardNodes (level -> coins) | Зміст |
+|---|---|---|---|---|---|---|
+| 1 | Dusty Outskirts | 1 | 10 | 5, 10 | 5 -> 100, 10 -> 250 | онбординг, воріта, Exploder L6, Spitter L8 |
+| 2 | Rusty Junkyard | 11 | 20 | 15, 20 | 15 -> 150, 20 -> 350 | пари 20%, щільність до плато, SuperHard L20 |
+| 3 | Dead City | 21 | 30 | 25, 30 | 25 -> 200, 30 -> 500 | повний склад, піки L22 / L27, фінал L30 |
+| 4 (endless) | Endless Road | 31 | -1 (відкритий) | нема | кожні 10 рівнів: 10-й у блоці -> 300 | цикл L31+ (`LevelWaves_L31`) |
+
+Разом по 1-3: 1 550 монет (100+250+150+350+200+500); скриня росте разом з рівнем (пилка нагород), 500 на L30 = стеля `dailyRewards`.
+
+### 6.3 Після L30 (endless)
+
+- `LevelWaves_L31` (копія L27, без боса) діє на всі рівні 31+ (п.2): бос-вузлів у strip **нема**, `ChapterConfig.bossLevels` для розділу 4 порожній, хоч `GetDifficulty` і далі дає Hard на %5 / SuperHard на %10 (складність без боса).
+- Strip показує назву "ENDLESS ROAD", смуга "LEVEL n" замість "AREA 4 - n / 10" (`chapter.area` -> `chapter.endless` = "ENDLESS - {0}"); картка "More areas soon" не показується. Блоки по 10: нагорода 300 монет на рівнях 40, 50, 60... (`loopSize` 10, `loopRewardOffset` 10, `loopCoins` 300); для розділу 4 бит `chapterRewardBits` вичерпується, тому нагороду endless зберігати як "останній отриманий блок" (int `endlessRewardBlock`), не бітом.
+- Босів на L35+ і нові види ворогів - окрема задача після Firebase (`level_fail` на L25-30); до того endless = L27 з ростом `EnemyHealth` +6% за рівень.
+
+### 6.4 Примітки для розробника
+
+- `chapterRewardBits`: 2 біти на розділ (біт `2 * (chapterIndex - 1)` = нагорода боса 5-го рівня, `+1` = area chest); для 3 розділів вистачає 6 біт. Spec п.6 передбачає один біт на розділ - потрібно підтвердити з `ChapterService`.
+- `ChapterService.ChapterSize` = `lastLevel - firstLevel + 1` (10); для endless повертає `loopSize`. `IsBoss(level)` = `bossLevels.Contains(level)`.
+- Дані монет - Remote Config `chapter_rewards` (default = таблиця вище), щоб підкручувати без релізу.
+- Перевірка після впровадження: strip на L1 показує "AREA 1 - 1 / 10", на L10 - area chest Ready, на L31 - "ENDLESS" без боса.
