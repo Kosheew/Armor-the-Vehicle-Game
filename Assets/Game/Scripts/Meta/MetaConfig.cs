@@ -41,7 +41,7 @@ namespace ArmorRush.Meta
         public float bossRewardMul = 1.5f;
 
         [Header("Daily reward, one entry per day of the streak; the last one repeats")]
-        public int[] dailyRewards = { 50, 75, 100, 125, 150, 200, 300 };
+        public int[] dailyRewards = { 80, 120, 160, 200, 260, 340, 500 };
 
         public Upgrade[] upgrades =
         {

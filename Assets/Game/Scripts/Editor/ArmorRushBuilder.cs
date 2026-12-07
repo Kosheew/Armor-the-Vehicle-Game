@@ -249,6 +249,7 @@ namespace ArmorRush.EditorTools
             Set(root, "win", BuildWin(go.transform));
             Set(root, "outOfArmor", BuildOutOfArmor(go.transform));
             Set(root, "settings", BuildSettings(go.transform));
+            Set(root, "dailyGift", BuildDailyGift(go.transform));
             // Last, so the door covers every screen.
             Set(root, "door", BuildDoor(go.transform));
             BuildHintCanvas(go.GetComponentInChildren<GarageScreen>(true));
@@ -715,6 +716,77 @@ namespace ArmorRush.EditorTools
             view.transform.Find("SafeArea/Next").gameObject.AddComponent<UIPulse>();
             Set(view, "difficulty", Badge(At("BadgeSlot", safe, Pin.Bottom, 390, 1975, 400, 84), 0, 0, 400));
             return view;
+        }
+
+        private static DailyGiftPopup BuildDailyGift(Transform canvas)
+        {
+            var view = View<DailyGiftPopup>("daily_gift_popup", canvas, out var safe, Dim);
+            var popup = Popup(safe, "popup_wrecked", 560, 1360, "DAILY GIFT", out _);
+            Set(view, "popPanel", popup);
+            Set(view, "closeButton", CloseButton(popup, 940, -60));
+
+            var inner = Skin(Box("Inner", popup, 70, 150, 927, 730), "inner_wrecked").transform;
+            Caption(inner, "Hint", 40, 14, 847, 56, "Come back every day - day 7 is huge!", 40, Hex("39E6D0"));
+
+            var tiles = new Object[7];
+            for (int i = 0; i < 6; i++)
+            {
+                var rect = Box($"Day{i + 1}", inner, 91 + i % 3 * 262, 80 + i / 3 * 250, 220, 230);
+                tiles[i] = DayTile(rect, i + 1, false);
+            }
+
+            tiles[6] = DayTile(Box("Day7", inner, 63, 585, 800, 125), 7, true);
+            Set(view, "tiles", tiles);
+
+            Set(view, "claimButton", TextButton(Box("Claim", popup, 233, 960, 600, 180), "btn_wide_green", "CLAIM", 80, out var claim));
+            Set(view, "claimText", claim);
+            return view;
+        }
+
+        // One day of the strip: coin, reward, a glow under it when it is today's and a check when it is claimed.
+        private static DailyDayTile DayTile(RectTransform rect, int day, bool wide)
+        {
+            var glow = Picture(Box("Highlight", rect, -30, -30, rect.sizeDelta.x + 60, rect.sizeDelta.y + 60), Sprite("glow"));
+            glow.color = Hex("FFE14A");
+            glow.gameObject.SetActive(false);
+
+            var background = Picture(Stretch("Background", rect), Sprite(wide ? "tile_purple" : "tile_green"));
+            var tile = rect.gameObject.AddComponent<DailyDayTile>();
+            Set(tile, "background", background);
+            Set(tile, "idleSprite", Sprite(wide ? "tile_purple" : "tile_green"));
+            Set(tile, "currentSprite", Sprite(wide ? "tile_purple" : "tile_yellow"));
+            Set(tile, "highlight", glow.gameObject);
+
+            TMP_Text value;
+            if (wide)
+            {
+                Caption(rect, "Day", 40, 10, 420, 60, "DAY 7", 56, align: TextAlignmentOptions.Left);
+                value = Caption(rect, "Value", 40, 66, 420, 54, "0", 54, Hex("FFE14A"), TextAlignmentOptions.Left);
+                Picture(Box("Coin", rect, 560, 12, 100, 100), Sprite("coin"));
+                Picture(Box("Coin2", rect, 640, 12, 100, 100), Sprite("coin"));
+            }
+            else
+            {
+                Caption(rect, "Day", 10, 10, 200, 50, $"DAY {day}", 40);
+                Picture(Box("Coin", rect, 60, 62, 100, 100), Sprite("coin"));
+                value = Caption(rect, "Value", 10, 166, 200, 56, "0", 54);
+            }
+
+            var check = Node("Check", rect);
+            check.anchorMin = check.anchorMax = new Vector2(1, 1);
+            check.sizeDelta = new Vector2(60, 60);
+            check.anchoredPosition = new Vector2(-30, -34);
+            var circle = Picture(Stretch("Disc", check), Sprite("knob"));
+            circle.color = Hex("2FC83A");
+            var shortBar = Picture(Box("Short", check, 14, 30, 12, 24), Sprite("white"));
+            shortBar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            var longBar = Picture(Box("Long", check, 30, 16, 12, 40), Sprite("white"));
+            longBar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            check.gameObject.SetActive(false);
+
+            Set(tile, "check", check.gameObject);
+            Set(tile, "valueText", value);
+            return tile;
         }
 
         private static OutOfArmorPopup BuildOutOfArmor(Transform canvas)

@@ -20,7 +20,8 @@ MonoBehaviour:
   winReward: 70
   winRewardPerLevel: 12
   reviveCost: 100
-  dailyRewards: 320000004b000000640000007d00000096000000c80000002c010000
+  bossRewardMul: 1.5
+  dailyRewards: 5000000078000000a0000000c80000000401000054010000f4010000
   upgrades:
   - type: 0
     baseCost: 50

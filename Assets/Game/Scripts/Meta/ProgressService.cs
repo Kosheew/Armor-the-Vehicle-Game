@@ -145,22 +145,22 @@ namespace ArmorRush.Meta
 
         public bool CanClaimDaily => Today > _save.Data.lastDailyDay;
 
-        public int DailyReward
-        {
-            get
-            {
-                int streak = Today - _save.Data.lastDailyDay == 1 ? _save.Data.dailyStreak : 0;
-                var rewards = _config.dailyRewards;
-                return rewards[Math.Min(streak, rewards.Length - 1)];
-            }
-        }
+        public int[] DailyRewards => _config.dailyRewards;
+
+        /// <summary>How many days of the strip are checked (today's too once it is claimed).</summary>
+        public int DailyClaimedCount =>
+            DailyGiftRules.ClaimedCount(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak, _config.dailyRewards.Length);
+
+        public int DailyReward =>
+            _config.dailyRewards[DailyGiftRules.DayIndex(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak,
+                _config.dailyRewards.Length)];
 
         public bool TryClaimDaily()
         {
             if (!CanClaimDaily) return false;
 
             int reward = DailyReward;
-            _save.Data.dailyStreak = Today - _save.Data.lastDailyDay == 1 ? _save.Data.dailyStreak + 1 : 1;
+            _save.Data.dailyStreak = DailyGiftRules.StreakAfterClaim(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak);
             _save.Data.lastDailyDay = Today;
             _save.Data.coins += reward;
             Commit();
