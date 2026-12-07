@@ -71,6 +71,9 @@ namespace ArmorRush.UI
 
         private void Update()
         {
+            // Update can run before Construct injects the dependencies.
+            if (_session == null) return;
+
             if (_camera == null) _camera = Camera.main;
 
             bool playing = _session.State == GameState.Playing && _car.TargetAlive;
