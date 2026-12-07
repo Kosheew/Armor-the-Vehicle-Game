@@ -28,11 +28,20 @@ namespace ArmorRush.EditorTools
             if (!File.Exists($"{Folder}/MetaConfig.asset"))
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MetaConfig>(), $"{Folder}/MetaConfig.asset");
 
+            FillDailyRewards();
             FillSoundConfig();
             PerkConfigBuilder.CreateMissing();
             FillWaves();
             FillGameSettings();
             AssetDatabase.SaveAssets();
+        }
+
+        // The daily gift values are a design table until Remote Config takes them over (T-032): every run sets them.
+        private static void FillDailyRewards()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<MetaConfig>($"{Folder}/MetaConfig.asset");
+            config.dailyRewards = new[] { 80, 120, 160, 200, 260, 340, 500 };
+            EditorUtility.SetDirty(config);
         }
 
         // The waves are generated data (Docs/Design/waves-1-30.md, typed in WaveTables): every run OVERWRITES the

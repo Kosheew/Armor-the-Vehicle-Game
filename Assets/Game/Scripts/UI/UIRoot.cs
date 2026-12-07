@@ -19,6 +19,7 @@ namespace ArmorRush.UI
         [SerializeField] private SettingsPopup settings;
         [SerializeField] private WinOverlay win;
         [SerializeField] private OutOfArmorPopup outOfArmor;
+        [SerializeField] private DailyGiftPopup dailyGift;
         [SerializeField] private GarageScreen garage;
         [SerializeField] private GarageDoor door;
 
@@ -37,6 +38,7 @@ namespace ArmorRush.UI
         private BossRun _boss;
         private CarKit _kit;
         private FtueService _ftue;
+        private bool _dailyAutoShown;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
@@ -65,10 +67,11 @@ namespace ArmorRush.UI
         {
             _kit = _car.GetComponentInChildren<CarKit>(true);
 
-            menu.Bind(_progress, PlayFromMenu, OpenGarage, OpenSettings, ClaimDaily);
+            menu.Bind(_progress, PlayFromMenu, OpenGarage, OpenSettings, OpenDaily);
             hud.Bind(_session.Pause);
             settings.Bind(_sound, _vibration, CloseSettings, GoHome);
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
+            dailyGift.Bind(_progress, ClaimDaily, CloseDaily);
             outOfArmor.Bind(_session.Revive, Retry, GoHome);
             garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, _ftue);
 
@@ -80,6 +83,7 @@ namespace ArmorRush.UI
             RefreshArmor();
 
             settings.Hide();
+            dailyGift.Hide();
             garage.Hide();
             win.Hide();
             outOfArmor.Hide();
@@ -100,7 +104,8 @@ namespace ArmorRush.UI
         {
             if (Busy) return;
 
-            if (settings.IsShown) CloseSettings();
+            if (dailyGift.IsShown) CloseDaily();
+            else if (settings.IsShown) CloseSettings();
             else if (garage.IsShown) CloseGarage();
             else if (_session.State == GameState.Playing) _session.Pause();
             else if (_session.State == GameState.Menu) Application.Quit();
@@ -118,12 +123,18 @@ namespace ArmorRush.UI
             Toggle(menu, state == GameState.Menu && !_intro.Pending);
             Toggle(hud, state == GameState.Playing || state == GameState.Paused);
 
-            if (state == GameState.Menu) menu.Refresh();
+            if (state == GameState.Menu)
+            {
+                menu.Refresh();
+                AutoShowDaily();
+            }
             else
             {
                 hud.SetCoins(_progress.Coins);
                 hud.SetTime(_timer.Progress, _timer.Remaining, _timer.Elapsed);
             }
+
+            if (state != GameState.Menu) dailyGift.Hide();
 
             if (state == GameState.Paused) OpenSettingsPopup(true);
             else settings.Hide();
@@ -164,6 +175,25 @@ namespace ArmorRush.UI
             if (!Busy) _flow.ForceEnter<EnterLevelFlowState>();
         }
 
+        // Once per launch, when a gift waits and the tutorial levels are over.
+        private void AutoShowDaily()
+        {
+            if (_dailyAutoShown || !_progress.CanClaimDaily || FtueRules.IsUnlosable(_progress.Level)) return;
+
+            _dailyAutoShown = true;
+            OpenDaily();
+        }
+
+        private void OpenDaily()
+        {
+            if (_session.IsShowingAd || _intro.Pending || door.IsBusy) return;
+
+            if (!dailyGift.IsShown) _sound.Play(SoundId.PopupOpen);
+            dailyGift.Open();
+        }
+
+        private void CloseDaily() => dailyGift.Hide();
+
         private void ClaimDaily()
         {
             if (!_progress.TryClaimDaily()) return;
@@ -171,6 +201,7 @@ namespace ArmorRush.UI
             _sound.Play(SoundId.Coin);
             _vibration.Play(VibrationId.Coin);
             menu.Refresh();
+            dailyGift.Hide();
         }
 
         private void OpenSettings()
