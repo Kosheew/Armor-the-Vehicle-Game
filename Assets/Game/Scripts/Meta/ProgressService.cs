@@ -30,6 +30,9 @@ namespace ArmorRush.Meta
         public int Level => _save.Data.level;
         public int ReviveCost => _config.reviveCost;
 
+        /// <summary>The number of the current run on this level (set by <see cref="RegisterAttempt"/>), for analytics.</summary>
+        public int Attempts => _save.Data.attempts;
+
         /// <summary>Counts a started run and returns its number on this level, starting from 1.</summary>
         public int RegisterAttempt(int level)
         {

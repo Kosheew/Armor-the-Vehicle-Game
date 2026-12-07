@@ -18,6 +18,7 @@ namespace ArmorRush.Gameplay
         private readonly WaveCatalog _catalog;
         private readonly RunModifiers _run;
         private readonly BossRun _boss;
+        private readonly PerkGates _gates;
         private readonly int _maxEnemies;
 
         private WaveConfig[] _waves = System.Array.Empty<WaveConfig>();
@@ -26,8 +27,9 @@ namespace ArmorRush.Gameplay
         private bool[] _launched = System.Array.Empty<bool>();
 
         public EnemySpawner(IPoolService pools, ITargetHandler target, GameSettings settings, WaveCatalog catalog,
-            RunModifiers run, BossRun boss)
+            RunModifiers run, BossRun boss, PerkGates gates)
         {
+            _gates = gates;
             _boss = boss;
             _pools = pools;
             _target = target;
@@ -74,7 +76,8 @@ namespace ArmorRush.Gameplay
                 if (wave.duration > 0f && elapsed >= wave.startTime + wave.duration) continue;
                 if (wave.count > 0 && _spawned[i] >= wave.count) continue;
 
-                _delay[i] += Time.deltaTime;
+                // No new zombies while a perk choice is open; the ones already walking keep coming.
+                if (!_gates.IsOpen) _delay[i] += Time.deltaTime;
                 float gap = wave.interval * _run.SpawnInterval * Mathf.Lerp(wave.paceStart, wave.paceEnd, progress) /
                             _boss.Density;
                 if (_delay[i] < gap) continue;

@@ -27,6 +27,7 @@ namespace ArmorRush.Gameplay
 
         private IPoolService _pools;
         private RunModifiers _run;
+        private PerkGates _gates;
         private Vector3 _direction;
         private float _life;
         private int _damage;
@@ -36,8 +37,9 @@ namespace ArmorRush.Gameplay
         public int BaseDamage => bulletSettings.Damage;
 
         [Inject]
-        public void Construct(IPoolService pools, RunModifiers run)
+        public void Construct(IPoolService pools, RunModifiers run, PerkGates gates)
         {
+            _gates = gates;
             _pools = pools;
             _run = run;
             GetComponent<Rigidbody>().isKinematic = true;
@@ -73,8 +75,16 @@ namespace ArmorRush.Gameplay
             float step = bulletSettings.BulletSpeed * Time.deltaTime;
 
             // A piercing bullet can pass several zombies within one frame's sweep.
-            while (TryHit(step, out var target))
+            while (TryHit(step, out var target, out var gate))
             {
+                // A perk gate stops every bullet and does not pass the shot on to the zombies behind it.
+                if (gate != null)
+                {
+                    _pools.Despawn(this);
+                    gate.Hit();
+                    return;
+                }
+
                 if (_pierceLeft <= 0)
                 {
                     // Same order as before perks: back to the pool first, then the damage.
@@ -92,24 +102,39 @@ namespace ArmorRush.Gameplay
             if (_life <= 0f) _pools.Despawn(this);
         }
 
-        // The nearest zombie on the way that this bullet has not hit yet; everything else is flown past.
-        private bool TryHit(float distance, out Enemy target)
+        // The nearest zombie or perk gate on the way that this bullet has not hit yet; everything else is flown past.
+        private bool TryHit(float distance, out Enemy target, out PerkGate gate)
         {
             target = null;
+            gate = null;
             float nearest = float.MaxValue;
+            bool gatesOpen = _gates.IsOpen;
             int count = Physics.SphereCastNonAlloc(transform.position, Radius, _direction, Hits, distance, ~0,
                 QueryTriggerInteraction.Collide);
 
             for (int i = 0; i < count; i++)
             {
                 if (Hits[i].distance >= nearest) continue;
-                if (!Hits[i].collider.TryGetComponent(out Enemy enemy) || WasStruck(enemy)) continue;
 
-                nearest = Hits[i].distance;
-                target = enemy;
+                if (Hits[i].collider.TryGetComponent(out Enemy enemy))
+                {
+                    if (WasStruck(enemy)) continue;
+
+                    nearest = Hits[i].distance;
+                    target = enemy;
+                    gate = null;
+                    continue;
+                }
+
+                if (gatesOpen && Hits[i].collider.TryGetComponent(out PerkGate struckGate))
+                {
+                    nearest = Hits[i].distance;
+                    gate = struckGate;
+                    target = null;
+                }
             }
 
-            return target != null;
+            return target != null || gate != null;
         }
 
         private bool WasStruck(Enemy enemy)
