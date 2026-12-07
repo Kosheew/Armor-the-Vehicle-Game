@@ -26,12 +26,14 @@ namespace ArmorRush.Flow
         private PoolService _pools;
         private ISoundService _sound;
         private IVibrationService _vibration;
+        private PerkGates _gates;
 
         [Inject]
         public void Construct(GameSettings settings, GameLaunch launch, GameFlowStateMachine flow, GameSession session,
             Car car, Turret turret, Ground ground, CameraRig cameraRig, EnemyManager enemies, UIRoot ui, RunIntro intro,
-            PoolService pools, ISoundService sound, IVibrationService vibration)
+            PoolService pools, ISoundService sound, IVibrationService vibration, PerkGates gates)
         {
+            _gates = gates;
             _settings = settings;
             _launch = launch;
             _flow = flow;
@@ -83,6 +85,7 @@ namespace ArmorRush.Flow
             if (_session.State == GameState.Playing && _car.TargetAlive)
             {
                 _turret.UpdateObject();
+                _gates.UpdateObject();
                 _enemies.UpdateObject();
                 _car.UpdateObject();
             }

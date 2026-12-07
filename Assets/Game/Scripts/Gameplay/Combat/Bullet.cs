@@ -73,8 +73,16 @@ namespace ArmorRush.Gameplay
             float step = bulletSettings.BulletSpeed * Time.deltaTime;
 
             // A piercing bullet can pass several zombies within one frame's sweep.
-            while (TryHit(step, out var target))
+            while (TryHit(step, out var target, out var gate))
             {
+                // A perk gate stops every bullet and does not pass the shot on to the zombies behind it.
+                if (gate != null)
+                {
+                    _pools.Despawn(this);
+                    gate.Hit();
+                    return;
+                }
+
                 if (_pierceLeft <= 0)
                 {
                     // Same order as before perks: back to the pool first, then the damage.
@@ -92,10 +100,11 @@ namespace ArmorRush.Gameplay
             if (_life <= 0f) _pools.Despawn(this);
         }
 
-        // The nearest zombie on the way that this bullet has not hit yet; everything else is flown past.
-        private bool TryHit(float distance, out Enemy target)
+        // The nearest zombie or perk gate on the way that this bullet has not hit yet; everything else is flown past.
+        private bool TryHit(float distance, out Enemy target, out PerkGate gate)
         {
             target = null;
+            gate = null;
             float nearest = float.MaxValue;
             int count = Physics.SphereCastNonAlloc(transform.position, Radius, _direction, Hits, distance, ~0,
                 QueryTriggerInteraction.Collide);
@@ -103,13 +112,23 @@ namespace ArmorRush.Gameplay
             for (int i = 0; i < count; i++)
             {
                 if (Hits[i].distance >= nearest) continue;
+
+                if (Hits[i].collider.TryGetComponent(out PerkGate struckGate))
+                {
+                    nearest = Hits[i].distance;
+                    gate = struckGate;
+                    target = null;
+                    continue;
+                }
+
                 if (!Hits[i].collider.TryGetComponent(out Enemy enemy) || WasStruck(enemy)) continue;
 
                 nearest = Hits[i].distance;
                 target = enemy;
+                gate = null;
             }
 
-            return target != null;
+            return target != null || gate != null;
         }
 
         private bool WasStruck(Enemy enemy)

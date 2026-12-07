@@ -37,6 +37,7 @@ namespace ArmorRush.EditorTools
             BossBuilder.Build();
             ArtRenderer.RenderMissing();
             CreateFont();
+            PerkGateBuilder.Build();
 
             foreach (var root in scene.GetRootGameObjects())
             {
@@ -504,7 +505,56 @@ namespace ArmorRush.EditorTools
             Skin(bar, "bar_armor");
             Set(view, "armorFill", Fill("Fill", bar, "fill_armor", 8));
             BuildBossHud(safe, plaque, zone);
+            BuildPerkHud(safe);
             return view;
+        }
+
+        // The toast, the row of picked perks, the time to choose and the Reroll button above the armor panel.
+        private static void BuildPerkHud(Transform safe)
+        {
+            var root = Stretch("PerkHud", safe);
+            var hud = root.gameObject.AddComponent<PerkHud>();
+
+            var bar = At("GateWindow", root, Pin.Top, 290, 600, 600, 50);
+            Skin(bar, "bar_armor");
+            Set(hud, "windowRoot", bar.gameObject);
+            Set(hud, "windowFill", Fill("Fill", bar, "fill_safe", 6));
+
+            const int slots = 3;
+            var row = At("PerkRow", root, Pin.Top, 90, 680, 1000, 170);
+            var roots = new Object[slots];
+            var frames = new Object[slots];
+            var icons = new Object[slots];
+            var names = new Object[slots];
+            var stacks = new Object[slots];
+            for (int i = 0; i < slots; i++)
+            {
+                var slot = Box("Slot", row, i * 180, 0, 170, 170);
+                roots[i] = slot.gameObject;
+                frames[i] = Picture(Box("Frame", slot, 0, 0, 170, 170), Sprite("white"));
+                Picture(Box("Inner", slot, 6, 6, 158, 158), Sprite("white")).color = new Color(0.1f, 0.08f, 0.38f, 0.92f);
+                var icon = Picture(Box("Icon", slot, 25, 10, 120, 120), null);
+                icon.enabled = false;
+                icons[i] = icon;
+                names[i] = Caption(slot, "Name", 8, 40, 154, 90, "", 34);
+                stacks[i] = Caption(slot, "Stack", 90, 118, 76, 44, "", 36, Hex("FFD43A"), TextAlignmentOptions.Right);
+                slot.gameObject.SetActive(false);
+            }
+
+            Set(hud, "slotRoots", roots);
+            Set(hud, "slotFrames", frames);
+            Set(hud, "slotIcons", icons);
+            Set(hud, "slotNames", names);
+            Set(hud, "slotStacks", stacks);
+
+            var toast = At("PerkToast", root, Pin.Middle, 90, 1000, 1000, 160);
+            Set(hud, "toastText", Label(toast, "", 100));
+            toast.gameObject.SetActive(false);
+
+            var reroll = TextButton(At("RerollButton", root, Pin.Bottom, 380, 1880, 420, 128), "btn_wide_blue", "REROLL (AD)", 52,
+                out _);
+            Set(hud, "rerollButton", reroll);
+            reroll.gameObject.SetActive(false);
         }
 
         // The boss bar replaces the time plaque and the safe zone bar on a boss level.

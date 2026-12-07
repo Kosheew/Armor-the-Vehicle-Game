@@ -42,6 +42,7 @@ namespace ArmorRush.Installers
             Container.Bind<RunStats>().AsSingle();
             Container.Bind<PerkService>().AsSingle();
             Container.Bind<BossRun>().AsSingle();
+            Container.Bind<PerkGates>().AsSingle();
             Container.BindInstance(new TimerModel(gameSettings.TimeGame));
             Container.BindInstance(new GarageStats
             {
