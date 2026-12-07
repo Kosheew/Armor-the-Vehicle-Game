@@ -20,5 +20,9 @@ namespace ArmorRush.Services
         public bool sound = true;
         public bool music = true;
         public bool vibration = true;
+        /// <summary>Bits of the tutorial_step markers already reported (see FtueStep). 0 in old saves.</summary>
+        public int ftueSteps;
+        /// <summary>Unix seconds of the first launch, 0 until it is set.</summary>
+        public long firstOpenUnix;
     }
 }

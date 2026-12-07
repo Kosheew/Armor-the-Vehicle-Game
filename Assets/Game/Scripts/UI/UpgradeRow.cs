@@ -20,6 +20,9 @@ namespace ArmorRush.UI
 
         private float _celebrate = 1f;
 
+        public UpgradeType Type => type;
+        public RectTransform BuyRect => (RectTransform)buyButton.transform;
+
         public void Bind(Action<UpgradeType> buy) => buyButton.onClick.AddListener(() => buy(type));
 
         /// <summary>A short swell of the card that was just paid for.</summary>

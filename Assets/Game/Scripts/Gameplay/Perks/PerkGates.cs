@@ -31,6 +31,7 @@ namespace ArmorRush.Gameplay
         private readonly IAnalytics _analytics;
         private readonly ProgressService _progress;
         private readonly ISoundService _sound;
+        private readonly FtueService _ftue;
         private readonly GateWindow[] _windows;
         private readonly PerkGate[] _gates = new PerkGate[PerkGateConstants.MaxGates];
         private readonly Action<PerkGate> _onStruck;
@@ -59,12 +60,34 @@ namespace ArmorRush.Gameplay
 
         public bool CanReroll => Live && IsOpen && _rerollOffered && !IsShowingAd;
 
+        /// <summary>The leftmost gate of the open choice, null when no choice is open (the tutorial finger points at it).</summary>
+        public PerkGate LeftGate => IsOpen && _count > 0 ? _gates[0] : null;
+
+        /// <summary>True when any gate of the open choice was hit.</summary>
+        public bool AnyGateHit
+        {
+            get
+            {
+                for (int i = 0; i < _count; i++)
+                {
+                    if (_gates[i] != null && _gates[i].Hits > 0) return true;
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>The number of the open choice in this run, 1 for the first.</summary>
+        public int Moment => _moment;
+
         /// <summary>The window ended with no perk (nothing was shot).</summary>
         public event Action Skipped;
 
         public PerkGates(IPoolService pools, PerkService perks, ITargetHandler target, RunModifiers run, WaveCatalog catalog,
-            TimerModel timer, IRewardedAds ads, IAnalytics analytics, ProgressService progress, ISoundService sound)
+            TimerModel timer, IRewardedAds ads, IAnalytics analytics, ProgressService progress, ISoundService sound,
+            FtueService ftue)
         {
+            _ftue = ftue;
             _pools = pools;
             _perks = perks;
             _target = target;
@@ -135,6 +158,7 @@ namespace ArmorRush.Gameplay
             _rerollOffered = _run.Level >= PerkGateConstants.RerollFromLevel && _perks.CanReroll && _ads.IsReady;
             IsOpen = true;
             SpawnGates(offer);
+            _ftue.Complete(FtueStep.FirstGateShown, _run.Level);
             Track("perk_offered", ("level", _run.Level), ("attempt", _progress.Attempts), ("gate_index", _moment),
                 ("options", _options), ("t_s", Mathf.RoundToInt(_timer.Elapsed)));
         }
@@ -221,6 +245,7 @@ namespace ArmorRush.Gameplay
             }
 
             _sound.Play(SoundId.Upgrade);
+            _ftue.Complete(FtueStep.FirstPerkPicked, _run.Level);
             Track("perk_picked", ("level", _run.Level), ("attempt", _progress.Attempts), ("gate_index", _moment),
                 ("perk_id", id), ("options", options), ("decision_ms", decision), ("reroll_count", _rerollCount),
                 ("auto_pick", auto ? 1 : 0));

@@ -32,6 +32,7 @@ namespace ArmorRush.Gameplay
         private readonly IVibrationService _vibration;
         private readonly PerkService _perks;
         private readonly BossRun _boss;
+        private readonly FtueService _ftue;
 
         private readonly IRewardedAds _ads;
         private readonly IAnalytics _analytics;
@@ -63,8 +64,9 @@ namespace ArmorRush.Gameplay
 
         public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
             ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics, PerkService perks,
-            BossRun boss)
+            BossRun boss, FtueService ftue)
         {
+            _ftue = ftue;
             _boss = boss;
             _perks = perks;
             _analytics = analytics;
@@ -79,6 +81,7 @@ namespace ArmorRush.Gameplay
 
             Level = _progress.Level;
             _timer.Completed += Win;
+            _stats.Changed += OnKill;
 
             // On a boss level the boss decides the end of the run, not the clock.
             _timer.Endless = _boss.IsBossLevel;
@@ -95,6 +98,8 @@ namespace ArmorRush.Gameplay
             _timer.Start();
             _attempt = _progress.RegisterAttempt(Level);
             Track("level_start");
+            if (Level == 1) _ftue.Complete(FtueStep.Run1Start, Level);
+            else if (Level == 2) _ftue.Complete(FtueStep.Run2Start, Level);
             SetState(GameState.Playing);
         }
 
@@ -213,11 +218,15 @@ namespace ArmorRush.Gameplay
             _enemies.StopAll();
             PayReward(true);
             Track("level_complete");
+            if (Level == 1) _ftue.Complete(FtueStep.Run1Win, Level);
+            else if (Level == 3) _ftue.Complete(FtueStep.Run3Win, Level);
             _sound.Duck(0.15f, 3f);
             _sound.Play(SoundId.Win);
             _vibration.Play(VibrationId.Triumph);
             SetState(GameState.Won);
         }
+
+        private void OnKill() => _ftue.Complete(FtueStep.FirstKill, Level);
 
         /// <summary>Analytics must never break a run.</summary>
         private void Track(string name)

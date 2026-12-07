@@ -1,4 +1,5 @@
 using System;
+using ArmorRush.Gameplay;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using TMPro;
@@ -18,12 +19,25 @@ namespace ArmorRush.UI
 
         private ProgressService _progress;
         private GarageStats _stats;
+        private FtueService _ftue;
 
         public bool BoughtSomething { get; private set; }
 
-        public void Bind(ProgressService progress, GarageStats stats, ISoundService sound, IVibrationService vibration,
-            Action close)
+        /// <summary>The Buy button of an upgrade row, for the tutorial finger.</summary>
+        public RectTransform BuyButtonOf(UpgradeType type)
         {
+            foreach (var row in rows)
+            {
+                if (row.Type == type) return row.BuyRect;
+            }
+
+            return null;
+        }
+
+        public void Bind(ProgressService progress, GarageStats stats, ISoundService sound, IVibrationService vibration,
+            Action close, FtueService ftue)
+        {
+            _ftue = ftue;
             _progress = progress;
             _stats = stats;
             closeButton.onClick.AddListener(() => close());
@@ -36,6 +50,7 @@ namespace ArmorRush.UI
                     if (!_progress.TryUpgrade(type)) return;
 
                     BoughtSomething = true;
+                    _ftue.Complete(FtueStep.FirstUpgrade, _progress.Level);
                     sound.Play(SoundId.Upgrade);
                     vibration.Play(VibrationId.Upgrade);
                     bought.Celebrate();
