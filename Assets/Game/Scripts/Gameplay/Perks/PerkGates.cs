@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using Cysharp.Threading.Tasks;
@@ -13,8 +14,10 @@ namespace ArmorRush.Gameplay
     /// perk and the others go away. When the time runs out the most damaged gate breaks by itself.
     /// Driven by <see cref="ArmorRush.Flow.GameController"/> only while the run is being played.
     /// </summary>
-    public class PerkGates
+    public class PerkGates : IDisposable
     {
+        private const float AdTimeoutSeconds = 30f;
+
         private static readonly Color CommonTint = new Color(0.45f, 0.55f, 0.72f, 1f);
         private static readonly Color UncommonTint = new Color(0.25f, 0.72f, 0.38f, 1f);
         private static readonly Color RareTint = new Color(0.69f, 0.36f, 1f, 1f);
@@ -31,6 +34,7 @@ namespace ArmorRush.Gameplay
         private readonly GateWindow[] _windows;
         private readonly PerkGate[] _gates = new PerkGate[PerkGateConstants.MaxGates];
         private readonly Action<PerkGate> _onStruck;
+        private readonly CancellationTokenSource _cancel = new CancellationTokenSource();
 
         private int _next;
         private int _moment;
@@ -38,6 +42,7 @@ namespace ArmorRush.Gameplay
         private int _rerollCount;
         private float _decision;
         private bool _rerollOffered;
+        private bool _disposed;
         private string _options = "";
 
         /// <summary>A choice is open: gates stand on the road, and no new zombies come.</summary>
@@ -49,7 +54,10 @@ namespace ArmorRush.Gameplay
         public float TimeLeft { get; private set; }
         public float Duration { get; private set; }
 
-        public bool CanReroll => IsOpen && _rerollOffered && !IsShowingAd;
+        /// <summary>The run is being played right now (set by the game controller): the window is shown and can be used.</summary>
+        public bool Live { get; set; }
+
+        public bool CanReroll => Live && IsOpen && _rerollOffered && !IsShowingAd;
 
         /// <summary>The window ended with no perk (nothing was shot).</summary>
         public event Action Skipped;
@@ -95,6 +103,22 @@ namespace ArmorRush.Gameplay
         public void TryReroll()
         {
             if (CanReroll) RerollAsync().Forget();
+        }
+
+        public void Dispose()
+        {
+            _disposed = true;
+            _cancel.Cancel();
+            _cancel.Dispose();
+        }
+
+        /// <summary>Ends the open window without a pick and takes the gates off the road (the run was won).</summary>
+        public void Abort()
+        {
+            if (!IsOpen) return;
+
+            Close();
+            _perks.ClearOffer();
         }
 
         private void Open(GateWindow window)
@@ -190,7 +214,11 @@ namespace ArmorRush.Gameplay
             string options = _options;
             Close();
 
-            if (!_perks.Pick(id)) return;
+            if (!_perks.Pick(id))
+            {
+                _perks.ClearOffer();
+                return;
+            }
 
             _sound.Play(SoundId.Upgrade);
             Track("perk_picked", ("level", _run.Level), ("attempt", _progress.Attempts), ("gate_index", _moment),
@@ -214,12 +242,24 @@ namespace ArmorRush.Gameplay
 
             try
             {
-                earned = await _ads.ShowAsync(PerkGateConstants.RerollPlacement);
+                earned = await _ads.ShowAsync(PerkGateConstants.RerollPlacement)
+                    .AttachExternalCancellation(_cancel.Token)
+                    .Timeout(TimeSpan.FromSeconds(AdTimeoutSeconds), DelayType.UnscaledDeltaTime);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (TimeoutException)
+            {
+                Debug.LogWarning("[PerkGates] The reroll ad did not report back in time.");
             }
             catch (Exception exception)
             {
                 Debug.LogWarning($"[PerkGates] The reroll ad failed: {exception.Message}");
             }
+
+            if (_disposed) return;
 
             IsShowingAd = false;
             if (!IsOpen || moment != _moment) return;

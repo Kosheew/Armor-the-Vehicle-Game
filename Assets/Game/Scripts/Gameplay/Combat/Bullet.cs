@@ -27,6 +27,7 @@ namespace ArmorRush.Gameplay
 
         private IPoolService _pools;
         private RunModifiers _run;
+        private PerkGates _gates;
         private Vector3 _direction;
         private float _life;
         private int _damage;
@@ -36,8 +37,9 @@ namespace ArmorRush.Gameplay
         public int BaseDamage => bulletSettings.Damage;
 
         [Inject]
-        public void Construct(IPoolService pools, RunModifiers run)
+        public void Construct(IPoolService pools, RunModifiers run, PerkGates gates)
         {
+            _gates = gates;
             _pools = pools;
             _run = run;
             GetComponent<Rigidbody>().isKinematic = true;
@@ -106,6 +108,7 @@ namespace ArmorRush.Gameplay
             target = null;
             gate = null;
             float nearest = float.MaxValue;
+            bool gatesOpen = _gates.IsOpen;
             int count = Physics.SphereCastNonAlloc(transform.position, Radius, _direction, Hits, distance, ~0,
                 QueryTriggerInteraction.Collide);
 
@@ -113,19 +116,22 @@ namespace ArmorRush.Gameplay
             {
                 if (Hits[i].distance >= nearest) continue;
 
-                if (Hits[i].collider.TryGetComponent(out PerkGate struckGate))
+                if (Hits[i].collider.TryGetComponent(out Enemy enemy))
+                {
+                    if (WasStruck(enemy)) continue;
+
+                    nearest = Hits[i].distance;
+                    target = enemy;
+                    gate = null;
+                    continue;
+                }
+
+                if (gatesOpen && Hits[i].collider.TryGetComponent(out PerkGate struckGate))
                 {
                     nearest = Hits[i].distance;
                     gate = struckGate;
                     target = null;
-                    continue;
                 }
-
-                if (!Hits[i].collider.TryGetComponent(out Enemy enemy) || WasStruck(enemy)) continue;
-
-                nearest = Hits[i].distance;
-                target = enemy;
-                gate = null;
             }
 
             return target != null || gate != null;

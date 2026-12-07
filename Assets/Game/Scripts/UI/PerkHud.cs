@@ -114,7 +114,7 @@ namespace ArmorRush.UI
 
         private void Update()
         {
-            bool open = _gates.IsOpen;
+            bool open = _gates.Live && _gates.IsOpen;
             if (windowRoot.activeSelf != open) windowRoot.SetActive(open);
             if (open) windowFill.fillAmount = _gates.Duration > 0f ? Mathf.Clamp01(_gates.TimeLeft / _gates.Duration) : 0f;
 

@@ -62,6 +62,7 @@ namespace ArmorRush.Flow
             _enemies.Init();
             _camera.Cut(CameraShot.Menu);
             _car.Damaged += ShakeOnDamage;
+            _session.StateChanged += OnStateChanged;
             _ui.Init();
 
             if (_launch.Fight) _ui.StartRun();
@@ -70,6 +71,7 @@ namespace ArmorRush.Flow
         private void OnDestroy()
         {
             if (_car != null) _car.Damaged -= ShakeOnDamage;
+            if (_session != null) _session.StateChanged -= OnStateChanged;
         }
 
         private void Update()
@@ -80,9 +82,18 @@ namespace ArmorRush.Flow
             if (Input.GetKeyDown(KeyCode.Escape)) _ui.Back();
 
             UpdateIntro();
-            _session.UpdateObject();
 
-            if (_session.State == GameState.Playing && _car.TargetAlive)
+            bool playing = _session.State == GameState.Playing && _car.TargetAlive;
+            _gates.Live = playing;
+
+            // The reroll ad stops the run: nothing walks, shoots or ticks until it reports back.
+            if (playing && _gates.IsShowingAd) return;
+
+            _session.UpdateObject();
+            playing = _session.State == GameState.Playing && _car.TargetAlive;
+            _gates.Live = playing;
+
+            if (playing)
             {
                 _turret.UpdateObject();
                 _gates.UpdateObject();
@@ -103,7 +114,7 @@ namespace ArmorRush.Flow
             if (_flow.IsTransitioning) return;
 
             if (_intro.Pending) _ground.Drive(_camera.Blend * _camera.Blend);
-            else if (_session.State == GameState.Playing && _car.TargetAlive) _ground.UpdateObject();
+            else if (_session.State == GameState.Playing && _car.TargetAlive && !_gates.IsShowingAd) _ground.UpdateObject();
 
             _camera.Tick(Time.unscaledDeltaTime);
         }
@@ -137,6 +148,11 @@ namespace ArmorRush.Flow
             if (driving) _sound.SetAmbience(SoundId.EngineLoop, _intro.Pending ? _camera.Blend : 1f);
             else if (state == GameState.Menu) _sound.SetAmbience(SoundId.EngineLoop, 0.05f);
             else _sound.StopAmbience();
+        }
+
+        private void OnStateChanged(GameState state)
+        {
+            if (state == GameState.Won) _gates.Abort();
         }
 
         private void ShakeOnDamage() => _camera.Shake(_car.TargetAlive ? 0.28f : 0.9f);
