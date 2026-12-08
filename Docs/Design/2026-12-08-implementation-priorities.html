@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Armor Rush: усі фічі за пріоритетом реалізації</title><style>
+:root{--bg:#10131f;--panel:#1a1f33;--line:#2c3350;--text:#e8ecf8;--orange:#ff9f1c;--teal:#2ec4b6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:30px;color:var(--orange);margin:0 0 12px}
+h2{font-size:22px;margin:40px 0 12px;padding-bottom:6px;border-bottom:3px solid var(--orange)}
+h3{font-size:18px;color:var(--teal)}
+table{width:100%;border-collapse:collapse;margin:12px 0 16px;background:var(--panel);border-radius:8px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#232a45;color:var(--orange)}tr:last-child td{border-bottom:0}
+code{background:#232a45;padding:1px 6px;border-radius:4px;font-size:14px;color:var(--teal)}
+li{margin:4px 0}
+</style></head><body><main><h1>Armor Rush: усі фічі за пріоритетом реалізації</h1>
+<p>Дата: 2026-12-08. Автор: game designer. Зведення двох документів: <code>2026-12-08-project-and-features-overview</code> і <code>2026-12-08-retention-content-design</code>. Нових рішень немає. Де відповідей людини ще нема, взято варіант (recommended) і це позначено як <b>(прийнято за замовчуванням)</b>. Усі числа з <b>(A)</b> це припущення.</p>
+<h2>1. Принцип порядку</h2>
+<ol>
+<li>Спочатку те, що дає гроші і вимірювання (економіка, SDK), бо без них нічого не можна перевірити.</li>
+<li>Потім ядро забігу, яке піднімає D1.</li>
+<li>Потім видимий результат в UI: рестайл, префаби, меню.</li>
+<li>Потім мета і IAP, але тільки після воріт.</li>
+<li>Контент, що тримає довго (біоми, скіни, машини, Battle Pass), останнім і по даних.</li>
+</ol>
+<p>Ворота: <b>G1</b> D1 ≥ 35%. <b>G2</b> D7 ≥ 10% і ≥ 4 rewarded на DAU. <b>G3</b> D14 стабільний, guard (&lt; 10% закінчили прокачку до D14). <b>G4</b> LTV D30 &gt; CPI.</p>
+<h2>2. Таблиця пріоритетів</h2>
+<table>
+<tr><th>P</th><th>Блок</th><th>Фічі</th><th>Задачі</th><th>Ворота</th><th>Розмір</th></tr>
+<tr><td>P0</td><td>Фундамент</td><td>Нова крива економіки (×1.18, ≈ 38k), Remote Config сервіс</td><td>T-032</td><td>немає, блокер</td><td>L</td></tr>
+<tr><td>P0</td><td>Фундамент</td><td>Мердж рестайлу ATV-50, перевірка з Figma v3</td><td>T-066, T-N3</td><td>немає</td><td>S</td></tr>
+<tr><td>P1</td><td>Ядро забігу</td><td>Perk gates (10 перків), бос кожного 5-го рівня, Exploder, Spitter, FTUE 1-3</td><td>T-025, T-026, T-027, T-028</td><td>немає</td><td>L</td></tr>
+<tr><td>P1</td><td>Вимірювання</td><td>Firebase + Crashlytics, події аналітики</td><td>T-031, T-033</td><td>після T-025..</td><td>L, M</td></tr>
+<tr><td>P1</td><td>Гроші</td><td>MAX, rewarded (<code>revive</code>, <code>double_reward</code>, <code>reroll_perk</code>, <code>free_upgrade</code>), interstitial з L5</td><td>T-034, T-035, T-036</td><td>після T-032</td><td>L</td></tr>
+<tr><td>P1</td><td>Реліз</td><td>Android-збірка, privacy, Data safety, тест на пристрої, closed test</td><td>T-041, T-042, T-044</td><td>T-039</td><td>S</td></tr>
+<tr><td>P1</td><td>Маркетинг</td><td>CPI-тест (5 креативів), CTR-тест, store art і тексти</td><td>T-010..T-017, T-014, T-043</td><td>паралельно</td><td>різне</td></tr>
+<tr><td>P2</td><td>Видимий UI</td><td>Префаб-пайплайн (T-N1), нижня навігація і бокові кнопки з "SOON" (T-N2)</td><td>T-N1, T-N2</td><td>після T-066</td><td>M</td></tr>
+<tr><td>P2</td><td>Видимий UI</td><td>Daily gift x2 і <code>free_coins</code> через rewarded</td><td>T-048</td><td>після T-035</td><td>L</td></tr>
+<tr><td><b>G1</b></td><td></td><td><b>Soft launch #1: D1 ≥ 35%</b></td><td></td><td></td><td></td></tr>
+<tr><td>P3</td><td>Мета і IAP</td><td>IAP сервіс, Shop, Starter ($2.99), No Ads ($4.99), паки монет</td><td>T-055, T-056</td><td>G1</td><td>L</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Win chest (3, далі кожні 5) і reveal</td><td>T-057, T-058</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Pilot Level (XP)</td><td>T-074</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Щоденні завдання (L3)</td><td>T-072</td><td>G1</td><td>L</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Колесо фортуни (L5)</td><td>T-071</td><td>G1</td><td>L</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Ранги і Local League (L6)</td><td>T-073</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Chapter strip (розділи по 10 рівнів)</td><td>T-059, T-060</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Якість</td><td>Тести мета-логіки, звуки, події</td><td>T-075, T-076, T-077</td><td>з фічами</td><td>M</td></tr>
+<tr><td><b>G2</b></td><td></td><td><b>Гейт на контент: D7 ≥ 10% і ≥ 4 rewarded на DAU</b></td><td></td><td></td><td></td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Зірки 1-3 на мапі (HP машини)</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Біом 2 Desert Gas Station + моб Runner + модифікатор бочок</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Скіни: фарби, декалі, слід куль, колекційний екран "Look"</td><td>нова задача</td><td>G2</td><td>L</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Push-нагадування (колесо, скриня, серія, Starter)</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Daily Run (виклик дня)</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td><b>G3</b></td><td></td><td><b>D14 стабільний, guard тримається</b></td><td></td><td></td><td></td></tr>
+<tr><td>P5</td><td>Глибина</td><td>Еволюція машини (4 вигляди), модулі турелі</td><td>нова задача</td><td>G3</td><td>L</td></tr>
+<tr><td>P5</td><td>Глибина</td><td>Машини Jeep і Truck (×1.5 до ціни прокачки)</td><td>нова задача</td><td>G3</td><td>L</td></tr>
+<tr><td>P5</td><td>Глибина</td><td>Біом 3 Frozen Pass (Armored), біом 4 Night Tunnel (Screamer), біом 5 Burning City (Swarm Mother)</td><td>нова задача</td><td>G3</td><td>L кожен</td></tr>
+<tr><td>P5</td><td>Сезон</td><td>Armor Pass (28 днів, 30 рівнів, premium $5.99), 2 сезони косметики готові</td><td>нова задача</td><td>G3 і контент-календар</td><td>L</td></tr>
+<tr><td>P5</td><td>Подія</td><td>Boss Rush на вихідні</td><td>нова задача</td><td>G3</td><td>M</td></tr>
+<tr><td><b>G4</b></td><td></td><td><b>LTV D30 &gt; CPI: soft launch #2</b></td><td></td><td></td><td></td></tr>
+<tr><td>P6</td><td>Масштаб</td><td>Зброя турелі (дробовик, ракетниця), iOS (ATT, Restore), EEA consent (UMP/TCF)</td><td>нова задача</td><td>G4</td><td>L</td></tr>
+</table>
+<p>Свідомо не робимо: War Chest, skill_choice overlay, гемі, закреслені ціни і "−80%", стат-бонуси за скіни, продаж рівнів Pass за гроші.</p>
+<h2>3. Порядок "видимого результату" (за вказівкою людини)</h2>
+<p>Спочатку рестайл, нові екрани як префаби, підключені в грі, результат видно.</p>
+<ol>
+<li>Мердж ATV-50 (рестайл HUD, меню, гаража, паузи, Win/Wrecked).</li>
+<li>T-066: spec кожного екрана з Figma v3 (префаб, розкладка, спрайти, стани, підключення).</li>
+<li>T-N1: префаб-пайплайн, DailyGiftPopup як перший префаб.</li>
+<li>T-N2: меню як у Figma (нижня навігація, бокові кнопки, замки "SOON" для ще не побудованих екранів).</li>
+<li>Далі по одному екрану в порядку P3: Shop → Win chest → Level-up → Tasks → Wheel → Ranks → Chapter strip.</li>
+</ol>
+<h2>4. Залежності, що ламаються найпершими</h2>
+<table>
+<tr><th>Залежність</th><th>Ризик</th><th>Рішення</th></tr>
+<tr><td>T-032 перед усім, що видає монети</td><td>Старі значення в <code>MetaConfig</code>: шлях ≈ 820k замість 38k, усі суми Shop і скрині хибні</td><td>Робити першою</td></tr>
+<tr><td>T-031 перед T-033</td><td>Нема подій, нема вимірювання</td><td>Firebase раніше аналітики</td></tr>
+<tr><td>T-034, T-035 перед T-048</td><td><code>daily_x2</code>, <code>free_coins</code> потребують rewarded</td><td>Тримати порядок</td></tr>
+<tr><td>Starter зберігає скрині лічильником</td><td><code>chestReady</code> bool не вміщає 2 скрині</td><td><code>chestsPending</code> int</td></tr>
+<tr><td>Зірки після Chapter strip</td><td>Зірки показуються на мапі розділу</td><td>T-059/T-060 перед P4</td></tr>
+<tr><td>Скіни не мають стат-переваг</td><td>Інакше P2W</td><td>Лише косметика</td></tr>
+</table>
+<h2>5. Рішення, прийняті за замовчуванням (змініть, якщо не згодні)</h2>
+<ol>
+<li>Задачі T-N1, T-N2, T-N3 додати в TASKS.md після T-066 (TASKS.md під T-065 не чіпав).</li>
+<li>Документи T-065 перенести в гілку від <code>develop</code>, наприклад <code>feature/ATV-65-figma-v3</code>.</li>
+<li>Скриня: 3 перемоги, далі кожні 5.</li>
+<li>Зірки: 1 перемога, 2 при HP ≥ 50%, 3 при HP ≥ 80% (на босі: жоден Slam не влучив).</li>
+<li>Перший контент після G2: біом 2 + Runner + зірки, потім скіни, потім машини.</li>
+<li>Battle Pass не раніше, ніж готові 2 сезони косметики, і не раніше D30-даних.</li>
+<li>Season pass, War Chest, skill overlay лишаються поза планом.</li>
+</ol></main></body></html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armor Rush: повний огляд проєкту і фіч</title>
+<style>
+  :root { --bg:#10131f; --panel:#1a1f33; --line:#2c3350; --text:#e8ecf8; --muted:#9aa4c8; --orange:#ff9f1c; --teal:#2ec4b6; --red:#e5484d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 32px; margin: 0 0 4px; color: var(--orange); }
+  h2 { font-size: 22px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 3px solid var(--orange); }
+  p, li { color: var(--text); }
+  .sub { color: var(--muted); margin-bottom: 24px; }
+  table { width:100%; border-collapse: collapse; margin: 12px 0 16px; background: var(--panel); border-radius: 8px; overflow: hidden; font-size: 15px; }
+  th, td { text-align:left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background:#232a45; color: var(--orange); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code { background:#232a45; padding: 1px 6px; border-radius: 4px; font-size: 14px; color: var(--teal); }
+  .warn { background: #3a1f22; border-left: 5px solid var(--red); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .note { background: #1d2a30; border-left: 5px solid var(--teal); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .ok { color:#5fd38d; font-weight:700; } .no { color: var(--red); font-weight:700; } .part { color: var(--orange); font-weight:700; }
+  .box { background: var(--panel); border:1px solid var(--line); border-radius:8px; padding: 6px 18px; }
+</style>
+<style>h3.s{font-size:18px;color:#2ec4b6;margin:28px 0 8px}</style></head>
+<body>
+<main>
+<h1>Armor Rush: повний огляд проєкту і фіч</h1>
+<div class="sub">Дата: 2026-12-08 · Автор: game designer · Зведення з <code>Docs/Design/</code>, <code>Docs/MONETIZATION_PLAN.md</code>, <code>TASKS.md</code> і Figma v3 (T-065). Нових рішень немає. Усе непідтверджене даними позначено як <b>припущення</b>.</div>
+
+<h2>1. Проєкт одним абзацом</h2>
+<div class="box"><ul>
+  <li><b>Гра:</b> Armor Rush (репо Armor-the-Vehicle-Game). Hybrid-casual зомбі-оборона. Машина їде, турель стріляє сама, гравець веде приціл пальцем. Забіг 30 с. Бос на кожному 5-му рівні.</li>
+  <li><b>Платформи:</b> Android першим, iOS пізніше (ATT, Restore). Unity, IL2CPP.</li>
+  <li><b>UI</b> будується кодом в editor-білдерах (<code>ArmorRushBuilder</code>, <code>UIKit</code>, <code>SteelSpriteFactory</code>, меню <code>Armor Rush/Rebuild UI</code>). Канвас 1179x2556, Expand. Шрифт Nunito-Black SDF. Стиль «Steel &amp; Hazard». DOTween немає: рух через <code>UISlideIn</code>, <code>UIPulse</code> і корутини.</li>
+  <li><b>Валюта:</b> лише монети. Гемів немає (рішення D1). У Figma вони є на 10 кадрах, у грі приховані.</li>
+  <li><b>Цілі:</b> D1 ≥ 35% для soft launch #1; D7 ≥ 10% і ≥ 4 rewarded на DAU для фази мета+IAP; LTV D30 &gt; CPI для soft launch #2.</li>
+</ul></div>
+
+<h2>2. Ядро гри (soft launch #1)</h2>
+<p>Діагноз із core-review: у забігу нуль рішень, прогрес лише у відсотках, немає ні вимірювання, ні грошей.</p>
+<table>
+<tr><th>Фіча</th><th>Суть</th><th>Задачі</th></tr>
+<tr><td>Perk gates</td><td>3 ворота з перками на забіг (приблизно на 8/16/24 с), гравець стріляє в потрібні. 10 перків, reroll за rewarded</td><td>T-025</td></tr>
+<tr><td>Бос</td><td>Гігантський Brute на рівнях <code>level % 5</code> замість таймера. Місце для revive</td><td>T-027</td></tr>
+<tr><td>Exploder і Spitter</td><td>Вибух по машині та плювок здалеку</td><td>T-026</td></tr>
+<tr><td>FTUE</td><td>Рівні 1-3 без поразки, перший апгрейд після першої перемоги (~40 монет проти ~140 за перемогу), рука-підказка</td><td>T-028</td></tr>
+<tr><td>Хвилі</td><td>Таблиця хвиль 1-30 (<code>waves-1-30.md</code>)</td><td>є в spec</td></tr>
+<tr><td>Аналітика</td><td><code>run_start</code>, <code>run_end</code>, <code>perk_picked</code>, <code>upgrade_bought</code>, <code>ad_*</code>, <code>tutorial_step</code></td><td>T-021, T-033</td></tr>
+</table>
+<p>Складність: +6% HP, +3% damage, −2.5% інтервалу спавну за рівень. Hard і SuperHard додають кроки.</p>
+
+<h2>3. Економіка</h2>
+<table>
+<tr><th>Параметр</th><th>Було</th><th>Ціль (T-018)</th></tr>
+<tr><td><code>costGrowth</code></td><td>1.42</td><td><b>1.18</b></td></tr>
+<tr><td>База Armor / Damage / FireRate / CoinBonus</td><td>50/60/80/120</td><td>40/50/70/100</td></tr>
+<tr><td><code>coinsPerKill</code></td><td>2</td><td>3</td></tr>
+<tr><td><code>winReward</code> + за рівень</td><td>70 + 12</td><td>80 + 10</td></tr>
+<tr><td><code>dailyRewards</code></td><td>50..300</td><td>80, 120, 160, 200, 260, 340, 500</td></tr>
+<tr><td>Повна прокачка (20 рівнів)</td><td>≈ 820k</td><td><b>≈ 38k</b></td></tr>
+</table>
+<ul>
+  <li>Дохід за перемогу: ≈ 140 (L1), 255 (L5, бос), 345 (L10, бос). Для планування ≈ 250 за перемогу на L1-20 і ≈ 300 на L10-30. Повний шлях ≈ 130 перемог (<b>припущення</b>: ~25 вбивств, 0 поразок).</li>
+  <li>Перша стіна L25-35 (день 3-5). Її знімають перки і <code>free_upgrade</code> за rewarded.</li>
+  <li>Remote Config: <code>upgrades[]</code>, <code>coinsPerKill</code>, <code>winReward*</code>, <code>dailyRewards</code>, <code>reviveCost</code>, <code>offer_starter_*</code>, <code>chest_*</code>, <code>shop_coin_amounts</code>, <code>wheel_table</code>, <code>meta_reward_mul</code>, ліміти rewarded.</li>
+  <li>Guard-метрика: частка гравців, що закінчили всі апгрейди до D14. Ціль &lt; 10% (<b>припущення</b>).</li>
+</ul>
+<div class="warn"><b>Блокер:</b> <code>MetaConfig.cs</code> і <code>MetaConfig.asset</code> досі мають старі значення (1.42). Усі суми в Shop, скрині та мета-фічах вірні лише після T-032 (Remote Config + нова крива).</div>
+
+<h2>4. Реклама і монетизація</h2>
+<table>
+<tr><th>Елемент</th><th>Правило</th></tr>
+<tr><td>Rewarded</td><td><code>revive</code>, <code>double_reward</code>, <code>reroll_perk</code>, <code>free_upgrade</code> (3/день з RC); далі <code>daily_x2</code>, <code>free_coins</code> (+100, 5/день), <code>chest_double</code>, <code>spin_again</code></td></tr>
+<tr><td>Interstitial</td><td>З рівня 5, пауза 90 с, 60 с після rewarded, ніколи перед revive</td></tr>
+<tr><td>Купівлі (Phase D)</td><td>No Ads $4.99 (лише interstitial і банер), Starter Pack $2.99, паки монет</td></tr>
+<tr><td>Чесна пропозиція</td><td>Лише справжня цінність. Без «−80%» і закресленої ціни, без бомб і гемів. Ціни завжди з магазину</td></tr>
+<tr><td>SDK</td><td>MAX з consent (не-EEA, ATT пізніше), Firebase + Crashlytics. Усе через сервіси-обгортки</td></tr>
+</table>
+<p><b>Starter Pack:</b> стартує після перемоги на рівні 3, авто-показ з рівня 4, таймер 48 год за абсолютним часом (A/B 24 проти 48). Вміст: 6 000 монет + 2 скрині (лічильник, не bool). Вигідніше за Medium на 25% за долар.</p>
+<table>
+<tr><th>Продукт</th><th>Ціна</th><th>Монет</th><th>Монет за $</th></tr>
+<tr><td><code>coins_small</code></td><td>$0.99</td><td>1 200</td><td>1 212</td></tr>
+<tr><td><code>coins_medium</code> (POPULAR)</td><td>$4.99</td><td>8 000</td><td>1 603</td></tr>
+<tr><td><code>coins_large</code> (BEST VALUE)</td><td>$9.99</td><td>18 000</td><td>1 802</td></tr>
+</table>
+<p>Старі 2k/12k/30k відхилено: 30k = 79% шляху. War Chest (скарбничку) не будуємо: другий шлях купівлі монет ламає криву 38k без даних.</p>
+
+<h2>5. Мета-фічі</h2>
+<table>
+<tr><th>Фіча</th><th>Відкривається</th><th>Правила</th><th>Нагороди</th></tr>
+<tr><td>Щоденний подарунок <span class="ok">готово (ATV-47)</span></td><td>з початку</td><td>7 днів, серія, пропущений день скидає, останній день повторюється</td><td>80..500 монет; CLAIM x2 у T-048</td></tr>
+<tr><td>Win chest</td><td>після 3 перемог</td><td>далі кожні 5 (<code>chest_first_wins</code>=3, <code>chest_wins_needed</code>=5)</td><td>100/200/300/500/1000 з шансами 35/30/20/10/5, EV 255. Подвоєння rewarded з рівня 4</td></tr>
+<tr><td>Колесо фортуни</td><td>L5</td><td>12 год безкоштовно, +3 спіни за рекламу на день, 8 сегментів, таймер із збереженого часу</td><td>з <code>wheel_table</code></td></tr>
+<tr><td>Щоденні завдання</td><td>L3</td><td>3 на день з 12 завдань, бонус +40 за всі три, скидання опівночі</td><td>з T-069</td></tr>
+<tr><td>Ранги</td><td>L6</td><td>6 рівнів, «Local League» з 9 детермінованих ботів, без сервера</td><td>2 600 монет сумарно</td></tr>
+<tr><td>Pilot Level</td><td>з початку</td><td>XP за забіг, до рівня 30, попап level-up у черзі після Win</td><td>1 529 монет сумарно</td></tr>
+<tr><td>Chapter strip</td><td>Phase D</td><td>10 рівнів на розділ, скриня за розділ, без зірок</td><td>монети</td></tr>
+</table>
+<ul>
+  <li>Мета ≈ 51% доходу від гри для основного гравця (T-069). Глобальний важіль: <code>meta_reward_mul</code> в RC.</li>
+  <li>Season pass, War Chest і skill_choice overlay не будуємо (P2 або замінено perk gates).</li>
+</ul>
+<div class="note"><b>Розбіжність:</b> T-068 каже «3 перемоги до скрині», рішення лида T-069 — «3, потім кожні 5». Взято рішення лида, чекає підтвердження.</div>
+
+<h2>6. Екрани Figma v3: що є в грі</h2>
+<p>Figma має 13 кадрів <code>v2 / …</code>, ідентичних експорту v2. Знімки: <code>Docs/Screens/v3/</code>.</p>
+<table>
+<tr><th>Кадр</th><th>Стан</th></tr>
+<tr><td>main_menu</td><td><span class="part">Частково:</span> монети, налаштування, Garage, Daily, LEVEL. Немає бокових кнопок, нижньої навігації, смуги скрині</td></tr>
+<tr><td>daily_reward_popup</td><td><span class="ok">Побудовано</span></td></tr>
+<tr><td>shop_screen, starter_offer_popup, no_ads_popup</td><td><span class="no">Немає.</span> Spec готова (T-054), IAP T-055, UI T-056</td></tr>
+<tr><td>chest_reward_overlay</td><td><span class="no">Немає.</span> T-057, T-058</td></tr>
+<tr><td>road_map_screen</td><td><span class="no">Немає.</span> T-059, T-060</td></tr>
+<tr><td>lucky_wheel_screen, daily_tasks_popup, leaderboard_screen</td><td><span class="no">Немає.</span> Spec готова (T-069, T-070), код T-071..T-074</td></tr>
+<tr><td>war_chest_popup, skill_choice_overlay</td><td>Свідомо ні</td></tr>
+<tr><td>season_pass_screen</td><td>Відкладено</td></tr>
+</table>
+<p>Рестайл існуючих екранів (HUD, Win, Wrecked, Garage, Pause, Menu, Loading) готовий у ATV-50 (commit 5f808fa, не змерджено).</p>
+
+<h2>7. Роудмеп і ворота</h2>
+<ol>
+  <li><b>Soft launch #1 (ядро):</b> T-025..T-028, T-018/T-032 (економіка), Firebase T-031, MAX T-034, rewarded T-035, interstitial T-036, аналітика T-033, реліз T-041..T-044. Ворота: D1 ≥ 35%.</li>
+  <li><b>Мета + IAP (Phase D):</b> Shop, Starter, No Ads, chest, wheel, tasks, ranks, level-up, chapter strip. Ворота: D7 ≥ 10% і ≥ 4 rewarded на DAU.</li>
+  <li><b>Soft launch #2:</b> LTV D30 &gt; CPI.</li>
+  <li>Паралельно маркетинг: CPI-тест (T-010..T-017), ресурси стору (T-014, T-043).</li>
+</ol>
+<p>Порядок для видимого результату («спочатку рестайл, нові екрани як префаби, видно в грі»): мердж ATV-50 → T-066 → префаб-пайплайн T-N1 → навігація в меню T-N2 → екрани по одному.</p>
+
+<h2>8. Ризики</h2>
+<ul>
+  <li>Економіка на старих значеннях до T-032 (блокер).</li>
+  <li>Мета без підтвердженого D1 може бути зайвою роботою, тому вона за воротами D1.</li>
+  <li>Усі цифри «за рівень» і «за день» це припущення до появи Firebase.</li>
+  <li>Поразка на ранніх рівнях майже неможлива (<b>припущення</b>), без ризику слабкий revive і rewarded.</li>
+  <li>Гілка <code>feature/ATV-32-economy-curve</code> має багато незакомічених змін, документи T-065 лежать у ній як untracked.</li>
+</ul>
+
+<h2>9. Відкриті рішення</h2>
+<ol>
+  <li>Додати T-N1 (префаб-пайплайн), T-N2 (нижня навігація і бокові кнопки), T-N3 (звірка з v3) у TASKS.md після T-066.</li>
+  <li>Перенести документи T-065 у гілку від <code>develop</code> (наприклад <code>feature/ATV-65-figma-v3</code>) і закомітити.</li>
+  <li>Підтвердити: season pass, War Chest і skill overlay лишаються поза планом.</li>
+  <li>Підтвердити chest: 3 перемоги, потім кожні 5.</li>
+  <li>Порядок: T-032 перед усім, що дає монети.</li>
+</ol>
+<h2>10. Утримання і контент (деталі)</h2>
+<p>Дата: 2026-12-08. Автор: game designer. Доповнення до <code>2026-12-08-project-and-features-overview.md</code>. Це <b>пропозиція дизайну</b>: у грі цього ще немає. Все, що не підтверджено даними, позначено <b>(A)</b> = припущення. Тільки монети, без гемів (D1). Скіни лише косметика, без статів. Починаємо будувати лише після воріт: D1 ≥ 35% (ядро), D7 ≥ 10% і ≥ 4 rewarded на DAU (мета і контент).</p>
+<h3 class="s">1. Як ми утримуємо гравця: чотири петлі</h3>
+<table>
+<tr><th>Петля</th><th>Що робить гравець</th><th>Що його повертає</th><th>Фічі</th></tr>
+<tr><td>Забіг (30 с)</td><td>Веде приціл, стріляє по воротах-перках, б'є боса</td><td>Різні забіги через перки, "ще один рівень"</td><td>Perk gates, бос, Exploder, Spitter</td></tr>
+<tr><td>День</td><td>Заходить 2-3 рази</td><td>Подарунок, 3 завдання, безкоштовний спін, скриня готова</td><td>Daily gift, Daily tasks, Wheel, Win chest</td></tr>
+<tr><td>Тиждень</td><td>Росте ранг, добиває мапу</td><td>Ранги, Battle Pass, зірки на мапі, нова машина</td><td>Ranks, Armor Pass, Stars, Chapter strip</td></tr>
+<tr><td>Довго (місяць+)</td><td>Збирає колекцію і відкриває розділи</td><td>Нові розділи-біоми, нові машини, косметика, сезони</td><td>Біоми, машини, скіни, сезони</td></tr>
+</table>
+<p>Часова вісь (A, ціль, не вимір):</p>
+<table>
+<tr><th>День</th><th>Що гравець має побачити вперше</th></tr>
+<tr><td>D0</td><td>Рівні 1-3 без поразки, перший апгрейд, перша скриня (3 перемоги), Starter (після L3)</td></tr>
+<tr><td>D1</td><td>Daily gift (день 2), перший бос (L5), завдання (L3), колесо (L5)</td></tr>
+<tr><td>D2-3</td><td>Exploder (L6), Spitter (L8), ранги (L6), перша стіна L25-35 ближче</td></tr>
+<tr><td>D7</td><td>Кінець першого Battle Pass-тижня, 2-й розділ мапи, перша зброя/машина</td></tr>
+<tr><td>D14</td><td>Повна прокачка першої машини (guard &lt; 10% гравців до D14)</td></tr>
+<tr><td>D30</td><td>Кінець сезону, новий сезон і новий біом</td></tr>
+</table>
+<p>Push-нагадування (skill <code>re-engagement-notifications</code>, Phase D): колесо готове, скриня готова, серія подарунка під загрозою, Starter закінчується через 6 год. Максимум 1 на день, дозвіл питаємо після рівня 5 (A). Без push про покупки.</p>
+<h3 class="s">2. Фічі геймплею (що є і що буде)</h3>
+<p>Уже в spec soft launch #1:</p>
+<table>
+<tr><th>Фіча</th><th>Як працює</th><th>Навіщо</th></tr>
+<tr><td>Приціл + автовогонь</td><td>Турель стріляє сама (0.22 с), палець веде приціл, assist 7°</td><td>Простий вхід, вміння видно</td></tr>
+<tr><td>Ворота-перки</td><td>3 вибори за забіг, гравець ламає пострілами потрібні ворота. 10 перків: Rapid Fire, Heavy Rounds, Armor Plating, Field Repair, Pierce, Critical Hit, Multishot, Explosive Rounds, Incendiary, Frost. До 3 стаків, рідкість common/uncommon/rare</td><td>Різні забіги, головний хук креативів</td></tr>
+<tr><td>Бос кожного 5-го рівня</td><td>Гігантський Brute, атака Slam з телеграфом 1.2 с. Контргра: stagger, якщо за телеграф зняти 8% HP боса. Бій 8-14 с</td><td>Кульмінація, місце для revive</td></tr>
+<tr><td>Revive</td><td>Один на забіг, HP боса зберігається, машина оживає з 50% HP</td><td>Rewarded-точка</td></tr>
+<tr><td>FTUE</td><td>Рівні 1-3 без поразки, рука-підказка, апгрейд після першої перемоги</td><td>D1</td></tr>
+</table>
+<p>Нові механіки геймплею (пропозиція):</p>
+<table>
+<tr><th>Фіча</th><th>Суть</th><th>Розмір (A)</th></tr>
+<tr><td>Модифікатор мапи</td><td>Кожен біом (розділ 4) має 1 правило забігу</td><td>M на біом</td></tr>
+<tr><td>Зброя турелі</td><td>3 типи турелі (кулемет, дробовик, ракетниця) зі своїми перками</td><td>L</td></tr>
+<tr><td>Виклик дня (Daily Run)</td><td>Один фіксований набір перків і хвиль, нагорода скриня, таблиця в Local League</td><td>M</td></tr>
+<tr><td>Boss Rush (подія)</td><td>3 боси підряд на вихідні, нагорода косметика</td><td>M</td></tr>
+</table>
+<h3 class="s">3. Мапа проходження: 1-3 зірки</h3>
+<p>Зараз Phase D планувала Chapter strip <b>без зірок</b>. Ви просите зірки. Це зміна рішення, тому описую точно і ставлю в відкриті питання.</p>
+<p><b>Структура.</b> Розділ = 10 рівнів, бос на 5 і 10. Мапа показує вузли: пройдено (зірки 1-3), поточний, закритий, бос. Safe area, нижні 160 px вільні.</p>
+<p><b>Правила зірок (за HP машини в кінці перемоги):</b></p>
+<table>
+<tr><th>Зірки</th><th>Звичайний рівень</th><th>Рівень з босом</th></tr>
+<tr><td>1</td><td>Перемога</td><td>Перемога</td></tr>
+<tr><td>2</td><td>Перемога і HP машини ≥ 50%</td><td>Перемога і HP ≥ 50%</td></tr>
+<tr><td>3</td><td>Перемога і HP машини ≥ 80%</td><td>Жоден Slam не влучив (всі збито stagger)</td></tr>
+</table>
+<ul>
+<li>Переграти рівень можна завжди. Зірки лише ростуть.</li>
+<li>Revive скидає ліміт: з використаним revive максимум 2 зірки (A).</li>
+<li>Нагорода монетами за повторний проходження 50% від базової (A), щоб не фармити.</li>
+</ul>
+<p><b>Нагороди за зірки:</b></p>
+<table>
+<tr><th>Що</th><th>Умова</th><th>Нагорода</th></tr>
+<tr><td>Скриня розділу</td><td>15 зірок з 30</td><td>монети (як win chest)</td></tr>
+<tr><td>Скриня розділу, велика</td><td>24 зірки з 30</td><td>1 000 монет + косметика розділу</td></tr>
+<tr><td>Усі 30 зірок</td><td>30 з 30</td><td>унікальний скін машини розділу (косметика)</td></tr>
+</table>
+<p><b>Замки.</b> Розділ 2 відкривається просто проходженням розділу 1 (без зірок), щоб не блокувати D1-D3. Жорсткі зіркові ворота (A) тільки з розділу 4 і вище, і лише на 50% зірок розділу. Зірки не дають стати, лише монети й косметику, тому "ідеальний рівень" не обов'язковий для прогресу.</p>
+<p><b>Метрики:</b> частка гравців з 3 зірками на L1-10, переграші на рівень, відвал на розділі 2. Події: <code>star_earned</code> (level, stars), <code>chapter_chest_claim</code>. Якщо 3 зірки на L1-5 менше 15% гравців, поріг HP 80% знизити до 70% (A).</p>
+<h3 class="s">4. Різні мапи (біоми) і особливості мобів</h3>
+<p>Зараз одна дорога (Zombie Highway) і мобі: Walker, Worker, Punk, Brute (множники HP/швидкості/шкоди/розміру, відкриваються на рівнях 1/1/2/3), Exploder (L6), Spitter (L8), Boss. Нижче пропозиція біомів. Кожен біом = 10 рівнів, 1 правило і 1 новий моб.</p>
+<table>
+<tr><th>Розділ</th><th>Біом</th><th>Правило забігу (A)</th><th>Новий моб</th><th>Контрперк</th></tr>
+<tr><td>1</td><td>Zombie Highway (є)</td><td>Без правила: навчання</td><td>Walker, Worker, Punk, Brute, boss L5 і L10</td><td>будь-який</td></tr>
+<tr><td>2</td><td>Desert Gas Station</td><td>Червоні бочки на дорозі вибухають від куль і б'ють мобів поруч</td><td><b>Runner</b>: швидкий (x1.6), HP x0.5, ходить групами по 5</td><td>Multishot, Explosive Rounds</td></tr>
+<tr><td>3</td><td>Frozen Pass</td><td>Лід: машина дрейфує, приціл трохи ковзає; Frost-перк сильніший</td><td><b>Armored</b>: щит спереду, куля спереду не шкодить, поки щит не розбито</td><td>Pierce, Heavy Rounds</td></tr>
+<tr><td>4</td><td>Night Tunnel</td><td>Темно: видно лише круг навколо машини, фари підсвічують</td><td><b>Screamer</b>: стоїть позаду і дає всім поряд швидкість x1.3, HP низька</td><td>Crit, Rapid Fire, Incendiary</td></tr>
+<tr><td>5</td><td>Burning City</td><td>Пожежі на дорозі палять мобів і машину, якщо стати на вогонь</td><td><b>Swarm Mother</b>: після смерті спавнить 4 дрібних</td><td>Explosive Rounds, Incendiary</td></tr>
+</table>
+<p><b>Моби: огляд усіх особливостей.</b></p>
+<table>
+<tr><th>Моб</th><th>Особливість</th><th>Як перемогти</th><th>Статус</th></tr>
+<tr><td>Walker</td><td>Базовий, HP 34</td><td>Будь-що</td><td>є</td></tr>
+<tr><td>Worker, Punk</td><td>Варіації HP/швидкості/шкоди</td><td>Будь-що</td><td>є</td></tr>
+<tr><td>Brute</td><td>Товстий, великий (1.3)</td><td>Heavy Rounds, Pierce</td><td>є</td></tr>
+<tr><td>Exploder</td><td>Біжить і вибухає при смерті або дотику, радіус 6, ≈ 19% HP машини</td><td>Збити далі 6 одиниць</td><td>є в spec</td></tr>
+<tr><td>Spitter</td><td>Зупиняється за 28 од., плювок кожні 2.5 с, ~6 шкоди</td><td>Вбити першим</td><td>є в spec</td></tr>
+<tr><td>Boss</td><td>HP ≈ 1 850 (L5) до 4 050 (L30), Slam</td><td>Stagger</td><td>є в spec</td></tr>
+<tr><td>Runner</td><td>Швидкий натовп</td><td>Multishot, Splash</td><td>пропозиція</td></tr>
+<tr><td>Armored</td><td>Щит спереду</td><td>Pierce, Explosive</td><td>пропозиція</td></tr>
+<tr><td>Screamer</td><td>Баф сусідам</td><td>Вбити першим, Crit</td><td>пропозиція</td></tr>
+<tr><td>Swarm Mother</td><td>Спавнить дрібних</td><td>Splash, Burn</td><td>пропозиція</td></tr>
+</table>
+<p>Правила для всіх нових мобів: ліміт <code>maxAlive</code>, <code>fromLevel</code> не раніше 3-го рівня біому, не більше 1 нового виду в новому рівні, перші 2 рівні біому показують нового моба окремо (як FTUE). Нові види реалізуються як <code>EnemyBehavior</code> (як Exploder і Spitter), розмір M на моба. Боси: кожен біом має свого боса з тією ж Slam-механікою, але іншою постановкою (A), а не новою атакою, щоб не рости в коді.</p>
+<p>Інвентар під біом: нове тло дороги і освітлення, 2-3 пропи, музика. Це арт-задача для <code>3d-artist</code>, не код.</p>
+<h3 class="s">5. Покращення машини</h3>
+<p><b>Зараз:</b> 4 покращення (Armor, Damage, FireRate, CoinBonus), 20 рівнів, ціна <code>base * 1.18^lvl</code>, повна ціна ≈ 38k монет. Бонус за рівень +8-15%.</p>
+<p><b>Як тримаємо після 38k.</b> Після повної прокачки першої машини гравцю нема куди витрачати монети, а нове закриває "кінець контенту". Пропозиція:</p>
+<table>
+<tr><th>Шар</th><th>Що</th><th>Ціна</th><th>Коли</th></tr>
+<tr><td>4 стат-покращення (є)</td><td>Armor, Damage, FireRate, CoinBonus</td><td>≈ 38k сумарно</td><td>є</td></tr>
+<tr><td>Еволюція машини</td><td>На рівнях 5, 10, 15, 20 сумарного апгрейду машина змінює вигляд (стадія 1-4)</td><td>безкоштовно, лише візуал</td><td>Phase D</td></tr>
+<tr><td>Модуль турелі</td><td>Слот для 1 модуля: Overcharge (+15% damage при HP &gt; 50%), Scatter (+1 куля, -10% damage), Cooling (-8% кулдауна)</td><td>5 000 монет за модуль (A)</td><td>після D7</td></tr>
+<tr><td>Нова машина</td><td>Інша база статів і пасивка (див. нижче)</td><td>15 000 монет або скриня-подія (A)</td><td>після D7</td></tr>
+<tr><td>Зброя турелі</td><td>Кулемет (є), дробовик, ракетниця</td><td>8 000 монет за зброю (A)</td><td>L</td></tr>
+</table>
+<p><b>Машини (A):</b></p>
+<table>
+<tr><th>Машина</th><th>База</th><th>Пасивка</th><th>Для кого</th></tr>
+<tr><td>Pickup (є, старт)</td><td>Збалансована</td><td>Немає</td><td>Всі</td></tr>
+<tr><td>Jeep</td><td>Швидка, HP -15%, FireRate +15%</td><td>Швидше стріляє у русі</td><td>Агресивний стиль</td></tr>
+<tr><td>Truck</td><td>Повільна, HP +40%, Damage -10%</td><td>Slam боса завдає на 25% менше</td><td>Безпечний стиль</td></tr>
+</table>
+<ul>
+<li>Кожна машина прокачується окремо за тією ж кривою з множником ціни 1.5 (A). Це дає ≈ 57k монет на кожну наступну машину: довгий стік монет.</li>
+<li>Баланс: пасивки не можуть давати більше +15% до сили. Економіка перерахується <code>15-economy-agent</code>.</li>
+<li>Захист від P2W: машини не продаються за гроші. Тільки за монети, подію, ранг або Battle Pass. IAP-пак монет все одно працює, але дорогий шлях.</li>
+</ul>
+<h3 class="s">6. Скіни і косметика</h3>
+<p>Лише косметика, без статів. Монети як основна валюта, гемів немає (D1).</p>
+<table>
+<tr><th>Категорія</th><th>Приклади</th><th>Спосіб отримання</th></tr>
+<tr><td>Фарба кузова</td><td>12 кольорів, 4 металік</td><td>монети (300-1 500), скриня</td></tr>
+<tr><td>Декалі і наліпки</td><td>Смуги, черепи, вогонь, hazard</td><td>завдання, ранги</td></tr>
+<tr><td>Колеса і диски</td><td>4 набори</td><td>монети</td></tr>
+<tr><td>Турель і приціл</td><td>Колір вогню, форма цілі</td><td>ранги, Battle Pass</td></tr>
+<tr><td>Слід куль і дульний спалах</td><td>Синій, зелений, вогняний</td><td>скриня, колесо</td></tr>
+<tr><td>Ефект вибуху / "монетний дощ"</td><td>3 стилі</td><td>Battle Pass, подія</td></tr>
+<tr><td>Скін машини (повний)</td><td>Zombie Hunter, Police, Military, Rusty</td><td>розділ-зірки, Battle Pass, IAP $2.99-4.99 (премієвий)</td></tr>
+<tr><td>Анімація Win</td><td>3 варіанти</td><td>ранги</td></tr>
+</table>
+<p>Рідкість: Common (монети), Rare (скриня, колесо, завдання), Epic (Battle Pass, 30 зірок розділу, ранги), Premium (IAP, косметика без переваги).</p>
+<p>Ціни монетами (A): Common 300-1 500, Rare 2 500-4 000. Це не ламає криву 38k, бо косметика це окремий, добровільний стік монет.</p>
+<p>Чесність: усі скіни показують справжню ціну, нема "−80%" і закресленої ціни. Premium-скін можна побачити заздалегідь.</p>
+<p>Колекція: екран "Garage → Look" зі слотами. Заповнення набору (всі 4 частини набору) дає значок і слід, без стат-бонусу.</p>
+<p>Утримує: колекція цілі "дістати все", соціальний показ (скін у Local League), приводи заходити (щотижневе оновлення скринь і вітрини, A).</p>
+<h3 class="s">7. Armor Pass (Battle Pass)</h3>
+<p>У Figma є <code>season_pass_screen</code> (5+ рівнів free/premium, $5.99, залишилось днів). У плані стоїть P2, не раніше D30. Нижче дизайн, щоб він був готовий.</p>
+<table>
+<tr><th>Параметр</th><th>Значення (A)</th></tr>
+<tr><td>Тривалість</td><td>28 днів, нова тема кожного сезону</td></tr>
+<tr><td>Рівнів</td><td>30</td></tr>
+<tr><td>Очки (Season Points, SP)</td><td>100 SP на рівень, всього 3 000 SP</td></tr>
+<tr><td>Звідки SP</td><td>Перемога 10, бос 25, завдання дня 15, усі 3 завдання +20, 3 зірки на рівні 5, переграш подій 20</td></tr>
+<tr><td>Темп</td><td>≈ 120 SP/день активного гравця, тобто 25 днів до 30 рівня. Є запас на пропущені дні</td></tr>
+<tr><td>Безкоштовна доріжка</td><td>монети, скрині, 3 косметики Common/Rare. Усього ≈ 6 000 монет (16% шляху 38k)</td></tr>
+<tr><td>Premium доріжка</td><td>$5.99. ≈ 8 000 монет, 2 скрині, 1 Epic скін машини, 1 слід, 1 ефект вибуху</td></tr>
+<tr><td>Пропуск рівня</td><td>Rewarded: +50 SP, максимум 2 на день. За гроші рівні не продаються</td></tr>
+<tr><td>Закінчення</td><td>Нагороди, що не забрані, пропадають. Залишок SP не переноситься. Безкоштовна частина не втрачається за 3 дні після кінця (A)</td></tr>
+</table>
+<p>Чесність: ціна Premium показує справжню цінність (монети + косметика). Не закриваємо базову силу за Premium: доріжка не дає стат-переваг. Монети в Premium (8 000) відповідають паку Medium ($4.99, 8 000), тож скін і слід йдуть бонусом. Це чесно, бо Premium дорожче Medium на $1.</p>
+<p>Розмір: L (сервіс сезону, дві доріжки, SP, збереження, Remote Config календар). Складність: потрібен календар контенту. Не раніше, ніж готові 2 сезони косметики (A).</p>
+<p>Ключі RC: <code>pass_enabled</code>, <code>pass_season_id</code>, <code>pass_end_unix</code>, <code>pass_sp_table</code>, <code>pass_tiers</code> (JSON), <code>pass_premium_price_tier</code>.</p>
+<p>Події: <code>pass_open</code>, <code>pass_sp_gain</code>, <code>pass_tier_claim</code>, <code>pass_premium_view</code>, <code>pass_premium_buy</code>.</p>
+<p>Нові поля SaveData: <code>passSeason</code>, <code>passSp</code>, <code>passClaimedFree</code> (bits), <code>passClaimedPremium</code> (bits), <code>passPremiumOwned</code>.</p>
+<h3 class="s">8. Дорожня карта цього контенту</h3>
+<table>
+<tr><th>Етап</th><th>Що</th><th>Ворота</th></tr>
+<tr><td>1</td><td>Біом 2 (Desert) + моб Runner, зірки на мапі, Chapter strip</td><td>D7 ≥ 10%</td></tr>
+<tr><td>2</td><td>Скіни: фарби, декалі, слід куль, колекційний екран</td><td>Етап 1</td></tr>
+<tr><td>3</td><td>Машини Jeep і Truck, модулі турелі</td><td>D14 retention стабільний</td></tr>
+<tr><td>4</td><td>Armor Pass сезон 1</td><td>2 сезони косметики готові</td></tr>
+<tr><td>5</td><td>Біоми 3-5, зброя турелі, Boss Rush</td><td>LTV D30 &gt; CPI</td></tr>
+</table>
+<h3 class="s">9. Ризики</h3>
+<ul>
+<li>Скопійований обсяг: 5 біомів + 4 нові моби + 3 машини + скіни + Battle Pass без даних дорівнює місяцям роботи. Тому порядок за воротами.</li>
+<li>Зірки на Phase D спочатку було "без зірок" (рішення). Якщо зірки не додають повторних проходжень, їх можна прибрати.</li>
+<li>Дві економіки: машини-вторинні (x1.5) подовжують шлях, їх треба перерахувати, інакше ламається guard D14.</li>
+<li>Battle Pass без контент-календаря швидко порожніє. Не запускати з одним сезоном косметики.</li>
+<li>Усі числа з <b>(A)</b>: вимірювання з Firebase після soft launch #1.</li>
+</ul>
+<h3 class="s">10. Відкриті рішення</h3>
+<ol>
+<li>Зірки: 3 зірки за HP машини (як у розділі 3). Підтвердити.</li>
+<li>Порядок: біоми першими чи скіни першими.</li>
+<li>Машини: чи робимо їх за монети (рекомендовано), чи частково за IAP.</li>
+<li>Battle Pass: підтвердити $5.99 і 28 днів, або відкласти до D30.</li>
+</ol><h2>11. Пріоритети реалізації</h2>
+<p>Дата: 2026-12-08. Автор: game designer. Зведення двох документів: <code>2026-12-08-project-and-features-overview</code> і <code>2026-12-08-retention-content-design</code>. Нових рішень немає. Де відповідей людини ще нема, взято варіант (recommended) і це позначено як <b>(прийнято за замовчуванням)</b>. Усі числа з <b>(A)</b> це припущення.</p>
+<h3 class="s">1. Принцип порядку</h3>
+<ol>
+<li>Спочатку те, що дає гроші і вимірювання (економіка, SDK), бо без них нічого не можна перевірити.</li>
+<li>Потім ядро забігу, яке піднімає D1.</li>
+<li>Потім видимий результат в UI: рестайл, префаби, меню.</li>
+<li>Потім мета і IAP, але тільки після воріт.</li>
+<li>Контент, що тримає довго (біоми, скіни, машини, Battle Pass), останнім і по даних.</li>
+</ol>
+<p>Ворота: <b>G1</b> D1 ≥ 35%. <b>G2</b> D7 ≥ 10% і ≥ 4 rewarded на DAU. <b>G3</b> D14 стабільний, guard (&lt; 10% закінчили прокачку до D14). <b>G4</b> LTV D30 &gt; CPI.</p>
+<h3 class="s">2. Таблиця пріоритетів</h3>
+<table>
+<tr><th>P</th><th>Блок</th><th>Фічі</th><th>Задачі</th><th>Ворота</th><th>Розмір</th></tr>
+<tr><td>P0</td><td>Фундамент</td><td>Нова крива економіки (×1.18, ≈ 38k), Remote Config сервіс</td><td>T-032</td><td>немає, блокер</td><td>L</td></tr>
+<tr><td>P0</td><td>Фундамент</td><td>Мердж рестайлу ATV-50, перевірка з Figma v3</td><td>T-066, T-N3</td><td>немає</td><td>S</td></tr>
+<tr><td>P1</td><td>Ядро забігу</td><td>Perk gates (10 перків), бос кожного 5-го рівня, Exploder, Spitter, FTUE 1-3</td><td>T-025, T-026, T-027, T-028</td><td>немає</td><td>L</td></tr>
+<tr><td>P1</td><td>Вимірювання</td><td>Firebase + Crashlytics, події аналітики</td><td>T-031, T-033</td><td>після T-025..</td><td>L, M</td></tr>
+<tr><td>P1</td><td>Гроші</td><td>MAX, rewarded (<code>revive</code>, <code>double_reward</code>, <code>reroll_perk</code>, <code>free_upgrade</code>), interstitial з L5</td><td>T-034, T-035, T-036</td><td>після T-032</td><td>L</td></tr>
+<tr><td>P1</td><td>Реліз</td><td>Android-збірка, privacy, Data safety, тест на пристрої, closed test</td><td>T-041, T-042, T-044</td><td>T-039</td><td>S</td></tr>
+<tr><td>P1</td><td>Маркетинг</td><td>CPI-тест (5 креативів), CTR-тест, store art і тексти</td><td>T-010..T-017, T-014, T-043</td><td>паралельно</td><td>різне</td></tr>
+<tr><td>P2</td><td>Видимий UI</td><td>Префаб-пайплайн (T-N1), нижня навігація і бокові кнопки з "SOON" (T-N2)</td><td>T-N1, T-N2</td><td>після T-066</td><td>M</td></tr>
+<tr><td>P2</td><td>Видимий UI</td><td>Daily gift x2 і <code>free_coins</code> через rewarded</td><td>T-048</td><td>після T-035</td><td>L</td></tr>
+<tr><td><b>G1</b></td><td></td><td><b>Soft launch #1: D1 ≥ 35%</b></td><td></td><td></td><td></td></tr>
+<tr><td>P3</td><td>Мета і IAP</td><td>IAP сервіс, Shop, Starter ($2.99), No Ads ($4.99), паки монет</td><td>T-055, T-056</td><td>G1</td><td>L</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Win chest (3, далі кожні 5) і reveal</td><td>T-057, T-058</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Pilot Level (XP)</td><td>T-074</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Щоденні завдання (L3)</td><td>T-072</td><td>G1</td><td>L</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Колесо фортуни (L5)</td><td>T-071</td><td>G1</td><td>L</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Ранги і Local League (L6)</td><td>T-073</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Мета</td><td>Chapter strip (розділи по 10 рівнів)</td><td>T-059, T-060</td><td>G1</td><td>M</td></tr>
+<tr><td>P3</td><td>Якість</td><td>Тести мета-логіки, звуки, події</td><td>T-075, T-076, T-077</td><td>з фічами</td><td>M</td></tr>
+<tr><td><b>G2</b></td><td></td><td><b>Гейт на контент: D7 ≥ 10% і ≥ 4 rewarded на DAU</b></td><td></td><td></td><td></td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Зірки 1-3 на мапі (HP машини)</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Біом 2 Desert Gas Station + моб Runner + модифікатор бочок</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Скіни: фарби, декалі, слід куль, колекційний екран "Look"</td><td>нова задача</td><td>G2</td><td>L</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Push-нагадування (колесо, скриня, серія, Starter)</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td>P4</td><td>Утримання</td><td>Daily Run (виклик дня)</td><td>нова задача</td><td>G2</td><td>M</td></tr>
+<tr><td><b>G3</b></td><td></td><td><b>D14 стабільний, guard тримається</b></td><td></td><td></td><td></td></tr>
+<tr><td>P5</td><td>Глибина</td><td>Еволюція машини (4 вигляди), модулі турелі</td><td>нова задача</td><td>G3</td><td>L</td></tr>
+<tr><td>P5</td><td>Глибина</td><td>Машини Jeep і Truck (×1.5 до ціни прокачки)</td><td>нова задача</td><td>G3</td><td>L</td></tr>
+<tr><td>P5</td><td>Глибина</td><td>Біом 3 Frozen Pass (Armored), біом 4 Night Tunnel (Screamer), біом 5 Burning City (Swarm Mother)</td><td>нова задача</td><td>G3</td><td>L кожен</td></tr>
+<tr><td>P5</td><td>Сезон</td><td>Armor Pass (28 днів, 30 рівнів, premium $5.99), 2 сезони косметики готові</td><td>нова задача</td><td>G3 і контент-календар</td><td>L</td></tr>
+<tr><td>P5</td><td>Подія</td><td>Boss Rush на вихідні</td><td>нова задача</td><td>G3</td><td>M</td></tr>
+<tr><td><b>G4</b></td><td></td><td><b>LTV D30 &gt; CPI: soft launch #2</b></td><td></td><td></td><td></td></tr>
+<tr><td>P6</td><td>Масштаб</td><td>Зброя турелі (дробовик, ракетниця), iOS (ATT, Restore), EEA consent (UMP/TCF)</td><td>нова задача</td><td>G4</td><td>L</td></tr>
+</table>
+<p>Свідомо не робимо: War Chest, skill_choice overlay, гемі, закреслені ціни і "−80%", стат-бонуси за скіни, продаж рівнів Pass за гроші.</p>
+<h3 class="s">3. Порядок "видимого результату" (за вказівкою людини)</h3>
+<p>Спочатку рестайл, нові екрани як префаби, підключені в грі, результат видно.</p>
+<ol>
+<li>Мердж ATV-50 (рестайл HUD, меню, гаража, паузи, Win/Wrecked).</li>
+<li>T-066: spec кожного екрана з Figma v3 (префаб, розкладка, спрайти, стани, підключення).</li>
+<li>T-N1: префаб-пайплайн, DailyGiftPopup як перший префаб.</li>
+<li>T-N2: меню як у Figma (нижня навігація, бокові кнопки, замки "SOON" для ще не побудованих екранів).</li>
+<li>Далі по одному екрану в порядку P3: Shop → Win chest → Level-up → Tasks → Wheel → Ranks → Chapter strip.</li>
+</ol>
+<h3 class="s">4. Залежності, що ламаються найпершими</h3>
+<table>
+<tr><th>Залежність</th><th>Ризик</th><th>Рішення</th></tr>
+<tr><td>T-032 перед усім, що видає монети</td><td>Старі значення в <code>MetaConfig</code>: шлях ≈ 820k замість 38k, усі суми Shop і скрині хибні</td><td>Робити першою</td></tr>
+<tr><td>T-031 перед T-033</td><td>Нема подій, нема вимірювання</td><td>Firebase раніше аналітики</td></tr>
+<tr><td>T-034, T-035 перед T-048</td><td><code>daily_x2</code>, <code>free_coins</code> потребують rewarded</td><td>Тримати порядок</td></tr>
+<tr><td>Starter зберігає скрині лічильником</td><td><code>chestReady</code> bool не вміщає 2 скрині</td><td><code>chestsPending</code> int</td></tr>
+<tr><td>Зірки після Chapter strip</td><td>Зірки показуються на мапі розділу</td><td>T-059/T-060 перед P4</td></tr>
+<tr><td>Скіни не мають стат-переваг</td><td>Інакше P2W</td><td>Лише косметика</td></tr>
+</table>
+<h3 class="s">5. Рішення, прийняті за замовчуванням (змініть, якщо не згодні)</h3>
+<ol>
+<li>Задачі T-N1, T-N2, T-N3 додати в TASKS.md після T-066 (TASKS.md під T-065 не чіпав).</li>
+<li>Документи T-065 перенести в гілку від <code>develop</code>, наприклад <code>feature/ATV-65-figma-v3</code>.</li>
+<li>Скриня: 3 перемоги, далі кожні 5.</li>
+<li>Зірки: 1 перемога, 2 при HP ≥ 50%, 3 при HP ≥ 80% (на босі: жоден Slam не влучив).</li>
+<li>Перший контент після G2: біом 2 + Runner + зірки, потім скіни, потім машини.</li>
+<li>Battle Pass не раніше, ніж готові 2 сезони косметики, і не раніше D30-даних.</li>
+<li>Season pass, War Chest, skill overlay лишаються поза планом.</li>
+</ol></main>
+</body>
+</html>
