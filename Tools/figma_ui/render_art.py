@@ -314,7 +314,9 @@ def safe():
         cyl(0.42, 0.13, coin, (-0.82 + dx, -0.1, 2.83 + dz), bevel=0.04)
     cyl(0.52, 0.15, coin, (0.34, 0, 3.12), (90, 0, 0), bevel=0.05)
     torus(0.39, 0.045, mat('FFE27A', 0.2, 0.5), (0.34, -0.1, 3.12))
-    prism(star_points(0.24, 0.11), 0.08, mat('FFE27A', 0.2, 0.5), (0.34, -0.12, 3.12), bevel=0.02)
+    for o in gear_emblem(0.3, -0.12):
+        o.location.x += 0.34
+        o.location.z += 3.12
 
 
 def bomb():
@@ -538,14 +540,21 @@ def avatar(paint, goggles, gear='helmet', skin='FFC9A0', mood='smile'):
 
 
 # ------------------------------------------------------------------ v5 toy set
+def gear_emblem(r, y, body=YELLOW, hole='D4A328'):
+    """The game's mark, facing the viewer: the same raised gear on coins and on the chest lock."""
+    return [prism(gear_points(r, r * 0.74, 8), r * 0.3, mat(body, 0.2, 0.4), (0, y, 0), bevel=r * 0.09),
+            torus(r * 0.33, r * 0.09, mat(body, 0.2, 0.4), (0, y - r * 0.17, 0)),
+            cyl(r * 0.28, r * 0.1, mat(hole, 0.25, 0.4), (0, y - r * 0.12, 0), (90, 0, 0), 32, r * 0.02)]
+
+
 def coin_disc(loc, r=1.0, rot=(0, 0, 0)):
-    """A thick gold coin facing the viewer with a raised rim and a star."""
+    """A thick gold coin facing the viewer with a raised rim and a gear."""
     e = bpy.data.objects.new('coin', None)
     bpy.context.collection.objects.link(e)
     parts = [cyl(r, r * 0.34, mat('F2A900', 0.25, 0.5), (0, 0, 0), (90, 0, 0), 48, r * 0.09),
              torus(r * 0.84, r * 0.12, mat(YELLOW, 0.22, 0.5), (0, -r * 0.17, 0)),
              cyl(r * 0.72, r * 0.1, mat(GOLD, 0.25, 0.4), (0, -r * 0.16, 0), (90, 0, 0), 48, r * 0.03),
-             prism(star_points(r * 0.5, r * 0.23), r * 0.14, mat(YELLOW, 0.2, 0.4), (0, -r * 0.23, 0), bevel=r * 0.05)]
+             *gear_emblem(r * 0.54, -r * 0.23)]
     for p in parts:
         p.parent = e
     e.location, e.rotation_euler = loc, [math.radians(v) for v in rot]
@@ -562,58 +571,75 @@ def coins():
     coin_disc((-0.45, 0.35, 1.75), 0.7, (0, -18, 0))
 
 
-def chest_body(paint, band):
-    body, metal = mat(paint, 0.25), mat(band, 0.22, 0.3)
-    box((2.7, 1.8, 1.25), body, (0, 0, 0.65), bevel=0.2)
-    box((2.84, 1.94, 0.24), metal, (0, 0, 0.14), bevel=0.1)
-    box((2.84, 1.94, 0.22), metal, (0, 0, 1.22), bevel=0.09)
-    for x in (-1.0, 1.0):
-        box((0.34, 1.92, 1.22), metal, (x, 0, 0.66), bevel=0.09)
-        for z in (0.34, 0.98):
-            rivet(x, -0.98, z, 0.09, mat(YELLOW, 0.2, 0.4))
-    box((0.72, 0.24, 0.66), mat(GOLD, 0.2, 0.5), (0, -0.96, 0.92), bevel=0.12)
-    if band == ORANGE:  # hero chest: yellow-black hazard strip between the straps, both sides of the lock
-        for side in (-1, 1):
-            box((0.42, 0.06, 0.34), mat(YELLOW, 0.3), (side * 0.6, -0.91, 0.66), bevel=0.02)
-            for x in (-0.13, 0.11):
-                prism([(-0.11, -0.15), (-0.01, -0.15), (0.11, 0.15), (0.01, 0.15)], 0.05, mat(INK, 0.45),
-                      (side * 0.6 + x, -0.945, 0.66), bevel=0.01)
-    cyl(0.12, 0.08, mat(INK, 0.4), (0, -1.1, 0.98), (90, 0, 0))
-    box((0.1, 0.08, 0.24), mat(INK, 0.4), (0, -1.1, 0.84), bevel=0.02)
+# body, lid, trim (corners and rims), lock plate. Proportions and 3/4 view follow the approved FLUX sample.
+CHESTS = {
+    'A': (RED, RED, BLUE, YELLOW),      # red crate with a blue bumper kit, like the car
+    'B': (RED, BLUE, YELLOW, YELLOW),   # blue lid, yellow hoops
+    'C': (RED, RED, YELLOW, BLUE),      # yellow trim, blue lock plate
+    'blue': (BLUE, BLUE, YELLOW, RED),
+    'gold': ('FCC00B', 'FCC00B', RED, BLUE),
+    'red': (RED, RED, BLUE, YELLOW),
+}
 
 
-def chest_lid(paint, band):
+def chest_body(look):
+    body, _, trim, plate_c = CHESTS[look]
+    paint, metal = mat(body, 0.22), mat(trim, 0.2, 0.15)
+    box((2.3, 1.8, 1.45), paint, (0, 0, 0.8), bevel=0.24)
+    box((2.46, 1.96, 0.3), metal, (0, 0, 0.17), bevel=0.14)
+    box((2.46, 1.96, 0.26), metal, (0, 0, 1.45), bevel=0.12)
+    for x in (-1.06, 1.06):
+        for y in (-0.82, 0.82):
+            box((0.36, 0.34, 1.45), metal, (x, y, 0.8), bevel=0.15)
+    if look == 'B':
+        for x in (-0.62, 0.62):
+            box((0.26, 1.9, 1.3), metal, (x, 0, 0.8), bevel=0.1)
+    for x in (-1.06, 1.06):
+        for z in (0.48, 1.1):
+            rivet(x, -1.0, z, 0.1, mat(WHITE if trim == YELLOW else YELLOW, 0.18, 0.2))
+    # the lock: a chunky plate with the coin's gear
+    cyl(0.56, 0.26, mat(plate_c, 0.2, 0.3), (0, -0.96, 1.0), (90, 0, 0), 48, 0.1)
+    torus(0.52, 0.075, mat(shade(plate_c, -0.28), 0.2, 0.3), (0, -1.1, 1.0))
+    for o in gear_emblem(0.38, -1.12, WHITE if plate_c != YELLOW else 'F2A900', INK):
+        o.location.z += 1.0
+
+
+def chest_lid(look):
     """Lid parts with the hinge at the origin of the returned empty."""
+    _, lid_c, trim, _ = CHESTS[look]
     e = bpy.data.objects.new('lid', None)
     bpy.context.collection.objects.link(e)
-    metal = mat(band, 0.22, 0.3)
+    metal = mat(trim, 0.2, 0.15)
 
     def half(r, width, m, x):
-        n = 24
-        pts = [(r * math.cos(math.pi * i / n), r * 0.8 * math.sin(math.pi * i / n)) for i in range(n + 1)]
-        o = prism(pts, width, m, (x, -0.9, 0), (0, 0, 90), bevel=0.06)
+        n = 32
+        pts = [(r * math.cos(math.pi * i / n), r * 0.92 * math.sin(math.pi * i / n)) for i in range(n + 1)]
+        o = prism(pts, width, m, (x, -0.9, 0), (0, 0, 90), bevel=0.09)
         o.parent = e
-    half(0.9, 2.68, mat(paint, 0.25), 0)
-    for x in (-1.0, 1.0):
-        half(0.97, 0.34, metal, x)
-    for x in (-1.37, 1.37):
-        half(0.95, 0.14, metal, x)
-    for p in (box((2.82, 1.92, 0.16), metal, (0, -0.9, 0.04), bevel=0.06),
-              box((0.5, 0.2, 0.4), mat(GOLD, 0.2, 0.5), (0, -1.86, 0.12), bevel=0.09)):
+    half(0.9, 2.3, mat(lid_c, 0.2), 0)
+    for x in (-1.06, 1.06):
+        half(1.0, 0.36, metal, x)
+    if look in ('B', 'gold'):
+        for x in (-0.62, 0.62):
+            half(0.95, 0.26, metal, x)
+    elif look == 'C':
+        half(0.95, 0.56, mat(BLUE, 0.2), 0)
+    for p in (box((2.46, 1.96, 0.2), metal, (0, -0.9, 0.04), bevel=0.09),
+              box((0.46, 0.22, 0.42), mat(CHESTS[look][3], 0.2, 0.3), (0, -1.88, 0.1), bevel=0.11)):
         p.parent = e
     return e
 
 
-def chest(paint=RED, band=BLUE, opened=False, part=None):
+def chest(look='A', opened=False, part=None):
     if part in (None, 'body'):
-        chest_body(paint, band)
+        chest_body(look)
     if opened and part in (None, 'coins'):
-        box((2.45, 1.55, 0.1), mat('FFF2A0', 0.5, 0, 2.5), (0, 0, 1.32), bevel=0.03)
-        for i, (x, y, z) in enumerate(((-0.8, -0.35, 1.45), (-0.25, 0.1, 1.66), (0.35, -0.3, 1.55), (0.85, 0.05, 1.5), (0.1, 0.35, 1.8))):
+        box((2.0, 1.5, 0.1), mat('FFF2A0', 0.5, 0, 2.5), (0, 0, 1.56), bevel=0.03)
+        for i, (x, y, z) in enumerate(((-0.6, -0.35, 1.7), (-0.15, 0.1, 1.95), (0.3, -0.3, 1.82), (0.68, 0.05, 1.74), (0.05, 0.35, 2.1))):
             coin_disc((x, y, z), 0.42, (-25, -30 + i * 17, 0))
     if part in (None, 'lid'):
-        lid = chest_lid(paint, band)
-        lid.location = (0, 0.9, 1.34)
+        lid = chest_lid(look)
+        lid.location = (0, 0.9, 1.58)
         if opened:
             lid.rotation_euler = (math.radians(-105), 0, 0)
 
@@ -799,15 +825,18 @@ def zombie():
 
 # name: (builder, turn around Z, camera pitch, size in px)
 T, P = -16, 14
-HERO = ('6F7FAE', ORANGE)  # the reward chest: steel body, orange bands, hazard strip
+HERO = os.environ.get('CHEST', 'A')  # the reward chest variant used on the screens
+CV = (34, 24)  # chest camera: turn, pitch
 
 ITEMS = {name: (fn, turn, pitch, px) for name, fn, turn, pitch, px in (
     ('coin', lambda: coin_disc((0, 0, 0)), -22, 8, 384), ('coins', coins, T, 18, 640),
-    ('chest', lambda: chest(*HERO), -22, 20, 640), ('chestRed', chest, -22, 20, 640), ('chestBlue', lambda: chest(BLUE, GOLD), -22, 20, 640),
-    ('chestGold', lambda: chest(GOLD, RED), -22, 20, 640), ('chestOpen', lambda: chest(*HERO, opened=True), -18, 26, 1024),
-    ('chestBody', lambda: chest(*HERO, part='body'), -18, 26, 900), ('chestLid', lambda: chest(*HERO, part='lid'), -18, 26, 900),
-    ('chestLidOpen', lambda: chest(*HERO, opened=True, part='lid'), -18, 26, 900),
-    ('chestCoins', lambda: chest(*HERO, opened=True, part='coins'), -18, 26, 900),
+    ('chest', lambda: chest(HERO), *CV, 640), ('chestA', lambda: chest('A'), *CV, 640),
+    ('chestB', lambda: chest('B'), *CV, 640), ('chestC', lambda: chest('C'), *CV, 640),
+    ('chestRed', lambda: chest('red'), *CV, 640), ('chestBlue', lambda: chest('blue'), *CV, 640),
+    ('chestGold', lambda: chest('gold'), *CV, 640), ('chestOpen', lambda: chest(HERO, opened=True), *CV, 1024),
+    ('chestBody', lambda: chest(HERO, part='body'), *CV, 900), ('chestLid', lambda: chest(HERO, part='lid'), *CV, 900),
+    ('chestLidOpen', lambda: chest(HERO, opened=True, part='lid'), *CV, 900),
+    ('chestCoins', lambda: chest(HERO, opened=True, part='coins'), *CV, 900),
     ('giftBody', lambda: gift_part('body'), -26, 22, 700), ('giftLid', lambda: gift_part('lid'), -26, 22, 700),
     ('wheelDisc', wheel_disc, 0, 0, 900), ('wheelPointer', wheel_pointer, 0, 0, 256),
     ('gift', lambda: gift(RED, YELLOW), -26, 22, 512), ('giftBlue', lambda: gift(BLUE, YELLOW), -26, 22, 512),
@@ -817,7 +846,7 @@ ITEMS = {name: (fn, turn, pitch, px) for name, fn, turn, pitch, px in (
     ('gear', gear, T, P, 384), ('sound', speaker, T, P, 384), ('music', music, T, P, 384), ('vibrate', vibrate, T, P, 384),
     ('wrench', wrench, T, 10, 384), ('star', star, T, 8, 384), ('lock', lock, T, 10, 384), ('check', check, T, 8, 384),
     ('noAds', lambda: tv(True), T, 10, 512), ('playAd', lambda: tv(False), T, 10, 384), ('skull', zombie_skull, T, 8, 384),
-    ('pointer', pointer, -14, 10, 384),
+    ('pointer', pointer, -14, 10, 384), ('noBanner', banner_off, T, 10, 512),
     ('perk_armor_plating', lambda: shield(True), T, 10, 384), ('perk_crit', crit, T, 8, 384),
     ('perk_explosive_rounds', bomb, -8, 10, 384), ('perk_frost', frost, T, 8, 384),
     ('perk_heavy_rounds', heavy_rounds, T, 10, 384), ('perk_incendiary', incendiary, T, 8, 384),
@@ -899,7 +928,7 @@ def render(name):
     cam.location = (0, -30 * math.cos(p), 30 * math.sin(p))
     # The chest layers share the frame of the whole closed chest, so they stack 1:1 in Figma.
     extra = []
-    whole = lambda: chest(opened=True) if name.startswith('chest') else gift(RED, YELLOW)
+    whole = lambda: chest(HERO, opened=True) if name.startswith('chest') else gift(RED, YELLOW)
     if name in ('chestBody', 'chestLid', 'chestLidOpen', 'chestCoins', 'giftBody', 'giftLid'):
         before = set(scene.collection.all_objects)
         whole()
