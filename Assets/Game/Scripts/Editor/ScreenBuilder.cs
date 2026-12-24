@@ -29,14 +29,20 @@ namespace ArmorRush.EditorTools
         /// <summary>Darkens everything drawn so far, past the safe area to the edges of the screen.</summary>
         public static void Shade(Transform view, Color color, float dim)
         {
-            // Figma mixes colours in gamma and the game in linear space, where the same alpha looks much lighter:
-            // take the alpha that gives Figma's result on the road's middle grey.
+            color.a = LinearAlpha(color, dim);
+            Picture(Stretch("Shade", view), Sprite("white")).color = color;
+        }
+
+        /// <summary>
+        /// Figma mixes colours in gamma and the game in linear space, where the same alpha looks much lighter:
+        /// the alpha that gives Figma's result on the road's middle grey.
+        /// </summary>
+        public static float LinearAlpha(Color color, float alpha)
+        {
             const float road = 0.35f;
             var shade = (color.r + color.g + color.b) / 3f;
             var ground = Mathf.GammaToLinearSpace(road);
-            color.a = (ground - Mathf.GammaToLinearSpace(Mathf.Lerp(road, shade, dim)))
-                      / (ground - Mathf.GammaToLinearSpace(shade));
-            Picture(Stretch("Shade", view), Sprite("white")).color = color;
+            return (ground - Mathf.GammaToLinearSpace(Mathf.Lerp(road, shade, alpha))) / (ground - Mathf.GammaToLinearSpace(shade));
         }
 
         public static void Slide(Component element, Vector2 offset, float delay)
@@ -139,7 +145,7 @@ namespace ArmorRush.EditorTools
             label.text = "NEW PART!";
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             label.rectTransform.anchoredPosition = new Vector2(0f, 21f);
-            label.rectTransform.sizeDelta = new Vector2(500f, 120f);
+            label.rectTransform.sizeDelta = new Vector2(430f, 120f);
             FigmaScreen.Fit(label);
             banner.gameObject.SetActive(false);
             Set(preview, "banner", banner);
