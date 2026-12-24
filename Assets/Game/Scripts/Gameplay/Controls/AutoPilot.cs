@@ -48,6 +48,7 @@ namespace ArmorRush.Gameplay
         private float _resultTime;
         private bool _started;
         private bool _finished;
+        private int? _vSync;
 
         public AutoPilot(LazyInject<UIRoot> ui, LazyInject<GameSession> session, LazyInject<PerkGates> gates,
             LazyInject<PerkService> perks, LazyInject<Car> car, IPoolService pools, GameFlowStateMachine flow,
@@ -74,7 +75,12 @@ namespace ArmorRush.Gameplay
             Debug.Log("[AutoPilot] On");
         }
 
-        public void Dispose() => Application.logMessageReceived -= KeepError;
+        public void Dispose()
+        {
+            Application.logMessageReceived -= KeepError;
+            // The Editor writes it into ProjectSettings.
+            if (_vSync.HasValue) QualitySettings.vSyncCount = _vSync.Value;
+        }
 
         private static void KeepError(string message, string stack, LogType type)
         {
@@ -124,6 +130,7 @@ namespace ArmorRush.Gameplay
         private void SpeedUp()
         {
             Time.captureDeltaTime = 1f / 30f;
+            _vSync ??= QualitySettings.vSyncCount;
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             _camera.cullingMask = 0;
