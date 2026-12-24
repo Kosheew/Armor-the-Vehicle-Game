@@ -24,24 +24,30 @@ namespace ArmorRush.EditorTools
             AssetDatabase.Refresh();
 
             var chunk = Material("FxChunk", Color.white);
-            var glow = Material("FxGlow", Color.white);
-            var tracer = Material("FxTracer", UIKit.Hex("FFD84A"));
+            var glow = Glow();
+            var tracer = Material("FxTracer", UIKit.Hex("FFE070") * 2f);
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
 
             var hit = HitFx();
             var death = Effect("DeathFx", 1.1f,
                 root =>
                 {
-                    Burst(root, "Chunks", chunk, cube, 14, 0.7f, new Vector2(6f, 13f), new Vector2(0.18f, 0.46f), 3.2f,
+                    Burst(root, "Chunks", chunk, cube, 16, 0.7f, new Vector2(8f, 17f), new Vector2(0.25f, 0.6f), 3.2f,
                         UIKit.Hex("8EE04A"), UIKit.Hex("3F9A3A"));
-                    Burst(root, "Splash", chunk, cube, 8, 0.5f, new Vector2(3f, 8f), new Vector2(0.12f, 0.3f), 2.4f,
+                    Burst(root, "Splash", chunk, cube, 9, 0.5f, new Vector2(4f, 10f), new Vector2(0.2f, 0.45f), 2.4f,
                         UIKit.Hex("C6355A"), UIKit.Hex("7C2230"));
                     Burst(root, "Coins", glow, cube, 3, 0.85f, new Vector2(7f, 10f), new Vector2(0.28f, 0.36f), 2.6f,
                         UIKit.Hex("FFE14A"), UIKit.Hex("FFB300"));
                 });
-            var muzzle = Effect("MuzzleFx", 0.2f,
-                root => Burst(root, "Flash", glow, cube, 6, 0.09f, new Vector2(4f, 11f), new Vector2(0.22f, 0.5f), 0f,
-                    UIKit.Hex("FFF6B0"), UIKit.Hex("FF9A1F")));
+            var ball = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            var muzzle = Effect("MuzzleFx", 0.35f,
+                root =>
+                {
+                    Burst(root, "Core", glow, ball, 1, 0.06f, Vector2.zero, new Vector2(1.2f, 1.6f), 0f,
+                        UIKit.Hex("FFF3B0"), UIKit.Hex("FFD75A"));
+                    Burst(root, "Flash", glow, cube, 9, 0.1f, new Vector2(10f, 26f), new Vector2(0.3f, 0.75f), 0f,
+                        UIKit.Hex("FFF6B0"), UIKit.Hex("FF9A1F"));
+                });
 
             Tracer(tracer);
 
@@ -163,6 +169,9 @@ namespace ArmorRush.EditorTools
             renderer.receiveShadows = false;
         }
 
+        // Brighter than white: the tonemapper greys out plain colours, and only what is above 1 blooms.
+        internal static Material Glow() => Material("FxGlow", Color.white * 2f);
+
         internal static Material Material(string name, Color color)
         {
             string path = $"Assets/Game/Art/Materials/{name}.mat";
@@ -185,9 +194,11 @@ namespace ArmorRush.EditorTools
             try
             {
                 var trail = root.TryGetComponent(out TrailRenderer old) ? old : root.AddComponent<TrailRenderer>();
-                trail.time = 0.07f;
+                trail.time = 0.1f;
                 trail.minVertexDistance = 0.2f;
-                trail.widthCurve = AnimationCurve.Linear(0f, 0.42f, 1f, 0f);
+                trail.widthCurve = AnimationCurve.Linear(0f, 0.75f, 1f, 0f);
+                trail.startColor = UIKit.Hex("FFFFF0");
+                trail.endColor = UIKit.Hex("FF8A1F");
                 trail.sharedMaterial = material;
                 trail.shadowCastingMode = ShadowCastingMode.Off;
                 trail.receiveShadows = false;

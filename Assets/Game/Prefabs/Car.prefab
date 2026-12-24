@@ -1610,6 +1610,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8498804205455424895}
+  - component: {fileID: 1883356842786000612}
   m_Layer: 8
   m_Name: TurretKit
   m_TagString: Untagged
@@ -1639,6 +1640,19 @@ Transform:
   - {fileID: 8645966425658507818}
   m_Father: {fileID: 1710274150544350236}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1883356842786000612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8210496105358767759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9cf26a46c297e433bb201325d2446aa7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.TurretRecoil
+  distance: 0.55
 --- !u!1 &8535875726804266331
 GameObject:
   m_ObjectHideFlags: 0

@@ -115,7 +115,7 @@ namespace ArmorRush.EditorTools
         // Orange fireworks: bigger and hotter than the death splash.
         private static PooledFx BuildBlast()
         {
-            var glow = FxBuilder.Material("FxGlow", Color.white);
+            var glow = FxBuilder.Glow();
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             return FxBuilder.Effect("BlastFx", 1.2f, root =>
             {

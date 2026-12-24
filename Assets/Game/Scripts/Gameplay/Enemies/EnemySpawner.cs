@@ -104,7 +104,11 @@ namespace ArmorRush.Gameplay
         public void UpdateEnemies()
         {
             var active = _pools.GetActive(PoolKeys.Enemy);
-            for (int i = active.Count - 1; i >= 0; i--) ((Enemy)active[i]).UpdateObject();
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                // One update can kill several: a blast takes its neighbours along.
+                if (i < active.Count) ((Enemy)active[i]).UpdateObject();
+            }
         }
 
         public void StopAll()

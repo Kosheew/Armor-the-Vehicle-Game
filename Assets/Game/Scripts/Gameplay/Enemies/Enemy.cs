@@ -11,6 +11,11 @@ namespace ArmorRush.Gameplay
         private const float ChaseDistance = 15f;
         private const float TurnSharpness = 15f;
 
+        // A bullet pushes a zombie back; the push fades in a few frames, so only a steady fire holds it.
+        private const float PushSpeed = 11f;
+        private const float PushFade = 10f;
+        private const float HitPunch = 0.14f;
+
         [SerializeField] private EnemySettings enemySettings;
         [SerializeField] private HealthView healthView;
         [SerializeField] private Transform model;
@@ -23,6 +28,8 @@ namespace ArmorRush.Gameplay
         private EnemyAbility _ability;
         private Vector3 _modelScale;
         private Quaternion _modelRotation;
+        private BodyTint _tint;
+        private Vector3 _push;
 
         // Incendiary perk: damage per second, seconds left, time to the next tick, damage not dealt yet.
         private float _burnDps;
@@ -31,7 +38,6 @@ namespace ArmorRush.Gameplay
         private float _burnBuffer;
 
         private IPoolService _pools;
-        private IVibrationService _vibration;
         private HealthModel _health;
         private Rigidbody _rb;
         private Animator _animator;
@@ -62,8 +68,7 @@ namespace ArmorRush.Gameplay
 
         [Inject]
         public void Construct(ITargetHandler target, IAnimationHandler<float> speedAnimation, IAnimationResetHandler speedReset,
-            RunModifiers run, RunStats stats, ISoundService sound, IVibrationService vibration, IPoolService pools,
-            BossRun boss)
+            RunModifiers run, RunStats stats, ISoundService sound, IPoolService pools, BossRun boss)
         {
             _boss = boss;
             _target = target;
@@ -72,7 +77,6 @@ namespace ArmorRush.Gameplay
             _run = run;
             _stats = stats;
             _sound = sound;
-            _vibration = vibration;
             _pools = pools;
 
             _rb = GetComponent<Rigidbody>();
@@ -81,6 +85,7 @@ namespace ArmorRush.Gameplay
             _modelScale = model.localScale;
             _modelRotation = model.localRotation;
             _kind = enemySettings.GetKind(0);
+            _tint = new BodyTint(skin.Body);
             _abilities = GetComponents<EnemyAbility>();
             foreach (var ability in _abilities) ability.Bind(this);
             _health = new HealthModel(MaxHealth);
@@ -95,6 +100,7 @@ namespace ArmorRush.Gameplay
             _ability?.End();
             Stop();
             Extinguish();
+            _tint.Clear();
         }
 
         public void ResetEnemy()
@@ -102,6 +108,7 @@ namespace ArmorRush.Gameplay
             _health.Reset(MaxHealth);
             healthView.gameObject.SetActive(false);
             Stop();
+            _tint.Clear();
             Extinguish();
         }
 
@@ -141,14 +148,27 @@ namespace ArmorRush.Gameplay
         {
             _rb.linearVelocity = Vector3.zero;
             _speedChange = 0;
+            _push = Vector3.zero;
             _speedResetHandler.ResetAnimation(_animator);
         }
 
         public void Despawn() => _pools.Despawn(this);
 
+        /// <summary>The colour an ability paints the body with; white is the plain look.</summary>
+        public void Tint(Color color) => _tint.SetBase(color);
+
+        /// <summary>A bullet or a blast: hurts, flashes and pushes back.</summary>
         public void TakeDamage(int damage)
         {
             if (!gameObject.activeSelf || _health.IsDepleted) return;
+
+            _tint.Flash();
+            if (!IsBoss) _push = AwayFromCar() * (PushSpeed / (_kind.size * _kind.size));
+            Hurt(damage);
+        }
+
+        private void Hurt(int damage)
+        {
 
             healthView.gameObject.SetActive(true);
             _health.TakeDamage(damage);
@@ -157,11 +177,10 @@ namespace ArmorRush.Gameplay
             if (_health.IsDepleted)
             {
                 PlayEffect(PoolKeys.DeathFx);
+                LeaveCorpse();
                 // The kill is counted first: a boss death can end the run and pay the reward at once.
                 _stats.RegisterKill();
                 _ability?.Killed();
-                _sound.Play(SoundId.Kill);
-                _vibration.Play(VibrationId.Kill);
                 Despawn();
             }
             else
@@ -179,6 +198,7 @@ namespace ArmorRush.Gameplay
 
             _ability?.Tick();
             _speedAnimationHandler.UpdateAnimation(_animator, _speedChange);
+            ShowHit(Time.deltaTime);
             if (_burnLeft > 0f) Burn(Time.deltaTime);
         }
 
@@ -197,7 +217,33 @@ namespace ArmorRush.Gameplay
             if (_burnLeft <= 0f) Extinguish();
 
             // May kill and despawn this zombie, which also puts the fire out.
-            if (damage > 0) TakeDamage(damage);
+            if (damage > 0) Hurt(damage);
+        }
+
+        // The body swells for a moment together with the flash.
+        private void ShowHit(float deltaTime)
+        {
+            if (_tint.FlashShare <= 0f) return;
+
+            _tint.Tick(deltaTime);
+            model.localScale = _modelScale * (_kind.size * (1f + HitPunch * _tint.FlashShare));
+        }
+
+        private Vector3 AwayFromCar()
+        {
+            Vector3 away = transform.position - _target.TargetPosition.position;
+            away.y = 0f;
+            return away.normalized;
+        }
+
+        private void LeaveCorpse()
+        {
+            var mesh = skin.CorpseMesh;
+            if (mesh == null) return;
+
+            float scale = _modelScale.x * _kind.size;
+            Vector3 middle = model.position + Vector3.up * (mesh.bounds.extents.y * scale);
+            _pools.Spawn<Corpse>(PoolKeys.Corpse, middle, model.rotation).Launch(mesh, scale, AwayFromCar(), model.position.y);
         }
 
         private void Extinguish()
@@ -249,7 +295,8 @@ namespace ArmorRush.Gameplay
             }
 
             direction *= Speed;
-            _rb.linearVelocity = new Vector3(direction.x, _rb.linearVelocity.y, direction.z);
+            _push *= Mathf.Exp(-PushFade * Time.deltaTime);
+            _rb.linearVelocity = new Vector3(direction.x + _push.x, _rb.linearVelocity.y, direction.z + _push.z);
         }
 
         // Stands still and keeps facing the car.

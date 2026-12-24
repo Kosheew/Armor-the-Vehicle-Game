@@ -11,6 +11,17 @@ namespace ArmorRush.Installers
     /// <summary>Configs and the services that live as long as the app: save, progress, sound, vibration.</summary>
     public class ServicesInstaller : MonoInstaller
     {
+        private static string SavePath
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (AutoPilotConfig.Enabled) return AutoPilotConfig.SavePath;
+#endif
+                return Path.Combine(Application.persistentDataPath, "save.json");
+            }
+        }
+
         public override void InstallBindings()
         {
             Container.Bind<MetaConfig>().FromMethod(_ => AssetsLoader.Get<MetaConfig>(nameof(MetaConfig))).AsSingle();
@@ -22,7 +33,7 @@ namespace ArmorRush.Installers
                 .FromMethod(_ => AssetsLoader.Get<PoolsConfiguration>(nameof(PoolsConfiguration))).AsSingle();
 
             Container.Bind<SaveService>()
-                .FromMethod(_ => new SaveService(Path.Combine(Application.persistentDataPath, "save.json")))
+                .FromMethod(_ => new SaveService(SavePath))
                 .AsSingle();
             Container.Bind<ProgressService>().AsSingle();
             Container.Bind<FtueService>().AsSingle();

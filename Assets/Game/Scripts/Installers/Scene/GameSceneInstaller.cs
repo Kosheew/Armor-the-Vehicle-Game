@@ -40,6 +40,8 @@ namespace ArmorRush.Installers
                 })
                 .AsSingle();
             Container.Bind<RunStats>().AsSingle();
+            Container.Bind<KillStreak>().AsSingle();
+            Container.BindInterfacesTo<RunFeedback>().AsSingle();
             Container.Bind<PerkService>().AsSingle();
             Container.Bind<BossRun>().AsSingle();
             Container.Bind<PerkGates>().AsSingle();
@@ -51,7 +53,7 @@ namespace ArmorRush.Installers
                 Armor = car.BaseHealth
             });
 
-            Container.Bind<ITouchHandler>().To<TouchInputHandler>().AsSingle();
+            InstallInput();
             Container.Bind<IAnimationHandler<bool>>().To<DamageAnimationHandler>().AsSingle();
             Container.BindInterfacesTo<SpeedAnimationHandler>().AsSingle();
 
@@ -60,6 +62,18 @@ namespace ArmorRush.Installers
             Container.Bind<EnemySpawner>().AsSingle();
             Container.Bind<GameSession>().AsSingle();
             Container.Bind<GameController>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
+        }
+
+        private void InstallInput()
+        {
+#if UNITY_EDITOR
+            if (AutoPilotConfig.Enabled)
+            {
+                Container.BindInterfacesTo<AutoPilot>().AsSingle();
+                return;
+            }
+#endif
+            Container.Bind<ITouchHandler>().To<TouchInputHandler>().AsSingle();
         }
 
         // The pool makes its instances with this scene's container, so they see the running level.

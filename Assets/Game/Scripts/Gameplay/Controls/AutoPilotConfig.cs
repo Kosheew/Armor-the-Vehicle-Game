@@ -1,0 +1,50 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace ArmorRush.Gameplay
+{
+    /// <summary>
+    /// What the Editor's own player does, read from Recordings/AutoPilot/autopilot.json. No file, no autopilot: the project then plays
+    /// as usual. It has its own save next to that file, so it never touches the progress of a person.
+    /// </summary>
+    [Serializable]
+    public class AutoPilotConfig
+    {
+        /// <summary>Levels to play in turn. Empty: go on from the save, like a player does.</summary>
+        public int[] levels = Array.Empty<int>();
+
+        /// <summary>Stop after this level (when going on from the save).</summary>
+        public int lastLevel = 50;
+
+        /// <summary>Lost runs on one level before the bot is let through.</summary>
+        public int maxAttempts = 6;
+
+        /// <summary>Leave a run after this many seconds; 0 plays it to the end.</summary>
+        public float secondsPerLevel;
+
+        /// <summary>How late the bot sees a new target, and how far off it aims, in degrees.</summary>
+        public float reaction = 0.25f;
+        public float aimError = 3f;
+
+        /// <summary>Spend coins on upgrades between runs, the cheapest first.</summary>
+        public bool buy = true;
+
+        /// <summary>Do not draw, run as fast as the computer can with an even step.</summary>
+        public bool fast;
+
+        public static string Folder => Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? ".", "Recordings", "AutoPilot");
+        public static string SavePath => Path.Combine(Folder, "autopilot-save.json");
+        public static string ReportPath => Path.Combine(Folder, "autopilot.csv");
+
+        public static string ErrorsPath => Path.Combine(Folder, "autopilot-errors.txt");
+
+        private static string ConfigPath => Path.Combine(Folder, "autopilot.json");
+
+        public static bool Enabled => File.Exists(ConfigPath);
+
+        public static AutoPilotConfig Load() => JsonUtility.FromJson<AutoPilotConfig>(File.ReadAllText(ConfigPath));
+    }
+}
+#endif

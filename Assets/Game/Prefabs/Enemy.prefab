@@ -771,6 +771,13 @@ MonoBehaviour:
   - {fileID: 4300000, guid: 43b5e715251c9304895559134d0af884, type: 2}
   - {fileID: 4300000, guid: e24cdc9a9a8ab324ca8a62f66cc7a941, type: 2}
   - {fileID: 4300000, guid: 389e416d93647b149ab3a7d2d7a4116f, type: 2}
+  corpses:
+  - {fileID: 4300000, guid: d33d852e00ad346a69608764ece3204e, type: 2}
+  - {fileID: 4300000, guid: 6e569555785494e91a41782d755c0274, type: 2}
+  - {fileID: 4300000, guid: fa2f0056ae9df447ca8fc7ba6d0460ed, type: 2}
+  - {fileID: 4300000, guid: ea4b3c47a6ac14a71aead6874e0fb694, type: 2}
+  - {fileID: 4300000, guid: ff949a8c3b2d347e398dc56fdd1af986, type: 2}
+  - {fileID: 4300000, guid: ce6b88cd745ea4b638e9fb92757fede2, type: 2}
 --- !u!114 &1016551695210630216
 MonoBehaviour:
   m_ObjectHideFlags: 0

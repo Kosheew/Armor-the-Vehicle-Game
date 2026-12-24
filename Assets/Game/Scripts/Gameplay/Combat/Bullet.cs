@@ -28,6 +28,7 @@ namespace ArmorRush.Gameplay
         private IPoolService _pools;
         private RunModifiers _run;
         private PerkGates _gates;
+        private TrailRenderer[] _trails;
         private Vector3 _direction;
         private float _life;
         private int _damage;
@@ -42,6 +43,7 @@ namespace ArmorRush.Gameplay
             _gates = gates;
             _pools = pools;
             _run = run;
+            _trails = GetComponentsInChildren<TrailRenderer>(true);
             GetComponent<Rigidbody>().isKinematic = true;
             foreach (var shape in GetComponentsInChildren<Collider>(true)) shape.enabled = false;
         }
@@ -57,7 +59,7 @@ namespace ArmorRush.Gameplay
 
         public void OnSpawned()
         {
-            foreach (var trail in GetComponentsInChildren<TrailRenderer>(true)) trail.Clear();
+            foreach (var trail in _trails) trail.Clear();
         }
 
         public void OnDespawned()
@@ -172,6 +174,8 @@ namespace ArmorRush.Gameplay
             var active = _pools.GetActive(PoolKeys.Enemy);
             for (int i = active.Count - 1; i >= 0; i--)
             {
+                if (i >= active.Count) continue;
+
                 var enemy = (Enemy)active[i];
                 if (enemy == struck || (enemy.transform.position - center).sqrMagnitude > radiusSqr) continue;
 

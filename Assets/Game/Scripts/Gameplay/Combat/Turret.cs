@@ -1,3 +1,4 @@
+using System;
 using ArmorRush.Core;
 using ArmorRush.Services;
 using UnityEngine;
@@ -21,11 +22,15 @@ namespace ArmorRush.Gameplay
         private float _cooldownCounter;
         private float _aimYaw;
         private int _fanSide;
+        private TurretRecoil _recoil;
 
         private IPoolService _pools;
         private ITouchHandler _touchHandler;
         private RunModifiers _run;
         private ISoundService _sound;
+
+        /// <summary>A shot has left the barrel; 1 is the strength of one machine gun shot.</summary>
+        public event Action<float> Fired;
 
         public float BaseCooldown => turretSettings.Cooldown;
 
@@ -41,6 +46,7 @@ namespace ArmorRush.Gameplay
         public void Init()
         {
             _mainCamera = Camera.main;
+            _recoil = GetComponentInChildren<TurretRecoil>(true);
             _aimPlane = new Plane(Vector3.up, new Vector3(0, muzzlePoint.position.y, 0));
             // The barrel does not point along the turret's own forward axis.
             _muzzleYawOffset = Vector3.SignedAngle(Flat(transform.forward), Flat(muzzlePoint.forward), Vector3.up);
@@ -104,7 +110,8 @@ namespace ArmorRush.Gameplay
         private void Shoot()
         {
             _cooldownCounter += Time.deltaTime;
-            if (_cooldownCounter < turretSettings.Cooldown / _run.FireRate) return;
+            float cooldown = turretSettings.Cooldown / _run.FireRate;
+            if (_cooldownCounter < cooldown) return;
 
             Vector3 forward = Flat(muzzlePoint.forward).normalized;
             var rotation = Quaternion.LookRotation(forward);
@@ -112,7 +119,10 @@ namespace ArmorRush.Gameplay
             if (_run.ExtraBullets > 0) ShootFan(forward);
             _pools.Spawn<PooledFx>(PoolKeys.MuzzleFx, muzzlePoint.position, rotation);
             _sound.Play(SoundId.Shot);
-            _cooldownCounter = 0;
+            // The rest is kept, so the fire rate does not depend on the frame rate.
+            _cooldownCounter = Mathf.Min(_cooldownCounter - cooldown, cooldown);
+            if (_recoil != null) _recoil.Kick(forward);
+            Fired?.Invoke(1f);
         }
 
         // Multishot perk: extra bullets at reduced damage, 7°, 14°... off the aim, taking turns left and right.

@@ -42,5 +42,6 @@ namespace ArmorRush.Services
         public const string SpitProjectile = "SpitProjectile";
         public const string SlamZone = "SlamZone";
         public const string PerkGate = "PerkGate";
+        public const string Corpse = "Corpse";
     }
 }

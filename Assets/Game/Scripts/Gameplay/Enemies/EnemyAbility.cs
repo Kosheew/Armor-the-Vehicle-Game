@@ -8,11 +8,6 @@ namespace ArmorRush.Gameplay
     /// </summary>
     public abstract class EnemyAbility : MonoBehaviour
     {
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-
-        private SkinnedMeshRenderer _body;
-        private MaterialPropertyBlock _block;
-
         protected Enemy Owner { get; private set; }
 
         public abstract EnemyBehavior Behavior { get; }
@@ -20,8 +15,6 @@ namespace ArmorRush.Gameplay
         public void Bind(Enemy owner)
         {
             Owner = owner;
-            _body = GetComponentInChildren<SkinnedMeshRenderer>(true);
-            _block = new MaterialPropertyBlock();
         }
 
         /// <summary>The enemy has just turned into this kind.</summary>
@@ -53,11 +46,6 @@ namespace ArmorRush.Gameplay
         /// <summary>Ran into the car; the contact damage has been dealt.</summary>
         public virtual void Touched() { }
 
-        protected void Tint(Color color)
-        {
-            _body.GetPropertyBlock(_block);
-            _block.SetColor(BaseColor, color);
-            _body.SetPropertyBlock(_block);
-        }
+        protected void Tint(Color color) => Owner.Tint(color);
     }
 }

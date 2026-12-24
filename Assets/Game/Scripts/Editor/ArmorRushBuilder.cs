@@ -155,7 +155,7 @@ namespace ArmorRush.EditorTools
             EditorSceneManager.SaveScene(scene, LoadingPath);
         }
 
-        private static GameObject CreateCanvas(string name, int order)
+        internal static GameObject CreateCanvas(string name, int order)
         {
             var go = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.layer = LayerMask.NameToLayer("UI");
