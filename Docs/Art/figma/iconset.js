@@ -9,7 +9,7 @@ const GROUPS=[['Currency and rewards',['coin','coins','chestRed','chestBlue','ch
  ['Drivers',['avatar1','avatar2','avatar3','avatar4']]];
 let y=150;
 for(const [title,list] of GROUPS){text(f,title,40,y,900,44,{align:'LEFT',color:'#fcdf3f'});y+=66;
-  list.forEach((k,i)=>{const x=40+(i%7)*157,cy=y+Math.floor(i/7)*196;well(f,x,cy,146,146,28);img(f,k,x+11,cy+11,124);text(f,k.replace('perk_','').replace(/_/g,' '),x-10,cy+150,166,22,{sw:3});});
+  list.forEach((k,i)=>{const x=40+(i%7)*157,cy=y+Math.floor(i/7)*196;well(f,x,cy,146,146,28);img(f,k,x+11,cy+11,124);text(f,k.replace('perk_','').replace('explosive_rounds','explosive').replace(/_/g,' '),x-10,cy+150,166,22,{sw:3});});
   y+=Math.ceil(list.length/7)*196+12;}
 text(f,'At 72 px on a phone',40,y,900,44,{align:'LEFT',color:'#fcdf3f'});
 ['coin','chestRed','cart','trophy','wheel','calendar','turret','bolt','shield','gear','lock','perk_frost','perk_pierce'].forEach((k,i)=>img(f,k,44+i*85,y+76,72));

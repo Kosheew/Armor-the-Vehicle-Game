@@ -1,5 +1,5 @@
 // HUD, perk gates, boss and first-run hint over a gameplay shot (the old HUD painted out of it).
-const Y=11576, col=i=>-1300+1299*i; const out=[];
+const Y=11576; const out=[];
 const PERKS={rapid_fire:'Rapid Fire',pierce:'Pierce',frost:'Frost'};
 function shot(name,c){const f=frame(name,col(c),Y);img(f,'gameplay_clean',0,0,1179,2556,'FILL').name='gameplay shot';return f;}
 function group(f,name){const g=figma.createFrame();g.name=name;g.resize(1179,2556);g.fills=[];g.clipsContent=false;add(f,g,0,0);return g;}

@@ -1,5 +1,5 @@
 // Reward screens as layered state frames (idle > tension > burst > reward > claim), ready to animate.
-const col=i=>-1300+1299*i; const STATES=['1_idle','2_tension','3_burst','4_reward','5_claim'];
+const STATES=['1_idle','2_tension','3_burst','4_reward','5_claim'];
 let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function rot(n,deg){const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hw=n.width/2,hh=n.height/2,cx=n.x+hw,cy=n.y+hh;
   n.relativeTransform=[[c,s,cx-hw*c-hh*s],[-s,c,cy+hw*s-hh*c]];return n;}
@@ -21,14 +21,16 @@ function buttons(f,x2){btn(named(group(f,'button_claim_x2'),'button_claim_x2'),2
 // hero layers ----------------------------------------------------------------
 function chestHero(f,state,cx,cy,s){const g=group(f,'chest');const x=cx-s/2,y=cy-s/2;named(img(g,'pedestal',cx-s*.6,cy+s*.22,s*1.2,s*.5),'pedestal');
   const L=k=>named(img(g,k,x,y,s),k);
-  if(state<2){const parts=[L('chestBody')];if(state===1){named(glow(g,cx,cy+s*.02,s*.9,.95),'seam light');}parts.push(L('chestLid'));if(state===1){parts.forEach(n=>rot(n,-5));parts[1].y-=26;}}
+  if(state<2){const parts=[L('chestBody')];if(state===1){named(glow(g,cx,cy+s*.02,s*.9,.55),'seam light');}parts.push(L('chestLid'));if(state===1){parts.forEach(n=>rot(n,-5));parts[1].y-=26;}}
   else{L('chestLidOpen');L('chestBody');L('chestCoins');}}
 function giftHero(f,state,cx,cy,s){const g=group(f,'gift box');const x=cx-s/2,y=cy-s/2;named(img(g,'pedestal',cx-s*.6,cy+s*.25,s*1.2,s*.5),'pedestal');
-  const body=named(img(g,'giftBody',x,y,s),'box body');if(state===1)glow(g,cx,cy-s*.05,s,.95).name='seam light';const lid=named(img(g,'giftLid',x,y,s),'box lid');
+  const body=named(img(g,'giftBody',x,y,s),'box body');if(state===1)glow(g,cx,cy-s*.05,s,.55).name='seam light';const lid=named(img(g,'giftLid',x,y,s),'box lid');
   if(state===1){rot(body,4);rot(lid,6);lid.y-=30;}if(state>=2){lid.y-=s*.55;lid.x+=s*.22;rot(lid,-28);}}
-function wheelHero(f,state,cx,cy,s){const g=group(f,'wheel');const disc=named(img(g,'wheelDisc',cx-s/2,cy-s/2,s),'wheel disc');rot(disc,[0,38,112,112,112][state]);
-  const lab=['150','CHEST','75','250','50','CHEST','100','25'];const ring=named(group(g,'wheel labels (rotate with disc)'),'wheel labels (rotate with disc)');
-  lab.forEach((v,i)=>{const a=(i*45+22.5+[0,38,112,112,112][state])*Math.PI/180,r=s*.29;const t=text(ring,v,cx+Math.cos(a)*r-90,cy-Math.sin(a)*r-28,180,40);rot(t,i*45+22.5+[0,38,112,112,112][state]-90);});
+// same prize order as the wheel screen, clockwise from the top
+const PRIZES=[['coins','150'],['coins','100'],['chestBlue','x1'],['coins','300'],['chestGold','x1'],['coins','75'],['coins','1000'],['chestRed','x1']];
+function wheelHero(f,state,cx,cy,s){const g=group(f,'wheel');const R=[0,38,135,135,135][state];const disc=named(img(g,'wheelDisc',cx-s/2,cy-s/2,s),'wheel disc');rot(disc,R+22.5);
+  const ring=group(g,'wheel prizes (move with disc)');
+  PRIZES.forEach(([icon,v],i)=>{const a=(90-45*i+R)*Math.PI/180,px=cx+Math.cos(a)*s*.31,py=cy-Math.sin(a)*s*.31,d=s*.15;const p=group(ring,'prize_'+(i+1));img(p,icon,px-d/2,py-d*.7,d);text(p,v,px-90,py+d*.22,180,Math.round(s*.046),{sw:5});});
   named(img(g,'wheelPointer',cx-70,cy-s/2-50,140),'pointer');}
 function winHero(f,state,cx,cy,s){const g=group(f,'hero');named(img(g,'pedestal',cx-s*.6,cy+s*.1,s*1.2,s*.5),'pedestal');named(img(g,'car',cx-s*.45,cy-s*.4,s*.9,s*.8),'car');
   if(state>=1){[-1,0,1].forEach((i,n)=>{const d=i?170:220;named(img(g,'star',cx+i*230-d/2,cy-s*.62-(i?0:50),d),'star_'+(n+1)).opacity=state===1&&n===2?.3:1;});}}
@@ -36,7 +38,7 @@ function winHero(f,state,cx,cy,s){const g=group(f,'hero');named(img(g,'pedestal'
 const SEQ=[
  ['daily',14432,'DAILY GIFT',giftHero,'TAP TO OPEN',['coins','+125','DAY 4 reward'],'CLAIM X2'],
  ['chest',17288,'BOSS CHEST',chestHero,'OPEN',['coins','+250','Coins'],'CLAIM X2'],
- ['wheel',20144,'LUCKY SPIN',wheelHero,'SPIN',['coins','+250','Lucky Spin prize'],'SPIN AGAIN'],
+ ['wheel',20144,'LUCKY SPIN',wheelHero,'SPIN',['coins','+300','Lucky Spin prize'],'SPIN AGAIN'],
  ['win',23000,'YOU WIN!',winHero,null,['coins','+450','HARD x2 and boss bonus'],'CLAIM X2']];
 const out=[];
 for(const [key,Y,head,hero,tap,prize,x2] of SEQ){seed=7+Y;
@@ -49,7 +51,7 @@ for(const [key,Y,head,hero,tap,prize,x2] of SEQ){seed=7+Y;
     if(s<3){hero(f,s,589,cy,size);if(s===1)sparks(f,589,cy,480);
       if(s===2){named(glow(f,589,cy-80,900,1,'#ffffff'),'flash');coinBurst(f,589,cy,16,560);confetti(f,44,480,1800);}
       if(s===0&&tap)btn(group(f,'button_open'),264,2150,650,190,tap,'orange',{size:76});}
-    else{card(f,620,prize[0],prize[1],prize[2]);hero(f,2,589,key==='wheel'?1750:1680,key==='wheel'?520:460);confetti(f,18,460,1300);
+    else{confetti(f,18,460,1300);card(f,620,prize[0],prize[1],prize[2]);hero(f,2,589,key==='wheel'?1750:1680,key==='wheel'?520:460);
       if(s===4)buttons(f,x2);}
     out.push(f.id);});}
 const NOTES={
