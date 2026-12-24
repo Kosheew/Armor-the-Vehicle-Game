@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace ArmorRush.Gameplay
 {
@@ -50,6 +51,9 @@ namespace ArmorRush.Gameplay
             Profile = BossRoster.For(run.WaveLevel);
             SpawnTime = waves != null ? waves.BossTime : 0f;
             HealthMul = waves != null ? waves.BossHpMul : 1f;
+            // Enemy health keeps growing past the last level, so a boss that comes back must not bring a bigger multiplier.
+            if (run.WaveLevel > catalog.LastLevel && IsBossLevel)
+                HealthMul = Mathf.Min(HealthMul, catalog.Get(catalog.LastLevel).BossHpMul);
             if (run.Mode != RunMode.BossRush) return;
 
             _left = BossRoster.All.Length;

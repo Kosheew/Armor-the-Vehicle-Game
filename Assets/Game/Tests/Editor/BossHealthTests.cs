@@ -80,6 +80,19 @@ namespace ArmorRush.Tests
         }
 
         [Test]
+        public void BossRun_PastLastLevel_HasBossOnEveryFifthNotTougherThanTheLast()
+        {
+            Assert.IsFalse(new BossRun(new RunModifiers { Level = 51 }, _waves).IsBossLevel);
+            float last = new BossRun(new RunModifiers { Level = 50 }, _waves).HealthMul;
+            for (int level = 55; level <= 100; level += 5)
+            {
+                var boss = new BossRun(new RunModifiers { Level = level }, _waves);
+                Assert.IsTrue(boss.IsBossLevel, "L" + level);
+                Assert.LessOrEqual(boss.HealthMul, last, "L" + level);
+            }
+        }
+
+        [Test]
         public void BossRun_OrdinaryLevel_IsNotBossLevel()
         {
             var boss = new BossRun(new RunModifiers { Level = 6 }, _waves);

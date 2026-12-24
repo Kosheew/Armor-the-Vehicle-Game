@@ -35,12 +35,17 @@ namespace ArmorRush.Tests
         }
 
         [Test]
-        public void Get_LevelAboveLast_UsesLastLevel()
+        public void Get_LevelAboveLast_GoesRoundTheFinalLevels()
         {
-            int last = 0;
-            foreach (var l in _real.Levels) last = Mathf.Max(last, l.Level);
-            Assert.AreEqual(last, _real.Get(last + 1).Level);
-            Assert.AreEqual(last, _real.Get(500).Level);
+            Assert.AreEqual(31, _real.Get(51).Level);
+            Assert.AreEqual(35, _real.Get(55).Level);
+            Assert.AreEqual(50, _real.Get(70).Level);
+            Assert.AreEqual(31, _real.Get(71).Level);
+            for (int level = 51; level <= 150; level++)
+            {
+                Assert.AreEqual(level % 5 == 0, _real.Get(level).HasBoss, "L" + level);
+                Assert.AreNotSame(_real.Get(level - 1), _real.Get(level), "L" + level + " repeats the level before");
+            }
         }
 
         [Test]
