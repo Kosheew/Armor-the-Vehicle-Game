@@ -22,6 +22,7 @@ namespace ArmorRush.UI
         [SerializeField] private DailyGiftPopup dailyGift;
         [SerializeField] private GarageScreen garage;
         [SerializeField] private GarageDoor door;
+        [SerializeField] private MetaUI hub;
 
         private GameFlowStateMachine _flow;
         private ProgressService _progress;
@@ -38,13 +39,16 @@ namespace ArmorRush.UI
         private BossRun _boss;
         private CarKit _kit;
         private FtueService _ftue;
+        private GameLaunch _launch;
         private bool _dailyAutoShown;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
             IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
-            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss, FtueService ftue)
+            GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss, FtueService ftue,
+            GameLaunch launch)
         {
+            _launch = launch;
             _ftue = ftue;
             _boss = boss;
             _flow = flow;
@@ -61,13 +65,13 @@ namespace ArmorRush.UI
             _camera = cameraRig;
         }
 
-        private bool Busy => _flow.IsTransitioning || _session.IsShowingAd || _intro.Pending || door.IsBusy;
+        public bool IsBusy => _flow.IsTransitioning || _session.IsShowingAd || _intro.Pending || door.IsBusy;
 
         public void Init()
         {
             _kit = _car.GetComponentInChildren<CarKit>(true);
 
-            menu.Bind(_progress, PlayFromMenu, OpenGarage, OpenSettings, OpenDaily);
+            menu.Bind(_progress, PlayFromMenu, OpenSettings);
             hud.Bind(_session.Pause);
             settings.Bind(_sound, _vibration, CloseSettings, GoHome);
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
@@ -88,12 +92,14 @@ namespace ArmorRush.UI
             win.Hide();
             outOfArmor.Hide();
             door.gameObject.SetActive(false);
+            hub.Init(this);
             Show(_session.State);
         }
 
         /// <summary>The camera flies behind the car and the run starts when it gets there.</summary>
         public void StartRun()
         {
+            hub.CloseAll();
             // Behind the loading screen there is no menu to watch leaving.
             if (_flow.IsTransitioning) menu.Hide();
             else menu.Leave();
@@ -102,7 +108,7 @@ namespace ArmorRush.UI
 
         public void Back()
         {
-            if (Busy) return;
+            if (IsBusy || hub.Back()) return;
 
             if (dailyGift.IsShown) CloseDaily();
             else if (settings.IsShown) CloseSettings();
@@ -126,10 +132,11 @@ namespace ArmorRush.UI
             if (state == GameState.Menu)
             {
                 menu.Refresh();
-                AutoShowDaily();
+                hub.MenuShown(!_intro.Pending && !AutoShowDaily());
             }
             else
             {
+                hub.CloseAll();
                 hud.SetCoins(_progress.Coins);
                 hud.SetTime(_timer.Progress, _timer.Remaining, _timer.Elapsed);
             }
@@ -139,7 +146,7 @@ namespace ArmorRush.UI
             if (state == GameState.Paused) OpenSettingsPopup(true);
             else settings.Hide();
 
-            if (state == GameState.Won) OpenWin();
+            if (state == GameState.Won) PlayWin();
             else win.Hide();
 
             if (state == GameState.OutOfArmor)
@@ -152,18 +159,39 @@ namespace ArmorRush.UI
             else outOfArmor.Hide();
         }
 
+        // The reward show goes first, the win screen with the buttons waits behind it.
+        private void PlayWin() =>
+            hub.PlayWin(_session.Reward, _session.Gains.Stars, $"LEVEL {_session.Level} COMPLETED",
+                _session.CanDoubleReward, _session.DoubleReward, OpenWin);
+
         private void OpenWin() =>
             win.Open(_session.Level + 1, _progress.Coins, _session.Reward, _session.CanDoubleReward,
                 _session.BossBonus);
 
         private void RefreshResult()
         {
-            if (_session.State == GameState.Won) OpenWin();
+            if (_session.State == GameState.Won && !hub.UpdateWin(_session.Reward)) OpenWin();
         }
+
+        /// <summary>From the hub: zero starts the next new level, another number replays a passed one.</summary>
+        public void Play(int replayLevel)
+        {
+            if (replayLevel == 0 && _launch.ReplayLevel == 0)
+            {
+                PlayFromMenu();
+                return;
+            }
+            if (IsBusy) return;
+
+            _launch.ReplayLevel = replayLevel;
+            _flow.ForceEnter<EnterLevelFlowState>();
+        }
+
+        public void RefreshMenu() => menu.Refresh();
 
         private void PlayFromMenu()
         {
-            if (Busy) return;
+            if (IsBusy) return;
 
             // The scene behind the menu is already a fresh run, so nothing is reloaded.
             _flow.ForceSetState<EnterLevelFlowState>();
@@ -172,19 +200,23 @@ namespace ArmorRush.UI
 
         private void NextLevel()
         {
-            if (!Busy) _flow.ForceEnter<EnterLevelFlowState>();
+            if (IsBusy) return;
+
+            _launch.ReplayLevel = 0;
+            _flow.ForceEnter<EnterLevelFlowState>();
         }
 
         // Once per launch, when a gift waits and the tutorial levels are over.
-        private void AutoShowDaily()
+        private bool AutoShowDaily()
         {
-            if (_dailyAutoShown || !_progress.CanClaimDaily || FtueRules.IsUnlosable(_progress.Level)) return;
+            if (_dailyAutoShown || !_progress.CanClaimDaily || FtueRules.IsUnlosable(_progress.Level)) return false;
 
             _dailyAutoShown = true;
             OpenDaily();
+            return true;
         }
 
-        private void OpenDaily()
+        public void OpenDaily()
         {
             if (_session.IsShowingAd || _intro.Pending || door.IsBusy) return;
 
@@ -196,17 +228,17 @@ namespace ArmorRush.UI
 
         private void ClaimDaily()
         {
+            int day = _progress.DailyClaimedCount + 1;
+            int coins = _progress.DailyReward;
             if (!_progress.TryClaimDaily()) return;
 
-            _sound.Play(SoundId.Coin);
-            _vibration.Play(VibrationId.Coin);
-            menu.Refresh();
             dailyGift.Hide();
+            hub.PlayDaily(day, coins);
         }
 
         private void OpenSettings()
         {
-            if (!Busy) OpenSettingsPopup(false);
+            if (!IsBusy) OpenSettingsPopup(false);
         }
 
         private void OpenSettingsPopup(bool paused)
@@ -221,9 +253,9 @@ namespace ArmorRush.UI
             _session.Resume();
         }
 
-        private void OpenGarage()
+        public void OpenGarage()
         {
-            if (Busy) return;
+            if (IsBusy) return;
 
             _sound.Play(SoundId.Whoosh);
             menu.Leave();
@@ -237,7 +269,7 @@ namespace ArmorRush.UI
 
         private void CloseGarage()
         {
-            if (Busy) return;
+            if (IsBusy) return;
 
             bool bought = garage.BoughtSomething;
             door.Run(_sound, _vibration, () =>
@@ -245,6 +277,7 @@ namespace ArmorRush.UI
                 garage.Hide();
                 menu.Show();
                 menu.Refresh();
+                hub.MenuShown(false);
                 // Behind the shut door the camera steps back, then comes in as the door rises.
                 _camera.Cut(CameraShot.Arrival);
                 _camera.MoveTo(CameraShot.Menu, ArrivalTime);
@@ -262,7 +295,7 @@ namespace ArmorRush.UI
 
         private void Retry()
         {
-            if (Busy) return;
+            if (IsBusy) return;
 
             _session.Abandon();
             _flow.ForceEnter<EnterLevelFlowState>();
@@ -270,7 +303,7 @@ namespace ArmorRush.UI
 
         private void GoHome()
         {
-            if (Busy) return;
+            if (IsBusy) return;
 
             _session.Abandon();
             _flow.ForceEnter<EnterMenuFlowState>();
