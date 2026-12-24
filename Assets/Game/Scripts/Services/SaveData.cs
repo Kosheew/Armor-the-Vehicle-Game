@@ -89,6 +89,12 @@ namespace ArmorRush.Services
         /// <summary>Levels of every bought car. The first car lives in armorLevel, damageLevel and fireRateLevel.</summary>
         public List<CarUpgrades> cars = new List<CarUpgrades>();
 
+        /// <summary>The day the challenge was made and the level it was made for; the last day and weekend with a prize.</summary>
+        public int eventDay;
+        public int eventLevel;
+        public int dailyRunDone;
+        public int rushDone;
+
         /// <summary>Null for the first car.</summary>
         public CarUpgrades FindCar(string id)
         {

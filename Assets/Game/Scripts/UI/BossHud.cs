@@ -55,7 +55,7 @@ namespace ArmorRush.UI
             boss.SlamEnded += OnSlamEnded;
             boss.Staggered += OnStaggered;
             boss.Enraged += OnEnraged;
-            boss.Beaten += OnBeaten;
+            boss.Fell += OnFell;
             HideAll();
         }
 
@@ -69,7 +69,7 @@ namespace ArmorRush.UI
             _boss.SlamEnded -= OnSlamEnded;
             _boss.Staggered -= OnStaggered;
             _boss.Enraged -= OnEnraged;
-            _boss.Beaten -= OnBeaten;
+            _boss.Fell -= OnFell;
         }
 
         private void HideAll()
@@ -113,7 +113,7 @@ namespace ArmorRush.UI
 
         private void OnEnraged() => Banner("ENRAGED!");
 
-        private void OnBeaten()
+        private void OnFell()
         {
             _bar = false;
             barRoot.gameObject.SetActive(false);

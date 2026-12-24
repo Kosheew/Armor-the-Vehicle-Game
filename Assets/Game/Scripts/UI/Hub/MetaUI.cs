@@ -25,6 +25,7 @@ namespace ArmorRush.UI
         [SerializeField] private RanksScreen ranks;
         [SerializeField] private PassScreen pass;
         [SerializeField] private ChestOddsPopup odds;
+        [SerializeField] private RunEventPopup runEvent;
         [SerializeField] private RewardSequence sequence;
         [SerializeField] private RewardOverlay overlay;
         [SerializeField] private Toast toast;
@@ -72,7 +73,7 @@ namespace ArmorRush.UI
         public void Init(UIRoot root)
         {
             _root = root;
-            foreach (var view in new MetaView[] { shop, starter, noAds, tasks, wheel, road, ranks, pass, odds, overlay })
+            foreach (var view in new MetaView[] { shop, starter, noAds, tasks, wheel, road, ranks, pass, odds, runEvent, overlay })
             {
                 view.Bind(this);
                 view.Hide();
@@ -149,6 +150,15 @@ namespace ArmorRush.UI
         public void OpenRanks() => Open(ranks);
         public void OpenOdds() => Open(odds);
 
+        public void OpenDailyRun() => OpenEvent(RunMode.Daily);
+        public void OpenBossRush() => OpenEvent(RunMode.BossRush);
+
+        private void OpenEvent(RunMode mode)
+        {
+            runEvent.Mode = mode;
+            if (Open(runEvent)) _analytics.TrackSafely("event_open", ("mode", mode.ToString().ToLowerInvariant()));
+        }
+
         public void OpenRoad()
         {
             if (Open(road)) _analytics.TrackSafely("chapter_open");
@@ -173,6 +183,11 @@ namespace ArmorRush.UI
         public void Play(int replayLevel)
         {
             if (!IsBusy) _root.Play(replayLevel);
+        }
+
+        public void PlayEvent(RunMode mode)
+        {
+            if (!IsBusy) _root.PlayEvent(mode);
         }
 
         // Money

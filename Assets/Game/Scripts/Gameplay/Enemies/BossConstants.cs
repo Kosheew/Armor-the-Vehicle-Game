@@ -57,5 +57,10 @@ namespace ArmorRush.Gameplay
 
         /// <summary>After this long the slams come twice as often.</summary>
         public const float EnrageSeconds = 60f;
+
+        /// <summary>Boss Rush: the health of each boss next to the same boss of a level, and the wait for the next one.</summary>
+        public const float RushHealth = 0.6f;
+        public const float RushFirstTime = 3f;
+        public const float RushPause = 4f;
     }
 }

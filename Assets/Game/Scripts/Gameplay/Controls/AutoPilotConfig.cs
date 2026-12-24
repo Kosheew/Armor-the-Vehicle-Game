@@ -21,6 +21,9 @@ namespace ArmorRush.Gameplay
         public string[] paints = Array.Empty<string>();
         public string[] trails = Array.Empty<string>();
 
+        /// <summary>Daily or BossRush plays that event over and over instead of the levels.</summary>
+        public string mode;
+
         /// <summary>Stay in the menu and only lend the save, for a look at the screens.</summary>
         public bool idle;
 

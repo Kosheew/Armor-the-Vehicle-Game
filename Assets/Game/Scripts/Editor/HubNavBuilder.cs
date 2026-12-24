@@ -27,6 +27,15 @@ namespace ArmorRush.EditorTools
             MetaKit.Place(pass, 931f, 900f);
             pass.Find("art calendar").GetComponent<Image>().sprite = FigmaScreen.Icon("crown");
             pass.Find("DAILY").GetComponent<TMP_Text>().text = "PASS";
+            // The frame knows no events either: they close the bottom of the two columns.
+            var dailyRun = FigmaScreen.Copy(s.Rect("entry DAILY"), root, "entry DAILY RUN");
+            MetaKit.Place(dailyRun, 931f, 1160f);
+            dailyRun.Find("art calendar").GetComponent<Image>().sprite = FigmaScreen.Icon("target");
+            dailyRun.Find("DAILY").GetComponent<TMP_Text>().text = "DAILY RUN";
+            var bossRush = FigmaScreen.Copy(s.Rect("entry DAILY"), root, "entry BOSS RUSH");
+            MetaKit.Place(bossRush, 21f, 1160f);
+            bossRush.Find("art calendar").GetComponent<Image>().sprite = FigmaScreen.Icon("skull");
+            bossRush.Find("DAILY").GetComponent<TMP_Text>().text = "BOSS RUSH";
             // The odds have to be a tap away from the chest; the frame does not show how, so it is a small "i" on the plate.
             var info = FigmaScreen.Copy(s.Rect("coin plate > plus"), s.Rect("win chest"), "info");
             info.anchoredPosition = s.Rect("win chest > WIN CHEST").anchoredPosition + new Vector2(425f, 4f);
@@ -42,6 +51,8 @@ namespace ArmorRush.EditorTools
             UIKit.Set(nav, "daily", Entry(s.Rect("entry DAILY"), "art calendar", "DAILY"));
             UIKit.Set(nav, "spin", Entry(s.Rect("entry SPIN"), "art wheel", "SPIN"));
             UIKit.Set(nav, "pass", Entry(pass, "art calendar", "DAILY"));
+            UIKit.Set(nav, "dailyRun", Entry(dailyRun, "art calendar", "DAILY"));
+            UIKit.Set(nav, "bossRush", Entry(bossRush, "art calendar", "DAILY"));
             UIKit.Set(nav, "oddsButton", FigmaScreen.Button(info));
 
             BuildChest(s, nav);

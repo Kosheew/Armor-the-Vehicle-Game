@@ -31,6 +31,15 @@ namespace ArmorRush.Meta
             if (!run.Won) return new RunGains();
 
             var config = _road.Config;
+            if (run.Event)
+            {
+                return new RunGains
+                {
+                    Stars = RoadRules.Stars(run.HealthShare, run.Revived, run.Boss, run.Slammed, config.twoStarHealth,
+                        config.threeStarHealth)
+                };
+            }
+
             _tasks.Add(DailyTaskKind.WinLevels, 1);
             if (run.Boss) _tasks.Add(DailyTaskKind.BeatBosses, 1);
             if (run.HealthShare >= config.threeStarHealth) _tasks.Add(DailyTaskKind.WinHealthy, 1);

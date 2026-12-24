@@ -9,6 +9,33 @@ namespace ArmorRush.Gameplay
     public class RunModifiers
     {
         public int Level = 1;
+        public RunMode Mode;
+
+        // An event plays the player's own level on another road; zero means the road of the level.
+        private int _waveLevel;
+        private int _biomeLevel;
+
+        /// <summary>Whose waves, perk gates and boss come.</summary>
+        public int WaveLevel
+        {
+            get => _waveLevel > 0 ? _waveLevel : Level;
+            set => _waveLevel = value;
+        }
+
+        /// <summary>Whose biome the road is in.</summary>
+        public int BiomeLevel
+        {
+            get => _biomeLevel > 0 ? _biomeLevel : Level;
+            set => _biomeLevel = value;
+        }
+
+        /// <summary>The day or the weekend of the event, so its prize is paid once.</summary>
+        public int EventKey;
+
+        /// <summary>A perk the run begins with, or null.</summary>
+        public string StartPerk;
+        public int StartStacks;
+
         public float CarHealth = 1f;
         public float Damage = 1f;
         public float FireRate = 1f;
@@ -71,6 +98,12 @@ namespace ArmorRush.Gameplay
         public void CopyFrom(RunModifiers other)
         {
             Level = other.Level;
+            Mode = other.Mode;
+            _waveLevel = other._waveLevel;
+            _biomeLevel = other._biomeLevel;
+            EventKey = other.EventKey;
+            StartPerk = other.StartPerk;
+            StartStacks = other.StartStacks;
             CarHealth = other.CarHealth;
             Damage = other.Damage;
             FireRate = other.FireRate;

@@ -27,6 +27,7 @@ namespace ArmorRush.EditorTools
             UIKit.Set(hub, "ranks", ProgressScreensBuilder.BuildRanks(root));
             UIKit.Set(hub, "pass", ProgressScreensBuilder.BuildPass(root));
             UIKit.Set(hub, "odds", BuildOdds(root));
+            UIKit.Set(hub, "runEvent", BuildEvent(root));
             UIKit.Set(hub, "overlay", BuildOverlay(root));
             UIKit.Set(hub, "sequence", RewardSequenceBuilder.Build(root));
             UIKit.Set(hub, "toast", BuildToast(root));
@@ -159,6 +160,33 @@ namespace ArmorRush.EditorTools
             button.targetGraphic = restore;
             restore.gameObject.AddComponent<ButtonFeedback>();
             UIKit.Set(view, "restoreButton", button);
+            return view;
+        }
+
+        // The frames have no popup of an event: it is the plate of NO ADS with other words.
+        private static RunEventPopup BuildEvent(Transform hub)
+        {
+            var view = MetaKit.View<RunEventPopup>("run_event_popup", hub, true, out var panel);
+            var s = FigmaScreen.Build("noads", panel, MetaKit.All(UIKit.Pin.Middle, "background"));
+            MetaKit.Cover(view, s.Rect("dim"));
+            MetaKit.Close(view, s, "popup REMOVE ADS > close");
+            s.Rect("art rays").gameObject.AddComponent<UISpin>();
+
+            UIKit.Set(view, "title", s.Text("popup REMOVE ADS > title plate > REMOVE ADS", 547f));
+            UIKit.Set(view, "art", s.Image("art noAds"));
+            UIKit.Set(view, "dailyArt", FigmaScreen.Icon("target"));
+            UIKit.Set(view, "rushArt", FigmaScreen.Icon("skull"));
+            s.Image("No pop-up ads > art noAds").sprite = FigmaScreen.Icon("road");
+            UIKit.Set(view, "road", s.Text("No pop-up ads > No pop-up ads", 640f));
+            UIKit.Set(view, "ruleIcon", s.Image("No banner ads > art noBanner"));
+            UIKit.Set(view, "rule", s.Text("No banner ads > No banner ads", 640f));
+            UIKit.Set(view, "prizeIcon", s.Image("Reward videos stay optional > art playAd"));
+            UIKit.Set(view, "chestIcon", FigmaScreen.Icon("chestGold"));
+            UIKit.Set(view, "paintIcon", FigmaScreen.Icon("gift"));
+            UIKit.Set(view, "prize", s.Text("Reward videos stay optional > Reward videos stay optional", 640f));
+            s.Text("button $ 4.99 > $ 4.99").text = "PLAY";
+            UIKit.Set(view, "playButton", s.Button("button $ 4.99"));
+            UIKit.Set(view, "timer", s.Text("Restore purchases", 800f));
             return view;
         }
 

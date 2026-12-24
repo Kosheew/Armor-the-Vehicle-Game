@@ -40,10 +40,10 @@ namespace ArmorRush.Gameplay
 
         public void InitialSpawn()
         {
-            var level = _catalog.Get(_run.Level);
+            var level = _catalog.Get(_run.WaveLevel);
             if (level == null || level.Waves == null)
             {
-                Debug.LogError($"[EnemySpawner] No waves for level {_run.Level}");
+                Debug.LogError($"[EnemySpawner] No waves for level {_run.WaveLevel}");
                 return;
             }
 

@@ -33,6 +33,7 @@ namespace ArmorRush.Gameplay
         private readonly LazyInject<Car> _car;
         private readonly IPoolService _pools;
         private readonly GameFlowStateMachine _flow;
+        private readonly GameLaunch _launch;
         private readonly ProgressService _progress;
         private readonly SaveService _save;
         private readonly RunStats _stats;
@@ -50,7 +51,7 @@ namespace ArmorRush.Gameplay
 
         public AutoPilot(LazyInject<UIRoot> ui, LazyInject<GameSession> session, LazyInject<PerkGates> gates,
             LazyInject<PerkService> perks, LazyInject<Car> car, IPoolService pools, GameFlowStateMachine flow,
-            ProgressService progress, SaveService save, RunStats stats, TimerModel timer)
+            GameLaunch launch, ProgressService progress, SaveService save, RunStats stats, TimerModel timer)
         {
             _ui = ui;
             _session = session;
@@ -59,6 +60,7 @@ namespace ArmorRush.Gameplay
             _car = car;
             _pools = pools;
             _flow = flow;
+            _launch = launch;
             _progress = progress;
             _save = save;
             _stats = stats;
@@ -131,6 +133,14 @@ namespace ArmorRush.Gameplay
         // True when the save has to be moved to another level, which needs a fresh scene.
         private bool ChooseLevel()
         {
+            if (!string.IsNullOrEmpty(_config.mode))
+            {
+                var mode = Enum.Parse<RunMode>(_config.mode);
+                if (_launch.Mode == mode) return false;
+                _launch.Mode = mode;
+                return true;
+            }
+
             if (_config.levels.Length == 0) return false;
 
             var data = _save.Data;

@@ -1,3 +1,4 @@
+using ArmorRush.Gameplay;
 using ArmorRush.Meta;
 using TMPro;
 using UnityEngine;
@@ -22,6 +23,8 @@ namespace ArmorRush.UI
         [SerializeField] private HubButton spin;
         [SerializeField] private HubButton tasks;
         [SerializeField] private HubButton pass;
+        [SerializeField] private HubButton dailyRun;
+        [SerializeField] private HubButton bossRush;
         [Header("Chest")]
         [SerializeField] private Button chestButton;
         [SerializeField] private Button oddsButton;
@@ -41,12 +44,14 @@ namespace ArmorRush.UI
         private RankService _ranks;
         private RoadService _road;
         private SeasonPassService _pass;
+        private RunEventsService _events;
 
         [Inject]
         public void Construct(ProgressService progress, ShopService shop, StarterOfferService starter, ChestService chest,
             DailyTasksService dailyTasks, LuckyWheelService wheel, RankService ranks, RoadService road,
-            SeasonPassService seasonPass)
+            SeasonPassService seasonPass, RunEventsService events)
         {
+            _events = events;
             _progress = progress;
             _shop = shop;
             _starter = starter;
@@ -69,6 +74,8 @@ namespace ArmorRush.UI
             spin.Bind(hub.OpenWheel, hub.ShowLocked);
             tasks.Bind(hub.OpenTasks, hub.ShowLocked);
             pass.Bind(hub.OpenPass, hub.ShowLocked);
+            dailyRun.Bind(hub.OpenDailyRun, hub.ShowLocked);
+            bossRush.Bind(hub.OpenBossRush, hub.ShowLocked);
             garageTab.Bind(hub.OpenGarage, hub.ShowLocked);
             daily.Bind(hub.OpenDaily, hub.ShowLocked);
             chestButton.onClick.AddListener(hub.OpenChest);
@@ -104,10 +111,23 @@ namespace ArmorRush.UI
         {
             offer.SetShown(_starter.IsActive);
             if (_starter.IsActive) offer.ShowLabel(UIText.Clock(_starter.SecondsLeft));
+            ShowEvent(dailyRun, RunMode.Daily);
+            bossRush.SetShown(_events.IsRunning(RunMode.BossRush));
+            ShowEvent(bossRush, RunMode.BossRush);
             spin.Show(_progress.Level, _wheel.Config.unlockLevel, 0);
             if (!_wheel.IsUnlocked) return;
             spin.ShowBadge(_wheel.IsFreeReady ? "!" : null);
             if (!_wheel.IsFreeReady) spin.ShowLabel(UIText.Clock(_wheel.SecondsToFree));
+        }
+
+        private void ShowEvent(HubButton entry, RunMode mode)
+        {
+            int unlock = RunEventsService.UnlockLevel(mode);
+            bool open = _events.IsOpen(mode);
+            entry.Show(_progress.Level, unlock, 0);
+            if (_progress.Level < unlock) return;
+            entry.ShowBadge(open ? "!" : null);
+            if (!open) entry.ShowLabel(UIText.Clock(_events.SecondsLeft(mode)));
         }
     }
 }

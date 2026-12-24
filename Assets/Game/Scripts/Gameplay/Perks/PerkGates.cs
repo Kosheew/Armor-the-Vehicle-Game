@@ -98,7 +98,7 @@ namespace ArmorRush.Gameplay
             _sound = sound;
             _onStruck = OnStruck;
 
-            var level = catalog.Get(run.Level);
+            var level = catalog.Get(run.WaveLevel);
             _windows = level != null && level.Gates != null ? level.Gates : Array.Empty<GateWindow>();
         }
 

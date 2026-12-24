@@ -30,12 +30,12 @@ namespace ArmorRush.Gameplay
             _pools = pools;
             _car = car;
             _boss = boss;
-            _boss.Beaten += Burst;
+            _boss.Fell += Burst;
         }
 
         private void OnDestroy()
         {
-            if (_boss != null) _boss.Beaten -= Burst;
+            if (_boss != null) _boss.Fell -= Burst;
         }
 
         public void Launch(Vector3 target, float flight, int damage, float health)

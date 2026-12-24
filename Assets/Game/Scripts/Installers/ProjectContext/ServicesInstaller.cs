@@ -81,6 +81,7 @@ namespace ArmorRush.Installers
             Container.Bind<RoadService>().AsSingle();
             Container.Bind<StarterOfferService>().AsSingle();
             Container.Bind<ShopService>().AsSingle();
+            Container.Bind<RunEventsService>().AsSingle();
             Container.Bind<RunMetaService>().AsSingle();
         }
 

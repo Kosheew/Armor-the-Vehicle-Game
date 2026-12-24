@@ -37,6 +37,8 @@ namespace ArmorRush.Gameplay
         private readonly IRewardedAds _ads;
         private readonly IAnalytics _analytics;
         private readonly RunMetaService _meta;
+        private readonly RunModifiers _run;
+        private readonly RunEventsService _events;
 
         private float _deathTimer;
         private bool _rewardPaid;
@@ -55,6 +57,13 @@ namespace ArmorRush.Gameplay
 
         /// <summary>A level passed before, picked on the road map: it pays less.</summary>
         public bool IsReplay { get; }
+
+        public RunMode Mode => _run.Mode;
+
+        private bool IsEvent => Mode != RunMode.Campaign;
+
+        /// <summary>The prize a won event paid, or null.</summary>
+        public string EventPrize { get; private set; }
 
         private float CoinShare => IsReplay ? _meta.ReplayCoins : 1f;
 
@@ -76,8 +85,11 @@ namespace ArmorRush.Gameplay
 
         public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
             ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics, PerkService perks,
-            BossRun boss, FtueService ftue, RunModifiers modifiers, RunMetaService meta)
+            BossRun boss, FtueService ftue, RunModifiers modifiers, RunMetaService meta,
+            RunEventsService events)
         {
+            _run = modifiers;
+            _events = events;
             _meta = meta;
             _ftue = ftue;
             _boss = boss;
@@ -93,7 +105,7 @@ namespace ArmorRush.Gameplay
             _vibration = vibration;
 
             Level = modifiers.Level;
-            IsReplay = Level < _progress.Level;
+            IsReplay = !IsEvent && Level < _progress.Level;
             _timer.Completed += Win;
             _stats.Changed += OnKill;
 
@@ -102,7 +114,11 @@ namespace ArmorRush.Gameplay
             _boss.Beaten += Win;
             _boss.Failed += () => _timer.Endless = false;
             _boss.SlamEnded += landed => _slammed |= landed;
-            _perks.Picked += (_, _) => _meta.PerkPicked();
+            // The perk an event begins with was not picked by the player.
+            _perks.Picked += (_, _) =>
+            {
+                if (State == GameState.Playing) _meta.PerkPicked();
+            };
         }
 
         public void Play()
@@ -111,8 +127,9 @@ namespace ArmorRush.Gameplay
 
             _car.Invulnerable = false;
             _perks.StartRun();
+            for (int i = 0; i < _run.StartStacks; i++) _perks.Pick(_run.StartPerk);
             _timer.Start();
-            _attempt = _progress.RegisterAttempt(Level);
+            _attempt = IsEvent ? 1 : _progress.RegisterAttempt(Level);
             Track("level_start");
             if (Level == 1) _ftue.Complete(FtueStep.Run1Start, Level);
             else if (Level == 2) _ftue.Complete(FtueStep.Run2Start, Level);
@@ -261,7 +278,7 @@ namespace ArmorRush.Gameplay
             try
             {
                 _analytics.Track(name, ("level", Level), ("attempt", _attempt), ("time", Mathf.RoundToInt(_timer.Elapsed)),
-                    ("kills", _stats.Kills));
+                    ("kills", _stats.Kills), ("mode", Mode.ToString().ToLowerInvariant()));
             }
             catch (Exception exception)
             {
@@ -275,14 +292,17 @@ namespace ArmorRush.Gameplay
 
             _rewardPaid = true;
             bool boss = won && _boss.IsBossLevel;
-            Reward = _progress.FinishRun(Level, _stats.Kills, won, boss, CoinShare);
-            BossBonus = boss ? Mathf.RoundToInt(_progress.BossBonus(Level, _stats.Kills) * CoinShare) : 0;
+            // An event pays for the zombies and gives its own prize; the level stays where it was.
+            Reward = _progress.FinishRun(Level, _stats.Kills, won && !IsEvent, boss, CoinShare);
+            if (won && IsEvent) EventPrize = _events.Win(_run);
+            BossBonus = boss && !IsEvent ? Mathf.RoundToInt(_progress.BossBonus(Level, _stats.Kills) * CoinShare) : 0;
             Gains = _meta.Finish(new RunResult
             {
                 Level = Level,
                 Won = won,
                 Boss = boss,
                 Replay = IsReplay,
+                Event = IsEvent,
                 Revived = ReviveUsed,
                 Slammed = _slammed,
                 HealthShare = (float)_car.Health / _car.MaxHealth,

@@ -180,11 +180,16 @@ namespace ArmorRush.UI
 
         // The reward show goes first, the win screen with the buttons waits behind it.
         private void PlayWin() =>
-            hub.PlayWin(_session.Reward, _session.Gains.Stars, $"LEVEL {_session.Level} COMPLETED",
+            hub.PlayWin(_session.Reward, _session.Gains.Stars, WinCaption,
                 _session.CanDoubleReward, _session.DoubleReward, OpenWin);
 
+        private string WinCaption => _session.Mode == RunMode.Daily ? "DAILY RUN COMPLETED"
+            : _session.Mode == RunMode.BossRush ? "BOSS RUSH COMPLETED"
+            : $"LEVEL {_session.Level} COMPLETED";
+
         private void OpenWin() =>
-            win.Open(_session.Level, _session.Reward, _session.CanDoubleReward, _session.BossBonus);
+            win.Open(_session.Level, _progress.Level, _session.Reward, _session.CanDoubleReward,
+                _session.EventPrize ?? (_session.BossBonus > 0 ? $"BOSS BONUS +{UIText.Number(_session.BossBonus)}" : null));
 
         private void RefreshResult()
         {
@@ -205,6 +210,14 @@ namespace ArmorRush.UI
             _flow.ForceEnter<EnterLevelFlowState>();
         }
 
+        public void PlayEvent(RunMode mode)
+        {
+            if (IsBusy) return;
+
+            _launch.Mode = mode;
+            _flow.ForceEnter<EnterLevelFlowState>();
+        }
+
         public void RefreshMenu() => menu.Refresh();
 
         private void PlayFromMenu()
@@ -221,6 +234,7 @@ namespace ArmorRush.UI
             if (IsBusy) return;
 
             _launch.ReplayLevel = 0;
+            _launch.Mode = RunMode.Campaign;
             _flow.ForceEnter<EnterLevelFlowState>();
         }
 
