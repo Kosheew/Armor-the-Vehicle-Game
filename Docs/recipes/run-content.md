@@ -43,6 +43,9 @@ Everything visible is made by `ArmorRushBuilder.Build` and then `RunContentBuild
 - **Tint through a `MaterialPropertyBlock`** (`BodyTint`): flash, freeze, rage and boss colour share
   one renderer. One class owns the block, the others only ask it.
 - **Pooled things keep their state.** Reset flags, age, colour and scale in `OnSpawned`, not in `Awake`.
+- **A new element of a serialized array copies the previous one.** Seven new kinds inherited a "look of"
+  number and all wore the Brute's body. A builder sets every field, and `BossRosterTests` checks that
+  each kind has its own body and corpse.
 - **Shot sound under many hits.** Every new sound has `minInterval`; without it ten shotgun pellets
   play ten sounds in one frame.
 - **`exec` answers "timed out after 5000ms"** and still finishes; look at the time of `Game.unity`.

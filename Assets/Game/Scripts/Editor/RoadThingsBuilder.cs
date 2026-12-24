@@ -158,7 +158,7 @@ namespace ArmorRush.EditorTools
             material.SetColor("_BaseColor", UIKit.Hex("FFE9A8"));
             material.SetFloat("_Surface", 1f);
             material.SetFloat("_Blend", 2f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.One);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             material.SetFloat("_DstBlend", (float)BlendMode.One);
             material.SetFloat("_ZWrite", 0f);
             material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");

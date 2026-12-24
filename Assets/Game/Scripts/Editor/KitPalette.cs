@@ -54,7 +54,7 @@ namespace ArmorRush.EditorTools
             material.SetTexture("_EmissionMap", ModelBuilder.ImportPalette(GlowPath));
             material.SetColor("_EmissionColor", Color.white * GlowPower);
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // URP drops _EMISSION without an emissive flag
             EditorUtility.SetDirty(material);
             return material;
         }
