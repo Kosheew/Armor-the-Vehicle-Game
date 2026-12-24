@@ -64,7 +64,47 @@ an error of 3 degrees, picks random gates and always buys the cheapest upgrade.
 - The bot does not aim at a weak spot and does not choose gates, so a person does better. Tune for
   the bot to lose sometimes from level 25 on, and never on levels 1-3.
 
-RESULTS_HERE
+## Result of the final run
+
+Clean save, machine gun, first car, no weapons or cars bought. Levels 20 and 50 were played three
+times on their own after the last change (boss of 20: health 1.8 → 2.3), with the upgrades of the run.
+
+| Levels | Wins / runs | Win rate | HP left, mean | HP left, least | Coins per win | Upgrades A/D/R/C |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1-5 | 5/5 | 100% | 55% | 29% | 201 | 5/4/2/0 |
+| 6-10 | 5/5 | 100% | 56% | 25% | 341 | 9/8/5/3 |
+| 11-15 | 5/5 | 100% | 70% | 51% | 627 | 12/11/9/6 |
+| 16-20 | 7/7 | 100% | 74% | 48% | 953 | 15/14/12/10 |
+| 21-25 | 5/5 | 100% | 59% | 37% | 1105 | 18/16/14/12 |
+| 26-30 | 5/5 | 100% | 59% | 46% | 1383 | 20/18/16/14 |
+| 31-35 | 5/5 | 100% | 59% | 18% | 1552 | 20/20/19/16 |
+| 36-40 | 5/5 | 100% | 52% | 25% | 1967 | 20/20/20/20 |
+| 41-45 | 5/5 | 100% | 26% | 8% | 2309 | 20/20/20/20 |
+| 46-50 | 7/12 | 58% | 28% | 4% | 2613 | 20/20/20/20 |
+
+| Boss level | Fight, s | HP left |
+| --- | --- | --- |
+| 5 | 13 | 71% |
+| 10 | 15 | 45% |
+| 15 | 13 | 51% |
+| 20 | 16/8/15 | 66%/91%/55% |
+| 25 | 10 | 66% |
+| 30 | 15 | 49% |
+| 35 | 10 | 88% |
+| 40 | 13 | 58% |
+| 45 | 15 | 40% |
+| 50 | 17/12/22 | 7%/43%/17% |
+
+- No wall: the only losses are on 47-49 (1-2 each), where the bot has nothing more to buy for its first car
+  and 20k+ coins lie unspent. A player has a better weapon and car by then.
+- The bot is better than a new player, so its win rate says nothing about the target of 65-80%: watch
+  `HP left` here and check the win rate on real players.
+- All upgrades of the first car are full on level 40, not on 80-100 as the design says: there are
+  three times more kills than it counted on. Weapons (16k) and cars (30k and their upgrades) are the sinks
+  that are left. If soft launch shows a lack of goals, lower `coinsPerKill` (3).
+- Two things made the difference: `enemyHealthPerLevelSquared` (0.002, stops at step
+  `enemyHealthSquaredSteps` = 32, or level 48 becomes a wall) and `BossConstants.StaggerShare`
+  (0.08 → 0.13: with 8% every slam was cancelled by ordinary fire and bosses did no harm).
 
 ## Adding more
 

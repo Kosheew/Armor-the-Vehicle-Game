@@ -56,7 +56,7 @@ namespace ArmorRush.EditorTools
         {
             // By turns: Butcher, Plague Queen (easier to hit, so more), Iron Jaw. Goes down at the end: enemy health still
             // grows there while the damage of the car is at its limit.
-            float[] health = { 1.6f, 1.9f, 1.8f, 1.8f, 2.4f, 2.1f, 1.7f, 2.1f, 1.9f, 1.5f };
+            float[] health = { 1.6f, 1.9f, 1.8f, 2.3f, 2.4f, 2.1f, 1.7f, 2.1f, 1.9f, 1.5f };
             return health[Mathf.Min(level / 5, health.Length) - 1];
         }
 
