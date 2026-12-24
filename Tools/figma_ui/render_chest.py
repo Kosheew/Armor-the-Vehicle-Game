@@ -1,13 +1,13 @@
-"""The reward chest, painted to match the hero car (T-090).
+"""The reward chest, painted to match the hero car (T-090, T-092). Chest A (classic) is the chosen one.
 
     blender --background --factory-startup --python Tools/figma_ui/render_chest.py -- OUT_DIR LOOK [layers]
 
-LOOK: classic | puffy | studio. Without `layers` it writes OUT_DIR/chest_<look>.png (closed). With `layers` it writes
-chestRed, chestOpen (cropped composites) and chestBody, chestLid, chestLidOpen, chestCoins (one shared canvas:
-body under lid is the closed chest, lidOpen under body under coins is the open one).
+LOOK: classic (A) | puffy (B) | studio (C) | blue | gold (A in other colours). Without `layers` it writes the closed
+chest under the names in NAMES[LOOK]; with `layers` it writes chestRed, chestOpen (composites) and chestBody,
+chestLid, chestLidOpen, chestCoins (one shared canvas: body under lid is the closed chest, lidOpen under body under
+coins is the open one). To switch the chest the game uses, change which LOOK render_all.sh builds with `layers`.
 
-Blender gives flat tones, contact shadows and a part-ID pass; lines, gloss strokes and the single outline are
-painted on top in numpy.
+Blender gives flat tones, contact shadows and a part-ID pass (paint.py); gloss strokes are placed by hand here.
 """
 import math
 import os
@@ -21,29 +21,24 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT, LOOK, LAYERS = args[0], args[1], 'layers' in args
-from render_art import gear_points, linear, link, mesh, place, prism  # noqa: E402
+from paint import (NAVY, TONES, bbox, cycles, flat, grow, inner_lines, linear, outline, over, passes,  # noqa: E402
+                   resize, save_like, shader, write)
+from render_art import gear_points, mesh, place, prism  # noqa: E402
 
 TURN, PITCH = 34, 25
 SIZE = 2048  # render size; saved at half
-NAVY = np.array((19, 22, 51), np.float32) / 255
-
-# deep, shadow, base, light (Docs/Art/ART-STYLE.md, the car's colours)
-TONES = {
-    'red': ('6E0C24', 'BE0A0E', 'EC1C14', 'FF6A4C'),
-    'blue': ('132C78', '0560C0', '0A88E8', '3CC6FF'),
-    'cap': ('17388C', '0A70CE', '16A2F6', '74DCFF'),
-    'yellow': ('8A4A08', 'E08C00', 'FFC30A', 'FFEE5A'),
-    'orange': ('7A2408', 'D44E00', 'FF8210', 'FFB840'),
-    'dark': ('06061A', '101230', '1C1E44', '2E3264'),
-    'glow': ('8A4A08', 'C87400', 'F2A50A', 'FFD23A'),
-}
-
 # hx, hy: half size; h: seam height; lid: dome height; taper: bottom / top width; bevel: roundness factor
 LOOKS = {
     'classic': dict(hx=1.16, hy=0.96, h=1.22, lid=0.92, taper=1.0, bevel=1.0, lock=1.0),
     'puffy': dict(hx=1.18, hy=0.98, h=1.06, lid=1.08, taper=0.9, bevel=1.45, lock=1.16),
     'studio': dict(hx=1.16, hy=0.96, h=1.22, lid=0.92, taper=1.0, bevel=1.0, lock=1.0),
 }
+LOOKS['blue'] = LOOKS['gold'] = LOOKS['classic']
+# part colour -> tone set, for the chests that differ from the red one only in colour
+SKINS = {'blue': {'red': 'cap', 'blue': 'royal', 'cap': 'royal'},
+         'gold': {'red': 'yellow', 'blue': 'red', 'cap': 'red', 'yellow': 'cap', 'orange': 'blue'}}
+NAMES = {'classic': ('chest', 'chestA'), 'puffy': ('chestB',), 'studio': ('chestC',), 'blue': ('chestBlue',),
+         'gold': ('chestGold',)}
 L = LOOKS[LOOK]
 HX, HY, H, LH, BV = L['hx'], L['hy'], L['h'], L['lid'], L['bevel']
 STUDIO = LOOK == 'studio'
@@ -51,91 +46,24 @@ MATS = {}
 
 
 def material(name):
-    """Flat-painted shader: tone from a fixed light and the height on the part, AO in the joints, edge glints."""
+    """The painted shader of paint.py; the studio look is physical gloss lit by real lamps."""
     if name in MATS:
         return MATS[name]
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    tones = TONES[name]
-
-    def node(kind, **props):
-        n = nt.nodes.new(kind)
-        for k, v in props.items():
-            setattr(n, k, v)
-        return n
-
-    def math_(op, a, b=None, clamp=False):
-        n = node('ShaderNodeMath', operation=op, use_clamp=clamp)
-        for i, v in enumerate((a, b)):
-            if v is None:
-                continue
-            if isinstance(v, (int, float)):
-                n.inputs[i].default_value = v
-            else:
-                nt.links.new(v, n.inputs[i])
-        return n.outputs[0]
-
-    def mix(fac, a, b):
-        n = node('ShaderNodeMix', data_type='RGBA')
-        for socket, v in ((n.inputs[0], fac), (n.inputs[6], a), (n.inputs[7], b)):
-            if isinstance(v, (int, float, tuple)):
-                socket.default_value = v
-            else:
-                nt.links.new(v, socket)
-        return n.outputs[2]
-
-    out = nt.nodes['Material Output']
-    if STUDIO:  # physical gloss, lit by real lamps
-        b = nt.nodes['Principled BSDF']
+    tones = TONES[SKINS.get(LOOK, {}).get(name, name)]
+    if STUDIO:
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        b = m.node_tree.nodes['Principled BSDF']
         b.inputs['Base Color'].default_value = linear(tones[2])
         b.inputs['Roughness'].default_value = 0.22
         b.inputs['Coat Weight'].default_value = 0.5
         b.inputs['Emission Color'].default_value = linear(tones[1])
         b.inputs['Emission Strength'].default_value = 1.2 if name == 'glow' else 0.12
-        MATS[name] = m
-        return m
-
-    geo = node('ShaderNodeNewGeometry')
-
-    def dot(v):
-        n = node('ShaderNodeVectorMath', operation='DOT_PRODUCT')
-        nt.links.new(geo.outputs['Normal'], n.inputs[0])
-        n.inputs[1].default_value = Vector(v).normalized()
-        return n.outputs['Value']
-
-    gen = node('ShaderNodeSeparateXYZ')
-    nt.links.new(node('ShaderNodeTexCoord').outputs['Generated'], gen.inputs[0])
-    tone = math_('ADD', dot((0.05, -0.55, 0.83)), math_('MULTIPLY', math_('SUBTRACT', gen.outputs['Z'], 0.55), 0.52))
-    tone = math_('ADD', tone, math_('MULTIPLY', math_('SUBTRACT', 0.5, gen.outputs['X']), 0.14))
-    ramp = node('ShaderNodeValToRGB')
-    stops = ramp.color_ramp.elements
-    stops[0].position, stops[0].color = 0.08, linear(tones[0])
-    stops[1].position, stops[1].color = 0.34, linear(tones[1])
-    for pos, c in ((0.62, tones[2]), (0.94, tones[3])):
-        stops.new(pos).color = linear(c)
-    nt.links.new(math_('DIVIDE', math_('ADD', tone, 0.45), 1.5, True), ramp.inputs[0])
-    color = ramp.outputs['Color']
-
-    if name != 'glow':
-        ao = node('ShaderNodeAmbientOcclusion', samples=8)
-        ao.inputs['Distance'].default_value = 0.24
-        color = mix(math_('POWER', ao.outputs['AO'], 1.5), linear(tones[0]), color)
-
-        def step(value, lo, hi, k):
-            return math_('MULTIPLY', math_('DIVIDE', math_('SUBTRACT', value, lo), hi - lo, True), k)
-
+    else:
         front = (math.sin(math.radians(TURN)), -math.cos(math.radians(TURN)), 0)
-        top_edge = (front[0], front[1], 1.0)
         left = (-math.cos(math.radians(TURN)), -math.sin(math.radians(TURN)), 0)
-        side_edge = (front[0] + left[0], front[1] + left[1], 0.15)
-        white = linear('FFF4E0')
-        color = mix(step(dot(top_edge), 0.972, 0.999, 0.42), color, white)
-        color = mix(step(dot(side_edge), 0.965, 0.998, 0.45), color, linear(tones[3]))
-
-    em = node('ShaderNodeEmission')
-    nt.links.new(color, em.inputs['Color'])
-    nt.links.new(em.outputs[0], out.inputs['Surface'])
+        m = shader(name, tones, (front[0], front[1], 1.0), (front[0] + left[0], front[1] + left[1], 0.15),
+                   glow=name == 'glow')
     MATS[name] = m
     return m
 
@@ -301,11 +229,11 @@ def lid():
 
 def coins():
     before = set(bpy.context.scene.collection.all_objects)
-    box((2 * HX - 0.62, 2 * HY - 0.62, 0.04), 'glow', (0, 0, H - 0.05), 0.015, 'gold_floor')  # below the rim
+    box((2 * HX - 0.44, 2 * HY - 0.44, 0.04), 'glow', (0, 0, H - 0.05), 0.015, 'gold_floor')  # below the rim
     spots = ((-0.55, 0.3, 0.22, -20, -25), (0.12, 0.4, 0.34, -30, 6), (0.66, 0.26, 0.2, -18, 28),
              (-0.68, -0.18, 0.08, -38, -12), (-0.2, 0.02, 0.26, -30, -4), (0.36, -0.08, 0.18, -40, 16),
              (-0.1, -0.38, 0.07, -55, -18), (-0.46, -0.44, 0.02, -62, 8), (0.28, -0.46, 0.03, -60, -8),
-             (-0.72, 0.42, 0.1, -25, -30), (0.76, 0.12, 0.14, -35, 34), (-0.28, 0.5, 0.3, -20, 14), (0.55, -0.52, -0.02, -68, 18))
+             (-0.72, 0.42, 0.1, -25, -30), (-0.28, 0.5, 0.3, -20, 14), (0.55, -0.52, -0.02, -68, 18))
     for i, (x, y, z, tilt, roll) in enumerate(spots):
         root = bpy.data.objects.new('coin_root', None)
         bpy.context.collection.objects.link(root)
@@ -361,21 +289,8 @@ def setup():
     cam.data.ortho_scale = max(max(xs) - min(xs), max(ys) - min(ys)) * 1.1
     bpy.context.view_layer.update()
 
-    scene.render.engine = 'CYCLES'
     scene.render.resolution_x = scene.render.resolution_y = SIZE
-    scene.render.film_transparent = True
-    scene.view_settings.view_transform = 'Standard'
-    scene.render.image_settings.file_format = 'PNG'
-    scene.render.image_settings.color_mode = 'RGBA'
-    try:
-        prefs = bpy.context.preferences.addons['cycles'].preferences
-        prefs.compute_device_type = 'METAL'
-        prefs.get_devices()
-        for d in prefs.devices:
-            d.use = d.type != 'CPU'
-        scene.cycles.device = 'GPU'
-    except (TypeError, KeyError):
-        pass  # no Metal: CPU is only slower
+    cycles(scene)
     world = bpy.data.worlds.new('w')
     scene.world = world
     world.use_nodes = True
@@ -393,79 +308,16 @@ def setup():
     return scene, cam, groups
 
 
-def pixels(path):
-    im = bpy.data.images.load(path)
-    w, h = im.size
-    px = np.empty(w * h * 4, np.float32)
-    im.pixels.foreach_get(px)
-    bpy.data.images.remove(im)
-    return px.reshape(h, w, 4)  # row 0 is the bottom, like camera coordinates
-
-
 def render_pass(scene, groups, visible, holdout=()):
     """Colour and part-id images of the `visible` groups; `holdout` groups only hide what is behind them."""
     for name, objs in groups.items():
         for o in objs:
             o.hide_render = name not in visible and name not in holdout
             o.is_holdout = name in holdout
-    objs = [o for name in visible for o in groups[name]]
-    tmp = os.path.join(bpy.app.tempdir, 'pass.png')
-    scene.render.filepath = tmp
-    scene.cycles.samples, scene.cycles.filter_width = (64 if STUDIO else 12), 1.2
-    scene.cycles.use_denoising = STUDIO
-    scene.render.dither_intensity = 1.0
-    bpy.ops.render.render(write_still=True)
-    color = pixels(tmp)
-
-    saved = [(o, o.data.materials[0]) for o in objs]
-    ids = {}
-    for i, o in enumerate(objs):
-        m = bpy.data.materials.new('id')
-        m.use_nodes = True
-        em = m.node_tree.nodes.new('ShaderNodeEmission')
-        code = f'{(i + 1) * 37 % 256:02X}{(i + 1) * 91 % 256:02X}{(i + 1) // 8 % 256 * 16 % 256:02X}'
-        em.inputs['Color'].default_value = linear(code)
-        m.node_tree.links.new(em.outputs[0], m.node_tree.nodes['Material Output'].inputs['Surface'])
-        o.data.materials[0] = m
-        ids[o] = i + 1
-    scene.cycles.samples, scene.cycles.filter_width = 1, 0.01
-    scene.cycles.use_denoising = False
-    scene.render.dither_intensity = 0.0
-    bpy.ops.render.render(write_still=True)
-    raw = np.round(pixels(tmp) * 255).astype(np.int32)
-    idmap = np.zeros(raw.shape[:2], np.int32)
-    for o, i in ids.items():
-        want = np.array((int((i) * 37 % 256), int(i * 91 % 256), i // 8 % 256 * 16 % 256))
-        idmap[(np.abs(raw[..., :3] - want).max(-1) <= 2) & (raw[..., 3] > 127)] = i
-    for o, m in saved:
-        o.data.materials[0] = m
-    return color, idmap, ids
+    return passes(scene, [o for name in visible for o in groups[name]], 64 if STUDIO else 12, STUDIO)
 
 
 # ------------------------------------------------------------------ paint over
-def grow(a, r):
-    """Dilation by about r pixels (octagon)."""
-    out = a.copy()
-    for i in range(r):
-        steps = ((1, 0), (-1, 0), (0, 1), (0, -1)) if i % 2 == 0 else ((1, 1), (-1, -1), (1, -1), (-1, 1))
-        src = out.copy()
-        for s in steps:
-            out = np.maximum(out, np.roll(src, s, (0, 1)))
-    return out
-
-
-def inner_lines(color, idmap):
-    """A thin darker line wherever two parts meet, in the colour of the part, as on the car."""
-    edge = np.zeros(idmap.shape, np.float32)
-    for shift in ((0, 1), (1, 0)):
-        other = np.roll(idmap, shift, (0, 1))
-        edge[(idmap != other) & (idmap > 0) & (other > 0)] = 1.0
-    edge = grow(edge, 2) * (idmap > 0)
-    edge = (edge + np.roll(edge, 1, 0) + np.roll(edge, -1, 0) + np.roll(edge, 1, 1) + np.roll(edge, -1, 1)) / 5
-    a = (edge * 0.82)[..., None]
-    color[..., :3] = color[..., :3] * (1 - a) + (color[..., :3] * 0.3 + NAVY * 0.3) * a
-
-
 class Painter:
     """Soft gloss strokes drawn at 3D points of one part, clipped to that part."""
 
@@ -548,54 +400,6 @@ def paint_lid(painter, objs):
         painter.stroke(inside, [(x0, -hd * 0.82, -0.04), (x0 + 0.3, hd * 0.82, -0.04)], w, a, soft=0.1)
 
 
-def over(top, bottom):
-    ta, ba = top[..., 3:], bottom[..., 3:]
-    a = ta + ba * (1 - ta)
-    rgb = (top[..., :3] * ta + bottom[..., :3] * ba * (1 - ta)) / np.maximum(a, 1e-4)
-    return np.concatenate([rgb, a], -1).astype(np.float32)
-
-
-def flat(alpha, rgb):
-    out = np.zeros(alpha.shape + (4,), np.float32)
-    out[..., :3] = rgb
-    out[..., 3] = alpha
-    return out
-
-
-def outline(layer, keep_out=None):
-    """The thin navy line around a layer; `keep_out` drops it where it would double over another layer."""
-    ring = grow(layer[..., 3], 15)
-    if keep_out is not None:
-        ring = ring * (1 - keep_out)
-    return over(layer, flat(ring, NAVY))
-
-
-def save(path, img, crop=None):
-    if crop:
-        y0, y1, x0, x1 = crop
-        img = img[y0:y1, x0:x1]
-    h, w = img.shape[0] // 2 * 2, img.shape[1] // 2 * 2
-    img = img[:h, :w]
-    pre = img[..., :3] * img[..., 3:]
-    blocks = lambda a: a.reshape(h // 2, 2, w // 2, 2, -1).mean((1, 3))
-    a = blocks(img[..., 3:])
-    small = np.concatenate([blocks(pre) / np.maximum(a, 1e-4), a], -1).astype(np.float32)
-    res = bpy.data.images.new('out', w // 2, h // 2, alpha=True)
-    res.pixels.foreach_set(small.ravel())
-    res.filepath_raw, res.file_format = path, 'PNG'
-    res.save()
-    print('saved', path, w // 2, h // 2, flush=True)
-
-
-def bbox(*images, margin=10):
-    mask = np.zeros(images[0].shape[:2], bool)
-    for im in images:
-        mask |= im[..., 3] > 0.02
-    ys, xs = np.nonzero(mask)
-    return (max(ys.min() - margin, 0), min(ys.max() + margin, mask.shape[0]),
-            max(xs.min() - margin, 0), min(xs.max() + margin, mask.shape[1]))
-
-
 def square_canvas(closed, layers):
     """One square for all layers: the closed chest is centred, 68% wide, 5% above the bottom, so that
     Figma (image in a square box) and the pedestal under it keep their places."""
@@ -637,7 +441,8 @@ def main():
     closed = over(lid_layer, body_layer)
     os.makedirs(OUT, exist_ok=True)
     if not LAYERS:
-        save(os.path.join(OUT, f'chest_{LOOK}.png'), closed, bbox(closed))
+        for name in NAMES[LOOK]:
+            save_like(os.path.join(OUT, f'{name}.png'), closed, name)
         return
 
     open_layer = outline(painted('lidOpen', paint_lid))
@@ -646,9 +451,9 @@ def main():
     opened = over(coin_layer, over(body_layer, open_layer))
     layers = {'chestBody': body_layer, 'chestLid': lid_layer, 'chestLidOpen': open_layer, 'chestCoins': coin_layer}
     for name, img in square_canvas(closed, layers).items():
-        save(os.path.join(OUT, f'{name}.png'), img)
-    save(os.path.join(OUT, 'chestRed.png'), closed, bbox(closed))
-    save(os.path.join(OUT, 'chestOpen.png'), opened, bbox(opened))
+        write(os.path.join(OUT, f'{name}.png'), resize(img, 1010, 1010))  # the layer size the game already uses
+    save_like(os.path.join(OUT, 'chestRed.png'), closed, 'chestRed')
+    save_like(os.path.join(OUT, 'chestOpen.png'), opened, 'chestOpen')
 
 
 main()
