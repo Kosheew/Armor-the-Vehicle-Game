@@ -123,7 +123,7 @@ namespace ArmorRush.EditorTools
                     UIKit.Hex("FFB02E"), UIKit.Hex("E8431F"));
                 FxBuilder.Burst(root, "Sparks", glow, cube, 12, 0.8f, new Vector2(6f, 14f), new Vector2(0.14f, 0.3f), 2.4f,
                     UIKit.Hex("FFF6B0"), UIKit.Hex("FFD84A"));
-            });
+            }, SoundId.Blast);
         }
 
         private static void AddPools(SpitProjectile spit, PooledFx blast)

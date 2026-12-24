@@ -1,5 +1,6 @@
 using System.IO;
 using ArmorRush.Gameplay;
+using ArmorRush.Services;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -41,6 +42,7 @@ namespace ArmorRush.EditorTools
                     Ambient(b, "FFE3BC", "D9A882", "B57C50");
                     Sun(b, "FFE2B0", 2.3f, 40f, 42f);
                     b.dust = UIKit.Hex("EFC07F");
+                    b.music = SoundId.DesertMusic;
                 }),
                 Biome(2, "Frozen Pass", BiomeRule.Ice, "93AACB", "EAF4FF", b =>
                 {
@@ -48,6 +50,7 @@ namespace ArmorRush.EditorTools
                     Ambient(b, "BCD6F5", "A5BCDC", "93A8CC");
                     Sun(b, "FFF6EC", 1.8f, 38f, -50f);
                     b.dust = UIKit.Hex("FFFFFF");
+                    b.music = SoundId.SnowMusic;
                 }),
                 Biome(3, "Night Tunnel", BiomeRule.Night, "565C86", "3A3E62", b =>
                 {
@@ -55,6 +58,7 @@ namespace ArmorRush.EditorTools
                     Ambient(b, "4A5090", "3B3F70", "2C2E52");
                     Sun(b, "8FA0FF", 0.55f, 62f, 20f);
                     b.dust = UIKit.Hex("7A80B0");
+                    b.music = SoundId.NightMusic;
                 }),
                 Biome(4, "Burning City", BiomeRule.Fire, "6E5260", "5E4048", b =>
                 {
@@ -62,6 +66,7 @@ namespace ArmorRush.EditorTools
                     Ambient(b, "A8606A", "8C4A4A", "5A2F36");
                     Sun(b, "FFB27A", 1.7f, 32f, -30f);
                     b.dust = UIKit.Hex("8C6A6A");
+                    b.music = SoundId.FireMusic;
                 })
             };
             EditorUtility.SetDirty(catalog);

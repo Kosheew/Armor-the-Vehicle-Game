@@ -61,7 +61,7 @@ namespace ArmorRush.Gameplay
 
             _left -= damage / (Owner.HealthMax * ShieldShare);
             _punch = 1f;
-            _sound.Play(SoundId.Hit);
+            _sound.Play(SoundId.ShieldHit);
             if (_left <= 0f)
             {
                 _pools.Spawn<PooledFx>(PoolKeys.ShieldFx, shield.position, Quaternion.identity);

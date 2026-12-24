@@ -108,13 +108,19 @@ namespace ArmorRush.EditorTools
             });
         }
 
-        internal static PooledFx Effect(string name, float lifeTime, System.Action<GameObject> fill)
+        internal static PooledFx Effect(string name, float lifeTime, System.Action<GameObject> fill, SoundId? sound = null)
         {
             var root = new GameObject(name);
             fill(root);
             var fx = root.AddComponent<PooledFx>();
             var serialized = new SerializedObject(fx);
             serialized.FindProperty("lifeTime").floatValue = lifeTime;
+            if (sound.HasValue)
+            {
+                serialized.FindProperty("loud").boolValue = true;
+                serialized.FindProperty("sound").intValue = (int)sound.Value;
+            }
+
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Folder}/{name}.prefab");

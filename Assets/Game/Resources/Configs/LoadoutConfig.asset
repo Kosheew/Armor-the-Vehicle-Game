@@ -39,7 +39,7 @@ MonoBehaviour:
     unlockLevel: 5
     kind: 2
     bullet: Pellet
-    sound: 1
+    sound: 20
     cooldown: 2.2
     damage: 0.36
     speed: 1.1
@@ -57,7 +57,7 @@ MonoBehaviour:
     unlockLevel: 10
     kind: 3
     bullet: Rocket
-    sound: 1
+    sound: 21
     cooldown: 3.5
     damage: 2.2
     speed: 0.6

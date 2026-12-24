@@ -53,13 +53,13 @@ namespace ArmorRush.EditorTools
             new WeaponItem
             {
                 id = Shotgun, title = "SHOTGUN", text = "A wide wall of lead. Deadly up close", cost = 8000, unlockLevel = 5,
-                icon = UIKit.ArtSprite("weapon_" + Shotgun), kind = WeaponKind.Shotgun, bullet = PoolKeys.Pellet,
+                icon = UIKit.ArtSprite("weapon_" + Shotgun), kind = WeaponKind.Shotgun, sound = SoundId.ShotgunShot, bullet = PoolKeys.Pellet,
                 cooldown = 2.2f, damage = 0.36f, speed = 1.1f, pellets = 7, spread = 22f, range = 58f, kick = 1.6f
             },
             new WeaponItem
             {
                 id = Rocket, title = "ROCKET LAUNCHER", text = "Slow, but one hit clears a crowd", cost = 8000, unlockLevel = 10,
-                icon = UIKit.ArtSprite("weapon_" + Rocket), kind = WeaponKind.Rocket, bullet = PoolKeys.Rocket,
+                icon = UIKit.ArtSprite("weapon_" + Rocket), kind = WeaponKind.Rocket, sound = SoundId.RocketShot, bullet = PoolKeys.Rocket,
                 cooldown = 3.5f, damage = 2.2f, speed = 0.6f, blastRadius = 6f, hits = 4, kick = 1.9f
             }
         };

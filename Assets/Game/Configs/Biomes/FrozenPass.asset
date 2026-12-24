@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
   title: Frozen Pass
   rule: 2
-  music: 19
+  music: 32
   tiles:
   - {fileID: 4300000, guid: 0c34c20c3f70d48ee9656a8f98c180c3, type: 2}
   - {fileID: 4300000, guid: 38ad1028731ab4c728f7cc3c265a2403, type: 2}

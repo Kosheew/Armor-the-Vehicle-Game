@@ -194,13 +194,14 @@ namespace ArmorRush.Meta
             var difficulty = GetDifficulty(level);
             if (difficulty == LevelDifficulty.Hard) step += 2;
             else if (difficulty == LevelDifficulty.SuperHard) step += 4;
+            int curve = Math.Min(step, _config.enemyHealthSquaredSteps);
             return new RunModifiers
             {
                 Level = level,
                 CarHealth = GetBonus(UpgradeType.Armor),
                 Damage = GetBonus(UpgradeType.Damage),
                 FireRate = GetBonus(UpgradeType.FireRate),
-                EnemyHealth = 1f + _config.enemyHealthPerLevel * step,
+                EnemyHealth = 1f + _config.enemyHealthPerLevel * step + _config.enemyHealthPerLevelSquared * curve * curve,
                 EnemyDamage = 1f + _config.enemyDamagePerLevel * step,
                 SpawnInterval = Mathf.Max(_config.minSpawnInterval, 1f - _config.spawnIntervalPerLevel * step)
             };

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
   title: Burning City
   rule: 4
-  music: 19
+  music: 34
   tiles:
   - {fileID: 4300000, guid: 6bd4cbc7081b0461f860ee146eba28b7, type: 2}
   - {fileID: 4300000, guid: 4c2b64363ee4f444db8762ecb2b6f0bc, type: 2}

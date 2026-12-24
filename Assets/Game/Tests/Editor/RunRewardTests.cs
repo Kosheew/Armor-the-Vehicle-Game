@@ -45,6 +45,28 @@ namespace ArmorRush.Tests
         }
 
         [Test]
+        public void FullUpgrade_CostsAbout38Thousand()
+        {
+            _progress.AddCoins(1_000_000);
+            int before = _progress.Coins;
+            foreach (UpgradeType type in System.Enum.GetValues(typeof(UpgradeType)))
+            {
+                while (_progress.TryUpgrade(type)) { }
+                Assert.IsTrue(_progress.IsMaxed(type));
+            }
+
+            Assert.AreEqual(38_000, before - _progress.Coins, 500);
+        }
+
+        [TestCase(1, 20, false, 140)]
+        [TestCase(5, 25, true, 255)]
+        [TestCase(10, 30, true, 345)]
+        public void RunReward_FollowsTheAgreedCurve(int level, int kills, bool boss, int coins)
+        {
+            Assert.AreEqual(coins, _progress.RunReward(level, kills, true, boss));
+        }
+
+        [Test]
         public void TryClaimDaily_Doubled_PaysTwiceAndOnlyOnce()
         {
             int coins = _progress.Coins;

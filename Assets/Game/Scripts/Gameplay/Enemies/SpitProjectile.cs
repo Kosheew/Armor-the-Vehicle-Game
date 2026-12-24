@@ -12,6 +12,7 @@ namespace ArmorRush.Gameplay
 
         private IPoolService _pools;
         private Car _car;
+        private ISoundService _sound;
         private Vector3 _from;
         private Vector3 _to;
         private float _flightTime;
@@ -20,10 +21,11 @@ namespace ArmorRush.Gameplay
         private bool _flying;
 
         [Inject]
-        public void Construct(IPoolService pools, Car car)
+        public void Construct(IPoolService pools, Car car, ISoundService sound)
         {
             _pools = pools;
             _car = car;
+            _sound = sound;
         }
 
         public void Launch(Vector3 target, float flightTime, int damage)
@@ -34,6 +36,7 @@ namespace ArmorRush.Gameplay
             _damage = damage;
             _elapsed = 0f;
             _flying = true;
+            _sound.Play(SoundId.Spit);
         }
 
         public void OnSpawned() => _flying = false;

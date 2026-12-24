@@ -15,13 +15,18 @@ namespace ArmorRush.Gameplay
         private static readonly Color Scream = new Color(1f, 0.45f, 1f, 1f);
 
         private IPoolService _pools;
+        private ISoundService _sound;
         private float _timer;
         private bool _holding;
 
         public override EnemyBehavior Behavior => EnemyBehavior.Screamer;
 
         [Inject]
-        public void Construct(IPoolService pools) => _pools = pools;
+        public void Construct(IPoolService pools, ISoundService sound)
+        {
+            _pools = pools;
+            _sound = sound;
+        }
 
         public override void Begin()
         {
@@ -42,6 +47,8 @@ namespace ArmorRush.Gameplay
             if (_timer > 0f) return;
 
             _timer = Interval;
+            // The interval of the sound itself keeps it from repeating with every pulse.
+            if (_holding) _sound.Play(SoundId.Scream);
             var active = _pools.GetActive(PoolKeys.Enemy);
             for (int i = 0; i < active.Count; i++)
             {

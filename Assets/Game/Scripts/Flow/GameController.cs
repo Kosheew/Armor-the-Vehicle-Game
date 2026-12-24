@@ -27,12 +27,17 @@ namespace ArmorRush.Flow
         private ISoundService _sound;
         private IVibrationService _vibration;
         private PerkGates _gates;
+        private BiomeConfig _biome;
+        private BossRun _boss;
 
         [Inject]
         public void Construct(GameSettings settings, GameLaunch launch, GameFlowStateMachine flow, GameSession session,
             Car car, Turret turret, Ground ground, CameraRig cameraRig, EnemyManager enemies, UIRoot ui, RunIntro intro,
-            PoolService pools, ISoundService sound, IVibrationService vibration, PerkGates gates)
+            PoolService pools, ISoundService sound, IVibrationService vibration, PerkGates gates,
+            BiomeConfig biome, BossRun boss)
         {
+            _biome = biome;
+            _boss = boss;
             _gates = gates;
             _settings = settings;
             _launch = launch;
@@ -143,12 +148,14 @@ namespace ArmorRush.Flow
             var state = _session.State;
             bool driving = _intro.Pending || state == GameState.Playing && _car.TargetAlive;
 
-            _sound.PlayMusic(driving || state == GameState.Paused ? SoundId.GameMusic : SoundId.MenuMusic);
+            _sound.PlayMusic(driving || state == GameState.Paused ? RunMusic : SoundId.MenuMusic);
 
             if (driving) _sound.SetAmbience(SoundId.EngineLoop, _intro.Pending ? _camera.Blend : 1f);
             else if (state == GameState.Menu) _sound.SetAmbience(SoundId.EngineLoop, 0.05f);
             else _sound.StopAmbience();
         }
+
+        private SoundId RunMusic => _boss.Spawned && !_boss.Defeated ? SoundId.BossMusic : _biome.music;
 
         private void OnStateChanged(GameState state)
         {

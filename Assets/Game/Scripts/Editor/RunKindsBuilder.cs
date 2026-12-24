@@ -149,6 +149,6 @@ namespace ArmorRush.EditorTools
 
         private static PooledFx BuildShieldFx() => FxBuilder.Effect("ShieldFx", 1f, root =>
             FxBuilder.Burst(root, "Shards", FxBuilder.Glow(), Resources.GetBuiltinResource<Mesh>("Cube.fbx"), 14, 0.7f,
-                new Vector2(6f, 13f), new Vector2(0.2f, 0.5f), 2.2f, UIKit.Hex("8FC7F0"), UIKit.Hex("3E5C86")));
+                new Vector2(6f, 13f), new Vector2(0.2f, 0.5f), 2.2f, UIKit.Hex("8FC7F0"), UIKit.Hex("3E5C86")), SoundId.ShieldBreak);
     }
 }

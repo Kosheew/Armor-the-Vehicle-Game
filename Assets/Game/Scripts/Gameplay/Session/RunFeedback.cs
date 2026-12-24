@@ -20,16 +20,18 @@ namespace ArmorRush.Gameplay
         private readonly KillStreak _streak;
         private readonly Turret _turret;
         private readonly CameraRig _camera;
+        private readonly BossRun _boss;
         private readonly ISoundService _sound;
         private readonly IVibrationService _vibration;
 
-        public RunFeedback(RunStats stats, KillStreak streak, Turret turret, CameraRig camera, ISoundService sound,
+        public RunFeedback(RunStats stats, KillStreak streak, Turret turret, CameraRig camera, BossRun boss, ISoundService sound,
             IVibrationService vibration)
         {
             _stats = stats;
             _streak = streak;
             _turret = turret;
             _camera = camera;
+            _boss = boss;
             _sound = sound;
             _vibration = vibration;
         }
@@ -39,6 +41,10 @@ namespace ArmorRush.Gameplay
             _stats.Changed += OnKill;
             _streak.MilestoneReached += OnMilestone;
             _turret.Fired += OnShot;
+            _boss.Appeared += OnBossRoar;
+            _boss.Enraged += OnBossRoar;
+            _boss.SlamStarted += OnBossWindUp;
+            _boss.Staggered += OnBossStaggered;
         }
 
         public void Dispose()
@@ -46,7 +52,21 @@ namespace ArmorRush.Gameplay
             _stats.Changed -= OnKill;
             _streak.MilestoneReached -= OnMilestone;
             _turret.Fired -= OnShot;
+            _boss.Appeared -= OnBossRoar;
+            _boss.Enraged -= OnBossRoar;
+            _boss.SlamStarted -= OnBossWindUp;
+            _boss.Staggered -= OnBossStaggered;
         }
+
+        private void OnBossRoar()
+        {
+            _sound.Play(SoundId.BossRoar);
+            _camera.Shake(MilestoneShake);
+        }
+
+        private void OnBossWindUp(float seconds) => _sound.Play(SoundId.BossWindUp);
+
+        private void OnBossStaggered() => _sound.Play(SoundId.BossStagger);
 
         private void OnShot(float strength) => _camera.Shake(ShotShake * strength);
 

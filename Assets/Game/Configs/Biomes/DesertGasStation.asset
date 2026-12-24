@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
   title: Desert Gas Station
   rule: 1
-  music: 19
+  music: 31
   tiles:
   - {fileID: 4300000, guid: f997cb2843f2b48a29656bec7b8fb62d, type: 2}
   - {fileID: 4300000, guid: 34c58512b39004c05a430cc15ffc6bcc, type: 2}

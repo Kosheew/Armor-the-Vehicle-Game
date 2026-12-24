@@ -1,4 +1,6 @@
+using ArmorRush.Services;
 using UnityEngine;
+using Zenject;
 
 namespace ArmorRush.Gameplay
 {
@@ -8,10 +10,16 @@ namespace ArmorRush.Gameplay
         private const string Child = "Swarmling";
         private const int Children = 4;
 
+        private ISoundService _sound;
+
         public override EnemyBehavior Behavior => EnemyBehavior.SwarmMother;
+
+        [Inject]
+        public void Construct(ISoundService sound) => _sound = sound;
 
         public override void Killed()
         {
+            _sound.Play(SoundId.SwarmBurst);
             Vector3 center = transform.position;
             for (int i = 0; i < Children; i++)
             {

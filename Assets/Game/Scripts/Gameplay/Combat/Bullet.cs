@@ -30,7 +30,6 @@ namespace ArmorRush.Gameplay
         private IPoolService _pools;
         private RunModifiers _run;
         private PerkGates _gates;
-        private ISoundService _sound;
         private TrailRenderer[] _trails;
         private Vector3 _direction;
         private float _life;
@@ -48,9 +47,8 @@ namespace ArmorRush.Gameplay
         public int BaseDamage => bulletSettings.Damage;
 
         [Inject]
-        public void Construct(IPoolService pools, RunModifiers run, PerkGates gates, ISoundService sound)
+        public void Construct(IPoolService pools, RunModifiers run, PerkGates gates)
         {
-            _sound = sound;
             _gates = gates;
             _pools = pools;
             _run = run;
@@ -310,7 +308,6 @@ namespace ArmorRush.Gameplay
             center.y = 0f;
             var weapon = _weapon;
             _pools.Spawn<PooledFx>(PoolKeys.BlastFx, center + Vector3.up, Quaternion.identity);
-            _sound.Play(SoundId.Explosion);
             Hurt(center, struck, weapon.blastRadius * _run.BlastRadius, _damage);
 
             for (int i = 0; i < _run.Cluster; i++)

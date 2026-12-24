@@ -27,7 +27,7 @@ namespace ArmorRush.EditorTools
             if (!File.Exists($"{Folder}/MetaConfig.asset"))
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MetaConfig>(), $"{Folder}/MetaConfig.asset");
 
-            FillDailyRewards();
+            FillEconomy();
             FillSoundConfig();
             PerkConfigBuilder.CreateMissing();
             FillWaves();
@@ -35,11 +35,14 @@ namespace ArmorRush.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // The daily gift values are a design table until Remote Config takes them over (T-032): every run sets them.
-        private static void FillDailyRewards()
+        // The economy is a design table (the defaults of MetaConfig) until Remote Config takes it over (T-032):
+        // every run writes it into the asset, so edit MetaConfig.cs, not the asset.
+        private static void FillEconomy()
         {
             var config = AssetDatabase.LoadAssetAtPath<MetaConfig>($"{Folder}/MetaConfig.asset");
-            config.dailyRewards = new[] { 80, 120, 160, 200, 260, 340, 500 };
+            var defaults = ScriptableObject.CreateInstance<MetaConfig>();
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(defaults), config);
+            Object.DestroyImmediate(defaults);
             EditorUtility.SetDirty(config);
         }
 
@@ -138,7 +141,23 @@ namespace ArmorRush.EditorTools
                 Entry(SoundId.DoorOpen, "door_open", SoundType.Ui, 0.55f, 0.2f, 0f, 40),
                 Entry(SoundId.EngineLoop, "engine_loop", SoundType.Ambience, 0.22f, 0f, 0f, 0),
                 Entry(SoundId.MenuMusic, "menu_music", SoundType.Music, 0.4f, 0f, 0f, 0),
-                Entry(SoundId.GameMusic, "music", SoundType.Music, 0.32f, 0f, 0f, 0)
+                Entry(SoundId.GameMusic, "music", SoundType.Music, 0.32f, 0f, 0f, 0),
+                Entry(SoundId.ShotgunShot, "shotgun_shot", SoundType.Sfx, 0.5f, 0.1f, 0.05f, 190),
+                Entry(SoundId.RocketShot, "rocket_shot", SoundType.Sfx, 0.5f, 0.1f, 0.05f, 190),
+                Entry(SoundId.Blast, "blast", SoundType.Sfx, 0.65f, 0.12f, 0.08f, 100),
+                Entry(SoundId.ShieldHit, "shield_hit", SoundType.Sfx, 0.3f, 0.08f, 0.1f, 180),
+                Entry(SoundId.ShieldBreak, "shield_break", SoundType.Sfx, 0.6f, 0.1f, 0.05f, 110),
+                Entry(SoundId.Scream, "scream", SoundType.Sfx, 0.4f, 3f, 0.06f, 120),
+                Entry(SoundId.Spit, "spit", SoundType.Sfx, 0.5f, 0.1f, 0.1f, 130),
+                Entry(SoundId.SwarmBurst, "swarm_burst", SoundType.Sfx, 0.65f, 0.15f, 0.06f, 110),
+                Entry(SoundId.BossRoar, "boss_roar", SoundType.Sfx, 0.95f, 1f, 0f, 15),
+                Entry(SoundId.BossWindUp, "boss_windup", SoundType.Sfx, 0.55f, 0.3f, 0f, 25),
+                Entry(SoundId.BossStagger, "boss_stagger", SoundType.Sfx, 0.8f, 0.3f, 0f, 25),
+                Entry(SoundId.DesertMusic, "music_desert", SoundType.Music, 0.32f, 0f, 0f, 0),
+                Entry(SoundId.SnowMusic, "music_snow", SoundType.Music, 0.34f, 0f, 0f, 0),
+                Entry(SoundId.NightMusic, "music_night", SoundType.Music, 0.32f, 0f, 0f, 0),
+                Entry(SoundId.FireMusic, "music_fire", SoundType.Music, 0.3f, 0f, 0f, 0),
+                Entry(SoundId.BossMusic, "music_boss", SoundType.Music, 0.34f, 0f, 0f, 0)
             };
             config.sounds = wanted.Select(entry => config.sounds.FirstOrDefault(old => old.id == entry.id && old.clip != null) ?? entry)
                 .ToArray();

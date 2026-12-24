@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
   title: Night Tunnel
   rule: 3
-  music: 19
+  music: 33
   tiles:
   - {fileID: 4300000, guid: a910df357e7bb43dcb4afa175b7a0f73, type: 2}
   - {fileID: 4300000, guid: 567cb6430d4534c9784b52fa9c5c9e3e, type: 2}
