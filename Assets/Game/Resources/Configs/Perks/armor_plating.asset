@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: armor_plating
   displayName: Armor Plating
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8be6dd1eb27454d9a9c74336abd70996, type: 3}
   rarity: 0
   weight: 8
   maxStacks: 2

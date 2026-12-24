@@ -7,6 +7,9 @@ namespace ArmorRush.EditorTools
     {
         private const int Samples = 4;
         private const float HazardPeriod = 32f;
+        private const float InnerLinePx = 3f;
+        private const float FrameLine = 7f;
+        private const float FrameChamfer = 40f;
         private static readonly float Root2 = Mathf.Sqrt(2f);
 
         /// <summary>Signed distance to a rectangle with 45 degree cut corners; negative inside.</summary>
@@ -77,6 +80,10 @@ namespace ArmorRush.EditorTools
 
             if (spec.EdgeWidth > 0f && d > -spec.EdgeWidth) return spec.Edge;
 
+            if (spec.InnerLine > 0f && d > -spec.EdgeWidth - InnerLinePx) return Color.Lerp(color, Color.white, spec.InnerLine);
+            if (spec.GlossStrip && d < -14f && y < 34f) color = Color.Lerp(color, Color.white, 0.24f);
+            if (spec.FrameWidth > 0f) color = Inner(color, spec, bodyHeight, x, y);
+
             if (spec.HighlightPx > 0f && y >= spec.EdgeWidth && y < spec.EdgeWidth + spec.HighlightPx)
                 color = Color.Lerp(color, Color.white, 0.35f);
             if (spec.BottomShade && y > bodyHeight - spec.EdgeWidth - 8f && y <= bodyHeight - spec.EdgeWidth)
@@ -90,6 +97,15 @@ namespace ArmorRush.EditorTools
             foreach (var rivet in spec.Rivets) color = Rivet(color, rivet, spec.RivetRadius, x, y);
             if (spec.CrossMark) color = Cross(color, spec, x, y);
             return color;
+        }
+
+        private static Color Inner(Color under, SteelSpriteSpec spec, float bodyHeight, float x, float y)
+        {
+            float inset = spec.FrameWidth, height = bodyHeight - inset * 2f;
+            float d = Distance(x - inset, y - inset, spec.Width - inset * 2f, height, FrameChamfer);
+            if (d > 0f) return under;
+            if (d > -FrameLine) return SteelPalette.FrameLine;
+            return Color.Lerp(SteelPalette.FrameInnerTop, SteelPalette.FrameInnerBottom, Mathf.Clamp01((y - inset) / height));
         }
 
         private static Color Rivet(Color under, Vector2 center, float radius, float x, float y)

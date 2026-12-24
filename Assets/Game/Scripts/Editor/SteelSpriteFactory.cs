@@ -102,55 +102,63 @@ namespace ArmorRush.EditorTools
         {
             var list = new List<SteelSpriteSpec>();
 
-            var panel = Panel("steel_panel", 256, 56, 28);
-            list.Add(panel);
-            var rivets = Panel("steel_panel_rivets", 256, 56, 28);
-            rivets.RivetRadius = 9f;
-            float far = 256f - 30f, near = 30f, low = 250f - 30f;
-            rivets.Rivets.AddRange(new[] { new Vector2(near, near), new Vector2(far, near), new Vector2(near, low), new Vector2(far, low) });
-            list.Add(rivets);
-
+            // The steel frame of the popups; its rivets are separate pictures, so that they do not stretch.
             list.Add(new SteelSpriteSpec
             {
-                Name = "steel_well", Width = 128, Height = 128, Border = Border(32), Chamfer = 16, Top = Well,
-                Bottom = UIKit.Hex("171C36"), Edge = DarkLip, EdgeWidth = 3f, HighlightPx = 0f
+                Name = "steel_panel_rivets", Width = 256, Height = 270, Border = new Vector4(104, 118, 104, 104), Chamfer = 60,
+                Top = FrameTop, Bottom = FrameBottom, Edge = FrameLine, Lip = FrameLip, LipPx = 14f, EdgeWidth = 5f, HighlightPx = 0f,
+                InnerLine = 0.35f, FrameWidth = 52f
             });
-            list.Add(Card("steel_card", CardTop, CardBottom, SteelEdge));
+            list.Add(new SteelSpriteSpec
+            {
+                Name = "steel_well", Width = 128, Height = 128, Border = Border(36), Chamfer = 22, Top = WellTop, Bottom = WellBottom,
+                Edge = DarkLip, EdgeWidth = 5f, HighlightPx = 0f
+            });
+            list.Add(Card("steel_card", CardTop, CardBottom, CardEdge));
+            list.Add(Card("steel_plaque", PlateTop, PlateBottom, CardEdge));
 
-            var plaque = Panel("steel_plaque", 192, 48, 24);
-            plaque.RivetRadius = 5f;
-            plaque.Rivets.AddRange(new[] { new Vector2(27, 27), new Vector2(165, 27), new Vector2(27, 159), new Vector2(165, 159) });
-            list.Add(plaque);
+            // A perk slot: the white frame is tinted by the game, the dark plate lies on it.
+            list.Add(new SteelSpriteSpec
+            {
+                Name = "slot_frame", Width = 128, Height = 128, Border = Border(44), Chamfer = 36, EdgeWidth = 0f, HighlightPx = 0f
+            });
+            list.Add(new SteelSpriteSpec
+            {
+                Name = "slot_plate", Width = 128, Height = 128, Border = Border(44), Chamfer = 32, Top = SlotTop, Bottom = PlateBottom,
+                Edge = DarkLip, EdgeWidth = 3f, HighlightPx = 0f, InnerLine = 0.2f
+            });
 
             list.Add(Button("btn_orange", OrangeTop, OrangeBottom, OrangeEdge));
             list.Add(Button("btn_teal", TealTop, TealBottom, TealEdge));
             list.Add(Button("btn_red", RedTop, RedBottom, RedEdge));
             list.Add(Button("btn_green", GreenTop, GreenBottom, GreenEdge));
+            list.Add(Button("btn_gold", YellowTop, YellowBottom, YellowEdge));
+            list.Add(Button("btn_steel", SteelTop, SteelBottom, SteelDark));
             var disabled = Button("btn_steel_disabled", DisabledTop, DisabledBottom, DisabledEdge);
-            disabled.Gloss = false;
+            disabled.GlossStrip = false;
+            disabled.InnerLine = 0.18f;
             list.Add(disabled);
 
-            var octagon = Panel("btn_octagon", 170, 56, 44);
-            octagon.Border = new Vector4(56, 56, 56, 64);
-            octagon.LipPx = 8f;
-            octagon.Top = UIKit.Hex("3E4670");
-            octagon.Bottom = UIKit.Hex("1B2038");
+            var octagon = Button("btn_octagon", SteelTop, SteelBottom, SteelDark);
+            octagon.Width = octagon.Height = 170;
+            octagon.Border = new Vector4(56, 64, 56, 56);
+            octagon.Chamfer = 44;
+            octagon.LipPx = 12f;
             list.Add(octagon);
 
             list.Add(new SteelSpriteSpec
             {
-                Name = "btn_close_hex", Width = 140, Height = 140, Border = new Vector4(40, 40, 40, 46), Chamfer = 46, Top = RedTop,
-                Bottom = RedBottom, Edge = RedEdge, Lip = Color.Lerp(RedEdge, Color.black, 0.45f), LipPx = 8f, EdgeWidth = 5f,
-                HighlightPx = 3f, Gloss = true, CrossMark = true
+                Name = "btn_close_hex", Width = 140, Height = 140, Border = new Vector4(48, 48, 48, 48), Chamfer = 42, Top = RedTop,
+                Bottom = RedBottom, Edge = RedEdge, Lip = Color.Lerp(RedEdge, Color.black, 0.45f), LipPx = 10f, EdgeWidth = 5f,
+                HighlightPx = 0f, InnerLine = 0.45f, CrossMark = true
             });
 
-            list.Add(Track("bar_track_steel", 128, 64, 24, 12, TrackYellow, 4f));
-            list.Add(Track("bar_track_panel", 128, 56, 22, 10, SteelEdge, 3f));
+            list.Add(Track("bar_track_steel", TrackYellow));
+            list.Add(Track("bar_track_panel", SteelEdge));
             list.Add(BarFill("bar_fill_green", GreenTop, GreenBottom));
             list.Add(BarFill("bar_fill_yellow", YellowTop, YellowBottom));
             list.Add(BarFill("bar_fill_red", RedTop, RedBottom));
             list.Add(BarFill("bar_fill_orange", OrangeTop, OrangeBottom));
-            list.Add(BarFill("bar_fill_teal", TealTop, TealBottom));
             // A neutral fill for bars that the game tints itself (the boss bar).
             list.Add(BarFill("bar_fill_white", Color.white, UIKit.Hex("B8BED2")));
 
@@ -158,32 +166,33 @@ namespace ArmorRush.EditorTools
 
             var ribbon = new SteelSpriteSpec
             {
-                Name = "ribbon_orange_hazard", Width = 512, Height = 160, Border = new Vector4(96, 48, 96, 48), Chamfer = 70,
-                Top = OrangeTop, Bottom = OrangeBottom, Edge = OrangeEdge, Lip = DarkLip, LipPx = 10f, EdgeWidth = 5f,
-                HighlightPx = 3f, Gloss = true
+                Name = "ribbon_orange_hazard", Width = 512, Height = 184, Border = new Vector4(144, 60, 144, 48), Chamfer = 70,
+                Top = OrangeTop, Bottom = OrangeBottom, Edge = OrangeEdge, Lip = UIKit.Hex("5A2410"), LipPx = 14f, EdgeWidth = 6f,
+                HighlightPx = 0f, InnerLine = 0.55f
             };
-            ribbon.HazardPatches.Add(new Rect(50f, 26f, 46f, 98f));
-            ribbon.HazardPatches.Add(new Rect(416f, 26f, 46f, 98f));
+            ribbon.HazardPatches.Add(new Rect(78f, 24f, 56f, 122f));
+            ribbon.HazardPatches.Add(new Rect(378f, 24f, 56f, 122f));
             list.Add(ribbon);
 
-            list.Add(new SteelSpriteSpec
+            // The play button of the menu: an orange button with a warning patch at each end.
+            var play = new SteelSpriteSpec
             {
-                Name = "pill_red", Width = 192, Height = 80, Border = Border(36), Chamfer = 18, Top = RedTop, Bottom = RedBottom,
-                Edge = RedEdge, Lip = Color.Lerp(RedEdge, Color.black, 0.4f), LipPx = 5f, EdgeWidth = 4f, Gloss = true
-            });
-            var superHard = Button("pill_purple", PurpleTop, PurpleBottom, PurpleEdge);
-            superHard.Width = 192;
-            superHard.Height = 80;
-            superHard.Border = Border(36);
-            superHard.Chamfer = 18;
-            superHard.LipPx = 5f;
-            list.Add(superHard);
+                Name = "btn_orange_hazard", Width = 420, Height = 184, Border = new Vector4(116, 60, 116, 48), Chamfer = 36,
+                Top = OrangeTop, Bottom = OrangeBottom, Edge = OrangeEdge, Lip = UIKit.Hex("5A2410"), LipPx = 14f, EdgeWidth = 6f,
+                HighlightPx = 0f, InnerLine = 0.55f
+            };
+            play.HazardPatches.Add(new Rect(44f, 24f, 56f, 122f));
+            play.HazardPatches.Add(new Rect(320f, 24f, 56f, 122f));
+            list.Add(play);
+
+            list.Add(Pill("pill_red", RedTop, RedBottom, RedEdge));
+            list.Add(Pill("pill_purple", PurpleTop, PurpleBottom, PurpleEdge));
             list.Add(Toggle("toggle_track_on", GreenTop, GreenBottom, GreenEdge));
-            list.Add(Toggle("toggle_track_off", DisabledBottom, UIKit.Hex("2B3050"), DisabledEdge));
+            list.Add(Toggle("toggle_track_off", DisabledTop, DisabledBottom, DisabledEdge));
             list.Add(new SteelSpriteSpec
             {
-                Name = "toggle_knob", Width = 96, Height = 96, Chamfer = 28, Top = Color.white, Bottom = KnobBottom, Edge = SteelEdge,
-                Lip = DarkLip, LipPx = 5f, EdgeWidth = 3f, HighlightPx = 0f
+                Name = "toggle_knob", Width = 88, Height = 84, Chamfer = 24, Top = Color.white, Bottom = KnobBottom, Edge = SteelDark,
+                Lip = DarkLip, LipPx = 6f, EdgeWidth = 4f, HighlightPx = 0f
             });
 
             list.Add(new SteelSpriteSpec
@@ -192,32 +201,22 @@ namespace ArmorRush.EditorTools
                 Edge = DisabledBottom, EdgeWidth = 2f, HighlightPx = 0f, RivetRadius = 10f, Rivets = { new Vector2(12f, 12f) }
             });
 
-            // Coloured tiles: the days of the daily gift and the stat tiles of the garage.
+            // The days of the daily gift.
             list.Add(Card("steel_tile_teal", TealTop, TealBottom, TealEdge));
-            list.Add(Card("steel_tile_gold", GoldTop, GoldBottom, GoldEdge));
+            list.Add(Card("steel_tile_grey", GreyTop, GreyBottom, SteelDark));
+            list.Add(Card("steel_tile_gold", GoldTop, GoldBottom, YellowEdge));
             list.Add(Card("steel_tile_purple", PurpleTop, PurpleBottom, PurpleEdge));
-            list.Add(Card("steel_tile_red", RedTop, RedBottom, RedEdge));
-            list.Add(Card("steel_tile_green", GreenTop, GreenBottom, GreenEdge));
             return list;
         }
 
         private static Vector4 Border(float all) => new Vector4(all, all, all, all);
 
-        private static SteelSpriteSpec Panel(string name, int size, float border, float chamfer)
-        {
-            return new SteelSpriteSpec
-            {
-                Name = name, Width = size, Height = size, Border = Border(border), Chamfer = chamfer, Top = PanelTop, Bottom = PanelBottom,
-                Edge = SteelEdge, Lip = DarkLip, LipPx = 6f, EdgeWidth = 4f, BottomShade = true
-            };
-        }
-
         private static SteelSpriteSpec Card(string name, Color top, Color bottom, Color edge)
         {
             return new SteelSpriteSpec
             {
-                Name = name, Width = 128, Height = 128, Border = Border(32), Chamfer = 16, Top = top, Bottom = bottom, Edge = edge,
-                Lip = Color.Lerp(edge, Color.black, 0.6f), LipPx = 5f, EdgeWidth = 3f
+                Name = name, Width = 128, Height = 136, Border = new Vector4(40, 46, 40, 40), Chamfer = 28, Top = top, Bottom = bottom,
+                Edge = edge, Lip = Color.Lerp(edge, Color.black, 0.45f), LipPx = 8f, EdgeWidth = 5f, HighlightPx = 0f, InnerLine = 0.24f
             };
         }
 
@@ -225,26 +224,36 @@ namespace ArmorRush.EditorTools
         {
             return new SteelSpriteSpec
             {
-                Name = name, Width = 192, Height = 112, Border = new Vector4(44, 44, 44, 52), Chamfer = 22, Top = top, Bottom = bottom,
-                Edge = edge, Lip = Color.Lerp(edge, Color.black, 0.4f), LipPx = 8f, EdgeWidth = 4f, HighlightPx = 3f, Gloss = true
+                Name = name, Width = 192, Height = 140, Border = new Vector4(48, 60, 48, 44), Chamfer = 30, Top = top, Bottom = bottom,
+                Edge = edge, Lip = Color.Lerp(edge, Color.black, 0.4f), LipPx = 14f, EdgeWidth = 5f, HighlightPx = 0f, InnerLine = 0.5f,
+                GlossStrip = true
             };
         }
 
-        private static SteelSpriteSpec Track(string name, int w, int h, float border, float chamfer, Color edge, float edgeWidth)
+        private static SteelSpriteSpec Pill(string name, Color top, Color bottom, Color edge)
         {
             return new SteelSpriteSpec
             {
-                Name = name, Width = w, Height = h, Border = Border(border), Chamfer = chamfer, Top = DarkLip,
-                Bottom = UIKit.Hex("14182C"), Edge = edge, EdgeWidth = edgeWidth, HighlightPx = 0f
+                Name = name, Width = 192, Height = 92, Border = new Vector4(36, 40, 36, 36), Chamfer = 24, Top = top, Bottom = bottom,
+                Edge = edge, Lip = Color.Lerp(edge, Color.black, 0.4f), LipPx = 8f, EdgeWidth = 4f, HighlightPx = 0f, InnerLine = 0.45f
             };
         }
 
+        private static SteelSpriteSpec Track(string name, Color edge)
+        {
+            return new SteelSpriteSpec
+            {
+                Name = name, Width = 128, Height = 64, Border = Border(20), Chamfer = 14, Top = DarkLip, Bottom = DarkLip, Edge = edge,
+                EdgeWidth = 4f, HighlightPx = 0f
+            };
+        }
+
+        // Filled images are stretched, not sliced: a long sprite keeps the cut corners from turning into a wedge.
         private static SteelSpriteSpec BarFill(string name, Color top, Color bottom)
         {
             return new SteelSpriteSpec
             {
-                Name = name, Width = 64, Height = 48, Border = Border(16), Chamfer = 8, Top = top, Bottom = bottom, EdgeWidth = 0f,
-                HighlightPx = 4f, Gloss = true
+                Name = name, Width = 768, Height = 64, Chamfer = 10, Top = top, Bottom = bottom, EdgeWidth = 0f, HighlightPx = 0f, Gloss = true
             };
         }
 
@@ -252,8 +261,8 @@ namespace ArmorRush.EditorTools
         {
             return new SteelSpriteSpec
             {
-                Name = name, Width = 256, Height = 112, Border = Border(44), Chamfer = 20, Top = top, Bottom = bottom, Edge = edge,
-                Lip = Color.Lerp(edge, Color.black, 0.4f), LipPx = 5f, EdgeWidth = 4f, HighlightPx = 3f
+                Name = name, Width = 220, Height = 104, Border = Border(44), Chamfer = 28, Top = top, Bottom = bottom, Edge = edge,
+                Lip = Color.Lerp(edge, Color.black, 0.4f), LipPx = 6f, EdgeWidth = 5f, HighlightPx = 0f, InnerLine = 0.35f
             };
         }
     }

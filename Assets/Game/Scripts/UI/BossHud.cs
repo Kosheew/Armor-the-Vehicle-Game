@@ -12,7 +12,7 @@ namespace ArmorRush.UI
     /// </summary>
     public class BossHud : MonoBehaviour
     {
-        private static readonly Color Calm = new Color(0.9f, 0.2f, 0.2f, 1f);
+        private static readonly Color Calm = new Color(1f, 0.353f, 0.408f, 1f);
         private static readonly Color Stunned = new Color(0.56f, 0.85f, 1f, 1f);
         private const float BarGrowTime = 0.35f;
         private const float GhostSpeed = 0.35f;
@@ -22,6 +22,7 @@ namespace ArmorRush.UI
         [SerializeField] private RectTransform barRoot;
         [SerializeField] private Image fill;
         [SerializeField] private Image ghost;
+        [SerializeField] private CanvasGroup bannerRoot;
         [SerializeField] private TMP_Text bannerText;
         [SerializeField] private Image vignette;
         [SerializeField] private GameObject meterRoot;
@@ -73,7 +74,7 @@ namespace ArmorRush.UI
             barRoot.gameObject.SetActive(false);
             meterRoot.SetActive(false);
             vignette.gameObject.SetActive(false);
-            bannerText.gameObject.SetActive(false);
+            bannerRoot.gameObject.SetActive(false);
         }
 
         private void OnAppeared()
@@ -82,7 +83,7 @@ namespace ArmorRush.UI
             _target = _shown = _ghost = 1f;
             _grow = 0f;
             barRoot.gameObject.SetActive(true);
-            Banner("BOSS!", Calm);
+            Banner("BOSS!");
         }
 
         private void OnHealth(float share) => _target = share;
@@ -104,24 +105,23 @@ namespace ArmorRush.UI
         private void OnStaggered()
         {
             _stun = BossConstants.StaggerSeconds;
-            Banner("STAGGERED!", Stunned);
+            Banner("STAGGERED!");
         }
 
-        private void OnEnraged() => Banner("ENRAGED!", Calm);
+        private void OnEnraged() => Banner("ENRAGED!");
 
         private void OnBeaten()
         {
             _bar = false;
             barRoot.gameObject.SetActive(false);
             OnSlamEnded(false);
-            Banner("BOSS DOWN!", Color.white);
+            Banner("BOSS DOWN!");
         }
 
-        private void Banner(string text, Color color)
+        private void Banner(string text)
         {
             bannerText.text = text;
-            bannerText.color = color;
-            bannerText.gameObject.SetActive(true);
+            bannerRoot.gameObject.SetActive(true);
             _banner = 0f;
         }
 
@@ -146,7 +146,7 @@ namespace ArmorRush.UI
             {
                 meterFill.fillAmount = _boss.StaggerProgress;
                 var color = vignette.color;
-                color.a = 0.15f + 0.15f * Mathf.Sin(Time.unscaledTime * 14f);
+                color.a = 0.5f + 0.25f * Mathf.Sin(Time.unscaledTime * 14f);
                 vignette.color = color;
             }
 
@@ -154,11 +154,9 @@ namespace ArmorRush.UI
             {
                 _banner += dt;
                 float pop = Mathf.Clamp01(_banner / BannerPop);
-                bannerText.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, pop);
-                var color = bannerText.color;
-                color.a = Mathf.Clamp01((BannerTime - _banner) / 0.4f);
-                bannerText.color = color;
-                if (_banner >= BannerTime) bannerText.gameObject.SetActive(false);
+                bannerRoot.transform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, pop);
+                bannerRoot.alpha = Mathf.Clamp01((BannerTime - _banner) / 0.4f);
+                if (_banner >= BannerTime) bannerRoot.gameObject.SetActive(false);
             }
         }
     }

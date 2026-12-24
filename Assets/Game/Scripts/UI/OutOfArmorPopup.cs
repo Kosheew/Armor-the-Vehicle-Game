@@ -13,6 +13,9 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text cheerText;
         [SerializeField] private Image progressFill;
         [SerializeField] private TMP_Text reviveText;
+        [SerializeField] private Image reviveIcon;
+        [SerializeField] private Sprite adIcon;
+        [SerializeField] private Sprite coinIcon;
         [SerializeField] private Button reviveButton;
         [SerializeField] private Button retryButton;
         [SerializeField] private Button homeButton;
@@ -44,7 +47,8 @@ namespace ArmorRush.UI
                 cheerText.text = progress > 0.6f ? "So close to the safe zone!" : "Upgrade your car and try again!";
             }
 
-            reviveText.text = byAd ? "AD  REVIVE" : $"REVIVE  {reviveCost}";
+            reviveText.text = byAd ? "REVIVE" : $"REVIVE {UIText.Number(reviveCost)}";
+            reviveIcon.sprite = byAd ? adIcon : coinIcon;
             reviveButton.gameObject.SetActive(offered);
             reviveButton.interactable = affordable;
             Show();

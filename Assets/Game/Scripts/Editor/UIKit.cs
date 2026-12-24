@@ -14,7 +14,12 @@ namespace ArmorRush.EditorTools
         public const float Height = 2556f;
         private const string Sprites = "Assets/Game/Art/UI/Sprites";
         private const string Art = "Assets/Game/Art/UI/Art";
+        private const string Icons = "Assets/Game/Art/UI/Icons";
         private const string Fonts = "Assets/Game/Art/UI/Fonts";
+
+        // A larger shadow reaches into the neighbour glyph of the atlas and draws dashes over the text.
+        private const float UnderlayOffset = -0.4f;
+        private const float UnderlayDilate = 0.2f;
 
         public enum Pin { Top, Middle, Bottom }
 
@@ -27,7 +32,17 @@ namespace ArmorRush.EditorTools
 
         public static Sprite ArtSprite(string name) => Load($"{Art}/{name}.png");
 
-        private static Sprite Load(string path)
+        /// <summary>A rendered icon. The files are swapped by name, so the layout never depends on their size.</summary>
+        public static Sprite Icon(string name)
+        {
+            // These two are drawn larger than a slot icon.
+            bool large = name == "coins" || name == "pedestal";
+            var sprite = Load($"{Icons}/{name}.png", large ? 1024 : 256);
+            if (sprite == null) throw new FileNotFoundException($"No icon {name} in {Icons}");
+            return sprite;
+        }
+
+        private static Sprite Load(string path, int maxSize = 2048)
         {
             if (!File.Exists(path)) return null;
 
@@ -38,8 +53,10 @@ namespace ArmorRush.EditorTools
                 importer = (TextureImporter)AssetImporter.GetAtPath(path);
             }
 
-            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single ||
+                importer.maxTextureSize != maxSize)
             {
+                importer.maxTextureSize = maxSize;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.mipmapEnabled = false;
@@ -83,17 +100,20 @@ namespace ArmorRush.EditorTools
             }
 
             _outline = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-            if (_outline != null) return;
+            if (_outline == null)
+            {
+                _outline = new Material(_font.material) { name = "Nunito-Black Outline" };
+                AssetDatabase.CreateAsset(_outline, materialPath);
+            }
 
-            _outline = new Material(_font.material) { name = "Nunito-Black Outline" };
             _outline.SetFloat(ShaderUtilities.ID_FaceDilate, 0.15f);
             _outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
             _outline.SetColor(ShaderUtilities.ID_OutlineColor, Hex("1A1460"));
             _outline.EnableKeyword("UNDERLAY_ON");
             _outline.SetColor(ShaderUtilities.ID_UnderlayColor, Hex("1A1460"));
-            _outline.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.6f);
-            _outline.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.35f);
-            AssetDatabase.CreateAsset(_outline, materialPath);
+            _outline.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, UnderlayOffset);
+            _outline.SetFloat(ShaderUtilities.ID_UnderlayDilate, UnderlayDilate);
+            EditorUtility.SetDirty(_outline);
         }
 
         /// <summary>The shared white text style with the outline in another colour.</summary>
@@ -109,6 +129,7 @@ namespace ArmorRush.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
 
+            material.CopyPropertiesFromMaterial(_outline);
             material.SetColor(ShaderUtilities.ID_OutlineColor, Hex(hex));
             material.SetColor(ShaderUtilities.ID_UnderlayColor, Hex(hex));
             EditorUtility.SetDirty(material);
@@ -118,14 +139,14 @@ namespace ArmorRush.EditorTools
 
         private static string OutlineFor(string sprite)
         {
-            if (sprite == "btn_orange") return "5A2410";
-            if (sprite == "btn_teal") return "05535F";
-            if (sprite == "btn_red") return "6A000C";
-            if (sprite == "btn_green") return "0E6A12";
-            if (sprite == "btn_steel_disabled" || sprite == "btn_octagon") return "0B0E1C";
-            if (sprite == "btn_home" || sprite == "btn_wide_blue" || sprite == "btn_card_blue") return "0A4FA8";
-            if (sprite == "btn_card_yellow") return "8A4A00";
-            return "0E6A12";
+            switch (sprite)
+            {
+                case "btn_orange": return "6E2600";
+                case "btn_teal": return "05535F";
+                case "btn_red": return "6A000C";
+                case "btn_green": return "0E6A12";
+                default: return "1C2240";
+            }
         }
 
         public static Color Hex(string hex)
@@ -223,22 +244,13 @@ namespace ArmorRush.EditorTools
         }
 
         public static TMP_Text Label(RectTransform rect, string text, float size, Color? color = null,
-            TextAlignmentOptions align = TextAlignmentOptions.Center, bool gold = false)
+            TextAlignmentOptions align = TextAlignmentOptions.Center)
         {
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
             label.font = _font;
             label.fontSharedMaterial = Outline("0B0E1C");
             label.text = text;
             label.color = color ?? Color.white;
-            if (gold)
-            {
-                label.color = Color.white;
-                label.enableVertexGradient = true;
-                var top = Hex("FFE34A");
-                var bottom = Hex("FF8A1A");
-                label.colorGradient = new VertexGradient(top, top, bottom, bottom);
-            }
-
             label.alignment = align;
             label.fontSize = size;
             label.enableAutoSizing = true;
@@ -250,9 +262,9 @@ namespace ArmorRush.EditorTools
         }
 
         public static TMP_Text Caption(Transform parent, string name, float x, float y, float w, float h, string text, float size,
-            Color? color = null, TextAlignmentOptions align = TextAlignmentOptions.Center, bool gold = false)
+            Color? color = null, TextAlignmentOptions align = TextAlignmentOptions.Center)
         {
-            return Label(Box(name, parent, x, y, w, h), text, size, color, align, gold);
+            return Label(Box(name, parent, x, y, w, h), text, size, color, align);
         }
 
         /// <summary>Turns a skinned rect into a button with the shared press feedback.</summary>
@@ -269,25 +281,44 @@ namespace ArmorRush.EditorTools
             return button;
         }
 
-        public static Button TextButton(RectTransform rect, string sprite, string text, float size, out TMP_Text label)
+        /// <summary>A steel button. With an icon, the icon and the text stand together in the middle.</summary>
+        public static Button TextButton(RectTransform rect, string sprite, string text, float size, out TMP_Text label,
+            string icon = null)
         {
             float w = rect.sizeDelta.x, h = rect.sizeDelta.y;
             var image = Skin(rect, sprite);
-            bool steel = image.type == Image.Type.Sliced;
-            if (sprite == "btn_orange" || sprite == "btn_teal") Rivets(image.transform, w, h);
-            label = Caption(image.transform, "Label", 20, steel ? -6 : -8, w - 40, h, text, size);
+            if (w >= 420f) Rivets(image.transform, w, h);
+            if (icon == null) label = Caption(image.transform, "Label", 50, -6, w - 100, h, text, size);
+            else IconText(Box("Content", image.transform, 40, -6, w - 80, h), icon, size * 1.15f, text, size, out label);
             label.fontSharedMaterial = Outline(OutlineFor(sprite));
             var button = Button(image);
-            if (steel && sprite != "btn_steel_disabled") DisabledLook(button, "btn_steel_disabled");
+            DisabledLook(button, "btn_steel_disabled");
             return button;
         }
 
-        /// <summary>Two small rivets on the sides of a steel button.</summary>
-        public static void Rivets(Transform button, float w, float h)
+        /// <summary>An icon and a text side by side, centred together whatever the text is.</summary>
+        public static Image IconText(RectTransform row, string icon, float iconSize, string text, float size, out TMP_Text label)
         {
-            float y = (h - 8f) / 2f - 7f;
-            Picture(Box("RivetLeft", button, 22, y, 14, 14), Sprite("rivet"));
-            Picture(Box("RivetRight", button, w - 36, y, 14, 14), Sprite("rivet"));
+            var group = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            group.childControlWidth = group.childControlHeight = true;
+            group.childAlignment = TextAnchor.MiddleCenter;
+            group.childForceExpandWidth = group.childForceExpandHeight = false;
+            group.spacing = 18f;
+
+            var picture = Picture(Node("Icon", row), Icon(icon));
+            picture.preserveAspect = true;
+            var element = picture.gameObject.AddComponent<LayoutElement>();
+            element.minWidth = element.minHeight = element.preferredWidth = element.preferredHeight = iconSize;
+            label = Label(Node("Label", row), text, size);
+            return picture;
+        }
+
+        /// <summary>A rivet at each end of a wide button.</summary>
+        private static void Rivets(Transform button, float w, float h)
+        {
+            float y = (h - 14f) / 2f - 9f;
+            Picture(Box("RivetLeft", button, 21, y, 18, 18), Sprite("rivet"));
+            Picture(Box("RivetRight", button, w - 39, y, 18, 18), Sprite("rivet"));
         }
 
         /// <summary>The button swaps to a steel sprite when it is not interactable (spec 0.5).</summary>

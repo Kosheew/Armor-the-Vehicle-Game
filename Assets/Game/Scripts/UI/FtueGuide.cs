@@ -152,7 +152,7 @@ namespace ArmorRush.UI
             bool captionOn = _aimTime >= AimCaptionDelay;
             if (caption.gameObject.activeSelf != captionOn) caption.gameObject.SetActive(captionOn);
             caption.text = "Drag your finger. The car shoots by itself";
-            caption.rectTransform.position = new Vector3(Screen.width * 0.5f, Screen.height * 0.42f, 0f);
+            caption.rectTransform.position = new Vector3(Screen.width * 0.5f, Screen.height * 0.47f, 0f);
         }
 
         // A drag of some length counts as aiming; a plain tap does not.
@@ -205,9 +205,8 @@ namespace ArmorRush.UI
                 return;
             }
 
-            var point = new Vector2(screen.x, screen.y);
-            finger.ShowTap(point);
-            ShowCaption("Shoot a gate to pick a perk!", point);
+            finger.ShowTap(new Vector2(screen.x, screen.y));
+            // The words stand in the perk window itself.
         }
 
         private void UpdateGarage()
@@ -218,14 +217,14 @@ namespace ArmorRush.UI
             Vector2 point = buy.position;
             finger.ShowTap(point);
             _ftue.Complete(FtueStep.GarageHintShown, _progress.Level);
-            ShowCaption("Upgrade your car!", point);
+            ShowCaption("Upgrade your car!", point.y);
         }
 
-        private void ShowCaption(string text, Vector2 point)
+        private void ShowCaption(string text, float y)
         {
             if (!caption.gameObject.activeSelf) caption.gameObject.SetActive(true);
             if (caption.text != text) caption.text = text;
-            caption.rectTransform.position = new Vector3(point.x, point.y + Screen.height * CaptionRise * 2f, 0f);
+            caption.rectTransform.position = new Vector3(Screen.width * 0.5f, y + Screen.height * CaptionRise, 0f);
         }
     }
 }

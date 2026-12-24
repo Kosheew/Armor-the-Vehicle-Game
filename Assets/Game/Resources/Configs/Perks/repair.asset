@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: repair
   displayName: Field Repair
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 30791c9da648b4f4e8d36fad0087d4ce, type: 3}
   rarity: 1
   weight: 6
   maxStacks: 3

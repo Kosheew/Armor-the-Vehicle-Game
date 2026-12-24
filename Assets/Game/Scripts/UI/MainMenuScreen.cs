@@ -20,6 +20,7 @@ namespace ArmorRush.UI
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button dailyButton;
         [SerializeField] private TMP_Text dailyText;
+        [SerializeField] private GameObject dailyBadge;
 
         private ProgressService _progress;
 
@@ -39,7 +40,8 @@ namespace ArmorRush.UI
             coinsText.text = UIText.Number(_progress.Coins);
             levelText.text = $"LEVEL {_progress.Level}";
             difficulty.Show(ProgressService.GetDifficulty(_progress.Level));
-            dailyText.text = _progress.CanClaimDaily ? $"+{_progress.DailyReward}" : "DONE";
+            dailyBadge.SetActive(_progress.CanClaimDaily);
+            dailyText.text = $"+{UIText.Number(_progress.DailyReward)}";
         }
 
         /// <summary>Slides everything away and then hides the screen.</summary>

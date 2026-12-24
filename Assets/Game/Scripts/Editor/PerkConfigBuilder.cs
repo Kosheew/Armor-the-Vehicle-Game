@@ -41,13 +41,17 @@ namespace ArmorRush.EditorTools
             Debug.Log($"[ArmorRush] Perk configs ready: {perks.Count} perks in {CatalogPath}");
         }
 
-        // An existing asset is returned untouched; a new one gets the spec values.
+        // An existing asset keeps its values and only gets a missing icon; a new one gets the spec values.
         private static PerkConfig Perk(string id, string displayName, PerkStat stat, float valuePerStack, int maxStacks,
             float weight, PerkRarity rarity, int unlockLevel)
         {
             string path = $"{PerksFolder}/{id}.asset";
             var existing = AssetDatabase.LoadAssetAtPath<PerkConfig>(path);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                AddIcon(existing, id);
+                return existing;
+            }
 
             var perk = ScriptableObject.CreateInstance<PerkConfig>();
             AssetDatabase.CreateAsset(perk, path);
@@ -63,8 +67,14 @@ namespace ArmorRush.EditorTools
             serialized.FindProperty("stat").enumValueIndex = (int)stat;
             serialized.FindProperty("valuePerStack").floatValue = valuePerStack;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            AddIcon(perk, id);
             EditorUtility.SetDirty(perk);
             return perk;
+        }
+
+        private static void AddIcon(PerkConfig perk, string id)
+        {
+            if (perk.Icon == null) UIKit.Set(perk, "icon", UIKit.Icon("perk_" + id));
         }
 
         // Perks already in the catalog keep their order; missing ones are appended.
