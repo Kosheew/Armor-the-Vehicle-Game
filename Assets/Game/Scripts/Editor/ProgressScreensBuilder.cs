@@ -60,10 +60,10 @@ namespace ArmorRush.EditorTools
             UIKit.Set(dial, "icons", icons);
             UIKit.Set(dial, "amounts", amounts);
             UIKit.Set(dial, "coins", FigmaScreen.Icon("coins"));
-            // Segments 3, 5 and 8 hold the chests of the frame: blue, purple and red.
+            // Segments 3, 5 and 8 hold the chests of the frame: blue, gold and red.
             UIKit.Set(dial, "chests", new Object[]
             {
-                FigmaScreen.Icon("chestBlue"), FigmaScreen.Icon("chestBlue"), FigmaScreen.Icon("chestPurple"), FigmaScreen.Icon("chestRed")
+                FigmaScreen.Icon("chestBlue"), FigmaScreen.Icon("chestBlue"), FigmaScreen.Icon("chestGold"), FigmaScreen.Icon("chestRed")
             });
             dial.Turn(0f);
             return dial;
@@ -141,8 +141,13 @@ namespace ArmorRush.EditorTools
             UIKit.Set(card, "pointsText", MetaKit.Room(s.Text($"{path} > {points}"), 170f));
             UIKit.Set(card, "other", FigmaScreen.Skin("ranks_plate"));
             UIKit.Set(card, "player", FigmaScreen.Skin("ranks_plate_2"));
+            // Row 4 of the frame is written the usual way, row 7 the player's way.
+            UIKit.Set(card, "otherStyles", new Object[] { Style(s, "rank 4 > 4"), Style(s, "rank 4 > Sofi"), Style(s, "rank 4 > 870") });
+            UIKit.Set(card, "playerStyles", new Object[] { Style(s, "rank 7 > 7"), Style(s, "rank 7 > You"), Style(s, "rank 7 > 702") });
             return card;
         }
+
+        private static Material Style(FigmaScreen s, string text) => s.Text(text).fontSharedMaterial;
 
         public static PassScreen BuildPass(Transform hub)
         {

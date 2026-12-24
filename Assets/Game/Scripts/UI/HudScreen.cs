@@ -7,19 +7,18 @@ namespace ArmorRush.UI
 {
     public class HudScreen : UIView
     {
-        private const float HintTime = 3f;
         private const float LowArmor = 0.3f;
 
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text timeText;
         [SerializeField] private TMP_Text safeZoneText;
         [SerializeField] private TMP_Text armorText;
-        [SerializeField] private Image safeZoneFill;
+        [SerializeField] private ProgressBar safeZone;
+        [SerializeField] private ProgressBar armor;
         [SerializeField] private Image armorFill;
         [SerializeField] private Sprite armorSprite;
         [SerializeField] private Sprite lowArmorSprite;
         [SerializeField] private Button pauseButton;
-        [SerializeField] private GameObject aimHint;
 
         private int _shownSecond = -1;
         private int _shownPercent = -1;
@@ -31,15 +30,14 @@ namespace ArmorRush.UI
         public void SetArmor(int current, int max)
         {
             float share = max > 0 ? (float)current / max : 0f;
-            armorFill.fillAmount = share;
+            armor.Show(share);
             armorFill.sprite = share < LowArmor ? lowArmorSprite : armorSprite;
             armorText.text = $"{current} / {max}";
         }
 
-        public void SetTime(float progress, float remaining, float elapsed)
+        public void SetTime(float progress, float remaining)
         {
-            safeZoneFill.fillAmount = progress;
-            aimHint.SetActive(elapsed < HintTime);
+            safeZone.Show(progress);
 
             // Texts are rebuilt only when the shown number changes.
             int second = Mathf.CeilToInt(remaining);

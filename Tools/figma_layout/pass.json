@@ -107,7 +107,7 @@
 {"id":"19:4053","name":"cell x1","parent":98,"kind":"node","x":729,"y":1870,"w":380,"h":227,"alpha":1},
 {"id":"19:4048","name":"plate","parent":105,"kind":"image","x":711,"y":1870,"w":416,"h":253,"alpha":1,"sprite":"pass_plate_4"},
 {"id":"19:4049","name":"plate shape","parent":105,"kind":"image","x":811,"y":1886,"w":216,"h":150,"alpha":1,"sprite":"pass_plate_shape_8"},
-{"id":"19:4050","name":"art chestPurple","parent":105,"kind":"art","x":853,"y":1886,"w":132,"h":132,"alpha":1,"sprite":"chestPurple","angle":0},
+{"id":"19:4050","name":"art chestPurple","parent":105,"kind":"art","x":853,"y":1886,"w":132,"h":132,"alpha":1,"sprite":"chestGold","angle":0},
 {"id":"19:4051","name":"x1","parent":105,"kind":"text","x":892,"y":2018,"w":54,"h":58,"alpha":1,"text":"x1","size":46,"color":"ffffff","align":"CENTER","stroke":4,"strokeColor":"141728","shadow":4,"shadowColor":"141728","angle":0},
 {"id":"19:4052","name":"art lock","parent":105,"kind":"art","x":1019,"y":1884,"w":80,"h":80,"alpha":1,"sprite":"lock","angle":0},
 {"id":"19:4054","name":"plate shape","parent":98,"kind":"image","x":537,"y":1925,"w":104,"h":100,"alpha":1,"sprite":"pass_plate_shape_10"},

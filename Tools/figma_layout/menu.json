@@ -79,7 +79,7 @@
 {"id":"19:2322","name":"GARAGE","parent":74,"kind":"text","x":280.2,"y":2290,"w":147,"h":43,"alpha":1,"text":"GARAGE","size":34,"color":"b8c2de","align":"CENTER","stroke":3,"strokeColor":"141728","shadow":3,"shadowColor":"141728","angle":0},
 {"id":"19:2331","name":"tab BATTLE","parent":66,"kind":"node","x":477.6,"y":2088,"w":223.8,"h":286,"alpha":1},
 {"id":"19:2328","name":"plate","parent":78,"kind":"image","x":459.6,"y":2086,"w":259.8,"h":314,"alpha":1,"sprite":"menu_plate_10"},
-{"id":"19:2329","name":"art swords","parent":78,"kind":"art","x":505.5,"y":2112,"w":168,"h":168,"alpha":1,"sprite":"swords","angle":0},
+{"id":"19:2329","name":"art swords","parent":78,"kind":"art","x":505.5,"y":2112,"w":168,"h":168,"alpha":1,"sprite":"target","angle":0},
 {"id":"19:2330","name":"HOME","parent":78,"kind":"text","x":524.5,"y":2290,"w":130,"h":53,"alpha":1,"text":"HOME","size":42,"color":"ffffff","align":"CENTER","stroke":3,"strokeColor":"6e2600","shadow":4,"shadowColor":"6e2600","angle":0},
 {"id":"19:2334","name":"tab ROAD","parent":66,"kind":"node","x":767.3,"y":2174,"w":116,"h":159,"alpha":1},
 {"id":"19:2332","name":"art map","parent":82,"kind":"art","x":767.3,"y":2174,"w":116,"h":116,"alpha":1,"sprite":"map","angle":0},

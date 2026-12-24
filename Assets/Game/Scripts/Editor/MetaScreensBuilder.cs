@@ -56,8 +56,8 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "starterTime", MetaKit.Room(s.Text("starter bundle > tag ONE TIME ONLY > ONE TIME ONLY"), 290f));
 
             var rest = UIKit.Stretch("Rest", panel);
-            foreach (string part in new[] { "no ads", "free coins", "COINS", "pack 2 000", "pack 12 000", "pack 30 000", "shape",
-                         "shape#1", "shape#2", "art chestPink", "WEEKEND DEAL", "art lock", "SOON" })
+            foreach (string part in new[] { "no ads", "free coins", "COINS", "pack 2 000", "pack 12 000", "pack 30 000", "shape#3",
+                         "shape#4", "shape#5", "art chestPink", "WEEKEND DEAL", "art lock", "SOON" })
                 s.Rect(part).SetParent(rest, false);
             UIKit.Set(view, "rest", rest);
             UIKit.Set(view, "starterHeight", 502f);
@@ -218,7 +218,7 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "marks", new UnityEngine.Object[] { s.Rect("art check").gameObject, second.gameObject, third.gameObject });
 
             // In the order of DailyTaskKind.
-            string[] icons = { "skull", "trophy", "swords", "bolt", "wrench", "crown", "shield", "wheel", "coins" };
+            string[] icons = { "skull", "trophy", "target", "bolt", "wrench", "crown", "shield", "wheel", "coins" };
             if (icons.Length != Enum.GetValues(typeof(DailyTaskKind)).Length) throw new InvalidOperationException("A task has no icon");
             UIKit.Set(view, "icons", Array.ConvertAll(icons, name => (UnityEngine.Object)FigmaScreen.Icon(name)));
             return view;

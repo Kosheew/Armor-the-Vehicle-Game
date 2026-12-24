@@ -7,52 +7,55 @@ using Zenject;
 namespace ArmorRush.UI
 {
     /// <summary>
-    /// The perk part of the HUD: the toast on a pick, the row of picked perks, the time left to choose and the
-    /// Reroll button. Moves on unscaled time and allocates nothing while it runs.
-    /// A perk without an icon shows its name; the art goes into <see cref="PerkConfig.Icon"/>.
+    /// The perk part of the HUD: the toast on a pick, the row of picked perks, the gates of the choice, the time left
+    /// and the Reroll button. Moves on unscaled time and allocates nothing while it runs.
     /// </summary>
     public class PerkHud : MonoBehaviour
     {
         private const float ToastTime = 1.6f;
         private const float ToastPop = 0.2f;
-        private const float TwoCardStep = 519f;
+        private const float TwoCardStep = 539f;
         private const float ThreeCardStep = 384f;
+        private const float ThreeCardScale = 0.72f;
 
-        private static readonly Color Common = new Color(0.36f, 0.47f, 0.78f, 1f);
-        private static readonly Color Uncommon = new Color(0.25f, 0.72f, 0.38f, 1f);
-        private static readonly Color Rare = new Color(0.69f, 0.36f, 1f, 1f);
+        // By the place on the road, as the frame shows them: blue on the left, purple on the right.
+        private static readonly Color[] Tints =
+        {
+            new Color32(0x14, 0xAD, 0xF9, 0xFF), new Color32(0x9B, 0x4B, 0xFF, 0xFF), new Color32(0xFF, 0x9D, 0x1C, 0xFF)
+        };
 
         [SerializeField] private TMP_Text toastText;
-        [SerializeField] private GameObject[] slotRoots;
         [SerializeField] private Image[] slotFrames;
         [SerializeField] private Image[] slotIcons;
-        [SerializeField] private TMP_Text[] slotNames;
         [SerializeField] private TMP_Text[] slotStacks;
+        [SerializeField] private Sprite emptySlot;
+        [SerializeField] private Sprite takenSlot;
         [SerializeField] private GameObject windowRoot;
-        [SerializeField] private Image windowFill;
+        [SerializeField] private ProgressBar window;
         [SerializeField] private Button rerollButton;
-        [SerializeField, Tooltip("The time plaque and the safe zone bar make room for the choice")]
-        private GameObject clockRoot;
-        [SerializeField, Tooltip("What each gate gives, left to right")]
-        private RectTransform[] cards;
-        [SerializeField] private Image[] cardFrames;
-        [SerializeField] private Image[] cardIcons;
-        [SerializeField] private TMP_Text[] cardNames;
-        [SerializeField] private TMP_Text[] cardEffects;
+        [SerializeField, Tooltip("The gates, left to right")]
+        private PerkGateCard[] cards;
 
+        private readonly Vector3[] _corners = new Vector3[4];
+        private readonly float[] _left = new float[PerkGateConstants.MaxGates];
+        private readonly float[] _right = new float[PerkGateConstants.MaxGates];
         private PerkService _perks;
         private PerkGates _gates;
         private PerkConfig[] _slotPerks;
-        private PerkConfig[] _cardPerks;
+        private ITargetHandler _car;
+        private Camera _camera;
         private float _toast = ToastTime;
 
+        /// <summary>Where the tutorial finger points.</summary>
+        public Transform FirstGate => cards[0].Panel;
+
         [Inject]
-        public void Construct(PerkService perks, PerkGates gates)
+        public void Construct(PerkService perks, PerkGates gates, ITargetHandler car)
         {
+            _car = car;
             _perks = perks;
             _gates = gates;
-            _slotPerks = new PerkConfig[slotRoots.Length];
-            _cardPerks = new PerkConfig[cards.Length];
+            _slotPerks = new PerkConfig[slotFrames.Length];
 
             perks.Picked += OnPicked;
             gates.Skipped += OnSkipped;
@@ -61,8 +64,12 @@ namespace ArmorRush.UI
             toastText.gameObject.SetActive(false);
             windowRoot.SetActive(false);
             rerollButton.gameObject.SetActive(false);
-            foreach (var root in slotRoots) root.SetActive(false);
-            foreach (var card in cards) card.gameObject.SetActive(false);
+            for (int i = 0; i < slotFrames.Length; i++)
+            {
+                slotFrames[i].sprite = emptySlot;
+                slotIcons[i].enabled = false;
+                slotStacks[i].text = "";
+            }
         }
 
         private void OnDestroy()
@@ -104,63 +111,69 @@ namespace ArmorRush.UI
             if (slot < 0) return;
 
             _slotPerks[slot] = perk;
-            slotRoots[slot].SetActive(true);
-            slotFrames[slot].color = TintOf(perk);
-
-            bool hasIcon = perk.Icon != null;
-            slotIcons[slot].enabled = hasIcon;
+            slotFrames[slot].sprite = takenSlot;
+            slotIcons[slot].enabled = perk.Icon != null;
             slotIcons[slot].sprite = perk.Icon;
-            slotNames[slot].text = hasIcon ? "" : perk.DisplayName;
             slotStacks[slot].text = stacks >= perk.MaxStacks ? "MAX" : stacks > 1 ? $"x{stacks}" : "";
         }
 
-        // The gates stand far away, so the choice is spelled out here. A reroll changes the offer while it is open.
-        private void ShowOffer()
+        private void ShowGates()
         {
-            var offer = _perks.CurrentOffer;
-            float step = offer.Count > 2 ? ThreeCardStep : TwoCardStep;
+            int count = _gates.Count;
+            float step = count > 2 ? ThreeCardStep : TwoCardStep;
             for (int i = 0; i < cards.Length; i++)
             {
-                var perk = i < offer.Count ? offer[i] : null;
-                // Set every time: the same perk can come back in an offer of another size.
-                cards[i].anchoredPosition = new Vector2((i - (offer.Count - 1) * 0.5f) * step, cards[i].anchoredPosition.y);
-                if (_cardPerks[i] == perk) continue;
+                bool on = i < count;
+                if (cards[i].gameObject.activeSelf != on) cards[i].gameObject.SetActive(on);
+                if (!on) continue;
 
-                _cardPerks[i] = perk;
-                cards[i].gameObject.SetActive(perk != null);
-                if (perk == null) continue;
-
-                cardFrames[i].color = TintOf(perk);
-                cardIcons[i].enabled = perk.Icon != null;
-                cardIcons[i].sprite = perk.Icon;
-                cardNames[i].text = perk.DisplayName;
-                cardEffects[i].text = PerkText.Effect(perk.Stat, perk.ValuePerStack);
+                var gate = _gates.GateAt(i);
+                cards[i].Place((i - (count - 1) * 0.5f) * step, count > 2 ? ThreeCardScale : 1f);
+                cards[i].Show(gate.Perk, Tints[i], gate.Hits, gate.MaxHits);
             }
+
+            StandGates(count);
         }
 
-        private static Color TintOf(PerkConfig perk)
+        // The road moves the real gates under the drawn ones: a shot toward a pane always meets its gate.
+        private void StandGates(int count)
         {
-            switch (perk.Rarity)
+            if (_camera == null) _camera = Camera.main;
+            if (_camera == null) return;
+
+            var car = _car.TargetPosition.position;
+            var road = new Plane(Vector3.up, new Vector3(0f, PerkGateConstants.Height, 0f));
+            for (int i = 0; i < count; i++)
             {
-                case PerkRarity.Rare: return Rare;
-                case PerkRarity.Uncommon: return Uncommon;
-                default: return Common;
+                cards[i].Panel.GetWorldCorners(_corners);
+                for (int c = 0; c < _corners.Length; c++)
+                {
+                    var ray = _camera.ScreenPointToRay(_corners[c]);
+                    // A corner above the horizon falls nowhere: the car's own place is skipped by the lane.
+                    _corners[c] = road.Raycast(ray, out float distance) ? ray.GetPoint(distance) : car;
+                }
+
+                if (!GateLane.TryGet(car, _corners, _gates.GateAt(i).transform.position.z, out _left[i], out _right[i])) return;
             }
+
+            // Neighbours meet halfway: a bullet can never be in two gates.
+            for (int i = 1; i < count; i++)
+            {
+                if (_right[i - 1] > _left[i]) _right[i - 1] = _left[i] = (_right[i - 1] + _left[i]) * 0.5f;
+            }
+
+            for (int i = 0; i < count; i++) _gates.GateAt(i).Stand(_left[i], _right[i]);
         }
 
         private void Update()
         {
             bool open = _gates.Live && _gates.IsOpen;
-            if (windowRoot.activeSelf != open)
-            {
-                windowRoot.SetActive(open);
-                clockRoot.SetActive(!open);
-            }
+            if (windowRoot.activeSelf != open) windowRoot.SetActive(open);
 
             if (open)
             {
-                ShowOffer();
-                windowFill.fillAmount = _gates.Duration > 0f ? Mathf.Clamp01(_gates.TimeLeft / _gates.Duration) : 0f;
+                ShowGates();
+                window.Show(_gates.Duration > 0f ? _gates.TimeLeft / _gates.Duration : 0f);
             }
 
             bool canReroll = _gates.CanReroll;

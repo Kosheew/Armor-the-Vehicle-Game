@@ -80,7 +80,7 @@
 {"id":"19:3629","name":"plate shape","parent":76,"kind":"image","x":178,"y":428,"w":392.7,"h":46,"alpha":1,"sprite":"road_plate_shape_4"},
 {"id":"19:3630","name":"shape","parent":76,"kind":"color","x":196.6,"y":432,"w":355.5,"h":10.12,"alpha":0.3,"color":"ffffff"},
 {"id":"19:3631","name":"AREA 2 - 11 / 20","parent":76,"kind":"text","x":371,"y":425.98,"w":328,"h":48,"alpha":1,"text":"AREA 2  -  11 / 20","size":38,"color":"ffffff","align":"CENTER","stroke":3,"strokeColor":"141728","shadow":3,"shadowColor":"141728","angle":0},
-{"id":"19:3633","name":"art chestPurple","parent":-1,"kind":"art","x":940,"y":380,"w":140,"h":140,"alpha":1,"sprite":"chestPurple","angle":0},
+{"id":"19:3633","name":"art chestPurple","parent":-1,"kind":"art","x":940,"y":380,"w":140,"h":140,"alpha":1,"sprite":"chestGold","angle":0},
 {"id":"19:3646","name":"button LEVEL 12","parent":-1,"kind":"node","x":264,"y":2150,"w":650,"h":196,"alpha":1},
 {"id":"19:3638","name":"plate","parent":82,"kind":"image","x":246,"y":2150,"w":686,"h":222,"alpha":1,"sprite":"starter_plate_2"},
 {"id":"19:3641","name":"rivet","parent":82,"kind":"image","x":291,"y":2231,"w":18,"h":21,"alpha":1,"sprite":"starter_rivet_2"},

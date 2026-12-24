@@ -115,12 +115,16 @@ namespace ArmorRush.EditorTools
             // A whole picture of the fill: its round ends stay, and the light on it stretches along.
             float end = Mathf.Floor(rect.sizeDelta.y / 2f);
             Slice(Image(fill), new Vector4(end, 0f, end, 0f));
-            foreach (RectTransform child in rect)
+            int shine = Find(fill) + 1;
+            if (shine < _nodes.Length && _nodes[shine].kind == "color" && _nodes[shine].parent == Node(fill).parent)
             {
+                float side = _nodes[shine].x - Node(fill).x;
+                var child = _rects[shine];
+                child.SetParent(rect, true);
                 child.anchorMin = new Vector2(0f, child.anchorMin.y);
                 child.anchorMax = new Vector2(1f, child.anchorMax.y);
-                child.offsetMin = new Vector2(8f, child.offsetMin.y);
-                child.offsetMax = new Vector2(-8f, child.offsetMax.y);
+                child.offsetMin = new Vector2(side, child.offsetMin.y);
+                child.offsetMax = new Vector2(-side, child.offsetMax.y);
             }
 
             var bar = Bar(Rect(track), rect, full);
@@ -241,10 +245,25 @@ namespace ArmorRush.EditorTools
 
         private static Image Picture(RectTransform rect, Sprite sprite, Color color, float alpha)
         {
-            color.a = alpha;
             var image = UIKit.Picture(rect, sprite);
-            image.color = color;
+            image.color = Blend(color, alpha);
             return image;
+        }
+
+        /// <summary>
+        /// Figma mixes colours as they are written, the game (linear colour space) mixes light: the same alpha looks paler for a
+        /// dark shade and stronger for a bright one. This gives the alpha that ends at the Figma colour over a usual background.
+        /// </summary>
+        public static Color Blend(Color color, float alpha)
+        {
+            color.a = alpha;
+            if (alpha <= 0f || alpha >= 1f || PlayerSettings.colorSpace != ColorSpace.Linear) return color;
+
+            float front = color.grayscale;
+            float back = front < 0.5f ? 0.5f : 0.2f;
+            float from = Mathf.GammaToLinearSpace(back);
+            color.a = (Mathf.GammaToLinearSpace(Mathf.Lerp(back, front, alpha)) - from) / (Mathf.GammaToLinearSpace(front) - from);
+            return color;
         }
 
         // Everything hangs on the middle of its parent, so a part that is as wide as the frame can grow with a wide screen.

@@ -180,7 +180,7 @@ namespace ArmorRush.EditorTools
             var root = go.AddComponent<UIRoot>();
             var damage = BuildDamageNumbers(go.transform);
             Set(root, "damageNumbers", damage);
-            Set(root, "hud", BuildHud(go.transform));
+            Set(root, "hud", HudBuilder.Build(go.transform, out var perks));
             var menu = ScreenBuilder.BuildMenu(go.transform);
             Set(root, "menu", menu);
             Set(root, "garage", ScreenBuilder.BuildGarage(go.transform, kit));
@@ -191,46 +191,11 @@ namespace ArmorRush.EditorTools
             Set(root, "hub", MetaScreensBuilder.Build(go.transform, menu.GetComponentInChildren<HubNav>(true)));
             // Last, so the door covers every screen.
             Set(root, "door", BuildDoor(go.transform));
-            BuildHintCanvas(go.GetComponentInChildren<GarageScreen>(true));
+            // The tutorial hand stands above the screens, below the loading canvas.
+            var hint = CreateCanvas("HintCanvas", 50);
+            hint.GetComponent<GraphicRaycaster>().enabled = false;
+            HudBuilder.BuildHint(hint.transform, go.GetComponentInChildren<GarageScreen>(true), perks);
             return root;
-        }
-
-        // The tutorial hand and its caption live on their own canvas above the screens, below the loading canvas.
-        private static void BuildHintCanvas(GarageScreen garage)
-        {
-            var go = CreateCanvas("HintCanvas", 50);
-            go.GetComponent<GraphicRaycaster>().enabled = false;
-            var guide = go.AddComponent<FtueGuide>();
-
-            var caption = Label(Node("Caption", go.transform), "", 64);
-            caption.textWrappingMode = TextWrappingModes.Normal;
-            caption.rectTransform.sizeDelta = new Vector2(1060, 180);
-            caption.gameObject.SetActive(false);
-
-            var fingerRect = Node("Finger", go.transform);
-            fingerRect.sizeDelta = Vector2.zero;
-            var finger = fingerRect.gameObject.AddComponent<HintFinger>();
-
-            var ring = Node("Ring", fingerRect);
-            ring.sizeDelta = new Vector2(120, 120);
-            var ringImage = Picture(ring, Sprite("glow"));
-            ringImage.enabled = false;
-
-            // The hand is 512 px; its pivot is the fingertip (215, 90 from the top left), tilted around the tip.
-            var hand = Node("Hand", fingerRect);
-            hand.sizeDelta = new Vector2(256, 256);
-            hand.pivot = new Vector2(215f / 512f, 1f - 90f / 512f);
-            hand.localRotation = Quaternion.Euler(0f, 0f, -25f);
-            var group = hand.gameObject.AddComponent<CanvasGroup>();
-            Picture(hand, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Art/Sprites/Hand.png"));
-
-            Set(finger, "hand", hand);
-            Set(finger, "handGroup", group);
-            Set(finger, "ring", ring);
-            Set(finger, "ringImage", ringImage);
-            Set(guide, "finger", finger);
-            Set(guide, "caption", caption);
-            Set(guide, "garage", garage);
         }
 
         // A view is a full screen root; its background bleeds past the safe area, its content stays inside.
@@ -320,36 +285,6 @@ namespace ArmorRush.EditorTools
             return rect;
         }
 
-        // Clear in the middle, opaque in the corners.
-        private static Sprite DangerEdge()
-        {
-            return Generated("danger_edge", 128, 256, (x, y) =>
-                Smooth(Mathf.InverseLerp(0.75f, 1.35f, new Vector2(x * 2f - 1f, y * 2f - 1f).magnitude)));
-        }
-
-        private static float Smooth(float k) => k * k * (3f - 2f * k);
-
-        // A white picture whose alpha is given by a formula of 0..1 coordinates; drawn once.
-        private static Sprite Generated(string name, int width, int height, System.Func<float, float, float> alpha)
-        {
-            string path = $"Assets/Game/Art/UI/Sprites/{name}.png";
-            if (!System.IO.File.Exists(path))
-            {
-                var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-                for (int y = 0; y < height; y++)
-                {
-                    for (int x = 0; x < width; x++)
-                        texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(x / (width - 1f), y / (height - 1f))));
-                }
-
-                System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
-                Object.DestroyImmediate(texture);
-                AssetDatabase.ImportAsset(path);
-            }
-
-            return UIKit.Sprite(name);
-        }
-
         private static void Slide(Component element, Vector2 offset, float delay)
         {
             var slide = element.gameObject.AddComponent<UISlideIn>();
@@ -415,165 +350,6 @@ namespace ArmorRush.EditorTools
             var fitter = image.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
-        }
-
-        private static HudScreen BuildHud(Transform canvas)
-        {
-            var view = View<HudScreen>("gameplay_screen", canvas, out var safe);
-
-            var pause = RoundButton(safe, "Pause", 40, 150, Sprite("icon_pause"), 96);
-            Set(view, "pauseButton", pause);
-            Slide(pause.transform, new Vector2(0, 450), 0.05f);
-            var coins = CoinPlate(safe, 799, 170);
-            Set(view, "coinsText", coins);
-            Slide(coins.transform.parent, new Vector2(0, 450), 0.1f);
-
-            // The clock makes room for the perk choice; on a boss level its two parts are hidden for good.
-            var clock = Stretch("Clock", safe);
-            var plaque = Sliced(At("TimePlaque", clock, Pin.Top, 424, 140, 331, 230), "steel_plaque").transform;
-            Slide(plaque, new Vector2(0, 500), 0f);
-            Caption(plaque, "Title", 0, 18, 331, 56, "TIME", 42, Hex("FCDF3F"));
-            Set(view, "timeText", Caption(plaque, "Value", 20, 68, 291, 140, "30", 116));
-
-            var zone = At("SafeZone", clock, Pin.Top, 140, 420, 899, 84);
-            Sliced(zone, "bar_track_steel");
-            Slide(zone, new Vector2(0, 750), 0.12f);
-            Set(view, "safeZoneFill", Fill("Fill", zone, "bar_fill_green", 9));
-            Set(view, "safeZoneText", Label(Stretch("Text", zone), "SAFE ZONE 0%", 50));
-
-            var hint = At("AimHint", safe, Pin.Bottom, 39, 1950, 1101, 90);
-            Label(hint, "Drag to aim the turret", 60);
-            Set(view, "aimHint", hint.gameObject);
-
-            var panel = Sliced(At("ArmorPanel", safe, Pin.Bottom, 70, 2250, 1039, 220), "steel_plaque").transform;
-            Slide(panel, new Vector2(0, -500), 0.06f);
-            Picture(Box("Icon", panel, 28, 20, 90, 90), Icon("shield")).preserveAspect = true;
-            Caption(panel, "Title", 134, 28, 360, 74, "ARMOR", 52, align: TextAlignmentOptions.Left);
-            Set(view, "armorText", Caption(panel, "Value", 500, 28, 505, 74, "150 / 150", 54, align: TextAlignmentOptions.Right));
-            var bar = Box("Bar", panel, 30, 122, 979, 66);
-            Sliced(bar, "bar_track_panel");
-            Set(view, "armorFill", Fill("Fill", bar, "bar_fill_green", 8));
-            Set(view, "armorSprite", Sprite("bar_fill_green"));
-            Set(view, "lowArmorSprite", Sprite("bar_fill_red"));
-            BuildBossHud(safe, plaque, zone);
-            BuildPerkHud(safe, clock.gameObject);
-            return view;
-        }
-
-        // The toast, the row of picked perks, and the choice itself: a card per gate, the time left and Reroll.
-        private static void BuildPerkHud(Transform safe, GameObject clock)
-        {
-            var root = Stretch("PerkHud", safe);
-            var hud = root.gameObject.AddComponent<PerkHud>();
-            Set(hud, "clockRoot", clock);
-
-            var window = Stretch("GateWindow", root);
-            Set(hud, "windowRoot", window.gameObject);
-            const int count = 3;
-            var cards = new Object[count];
-            var cardFrames = new Object[count];
-            var cardIcons = new Object[count];
-            var cardNames = new Object[count];
-            var cardEffects = new Object[count];
-            for (int i = 0; i < count; i++)
-            {
-                var card = At("Card", window, Pin.Top, 409.5f, 560, 360, 300);
-                cards[i] = card;
-                Sliced(card, "slot_frame").color = Hex("D8DEF5");
-                cardFrames[i] = Sliced(Box("Plate", card, 6, 6, 348, 288), "slot_frame");
-                var icon = Picture(Box("Icon", card, 110, 14, 140, 140), null);
-                icon.preserveAspect = true;
-                cardIcons[i] = icon;
-                cardNames[i] = Caption(card, "Name", 26, 156, 308, 64, "", 46);
-                cardEffects[i] = Caption(card, "Effect", 26, 220, 308, 56, "", 40);
-            }
-
-            Set(hud, "cards", cards);
-            Set(hud, "cardFrames", cardFrames);
-            Set(hud, "cardIcons", cardIcons);
-            Set(hud, "cardNames", cardNames);
-            Set(hud, "cardEffects", cardEffects);
-
-            Label(At("Hint", window, Pin.Top, 89, 880, 1001, 70), "Shoot a gate to take its perk", 50);
-            var bar = At("Time", window, Pin.Top, 290, 960, 600, 46);
-            Sliced(bar, "bar_track_steel");
-            Set(hud, "windowFill", Fill("Fill", bar, "bar_fill_yellow", 7));
-
-            const int slots = 3;
-            var row = At("PerkRow", root, Pin.Bottom, 70, 2060, 540, 164);
-            var roots = new Object[slots];
-            var frames = new Object[slots];
-            var icons = new Object[slots];
-            var names = new Object[slots];
-            var stacks = new Object[slots];
-            for (int i = 0; i < slots; i++)
-            {
-                var slot = Box("Slot", row, i * 184, 0, 164, 164);
-                roots[i] = slot.gameObject;
-                frames[i] = Sliced(Box("Frame", slot, 0, 0, 164, 164), "slot_frame");
-                Sliced(Box("Inner", slot, 6, 6, 152, 152), "slot_plate");
-                var icon = Picture(Box("Icon", slot, 17, 12, 130, 130), null);
-                icon.preserveAspect = true;
-                icon.enabled = false;
-                icons[i] = icon;
-                names[i] = Caption(slot, "Name", 12, 37, 140, 90, "", 34);
-                stacks[i] = Caption(slot, "Stack", 54, 112, 100, 48, "", 42, align: TextAlignmentOptions.Right);
-                slot.gameObject.SetActive(false);
-            }
-
-            Set(hud, "slotRoots", roots);
-            Set(hud, "slotFrames", frames);
-            Set(hud, "slotIcons", icons);
-            Set(hud, "slotNames", names);
-            Set(hud, "slotStacks", stacks);
-
-            var toast = At("PerkToast", root, Pin.Top, 90, 540, 1000, 110);
-            Set(hud, "toastText", Label(toast, "", 76, Hex("FCDF3F")));
-            toast.gameObject.SetActive(false);
-
-            var reroll = TextButton(At("RerollButton", root, Pin.Bottom, 340, 1870, 500, 150), "btn_teal", "REROLL", 62,
-                out _, "playAd");
-            Set(hud, "rerollButton", reroll);
-            reroll.gameObject.SetActive(false);
-        }
-
-        // The boss bar replaces the time plaque and the safe zone bar on a boss level.
-        private static void BuildBossHud(Transform safe, Transform plaque, RectTransform zone)
-        {
-            var root = Stretch("BossHud", safe);
-            var hud = root.gameObject.AddComponent<BossHud>();
-
-            // Behind the bar, and past the safe area to the edges of the screen.
-            var vignette = Picture(Stretch("Vignette", safe.parent), DangerEdge());
-            vignette.transform.SetAsFirstSibling();
-            vignette.color = Hex("E8142A");
-            Set(hud, "vignette", vignette);
-
-            var bar = At("BossBar", root, Pin.Top, 170, 400, 939, 100);
-            Sliced(bar, "bar_track_panel");
-            Set(hud, "barRoot", bar);
-            // The boss bar is tinted by the script (calm or stunned), so its fills are the neutral white sprite.
-            var ghost = Fill("Ghost", bar, "bar_fill_white", 10);
-            ghost.color = Hex("FFD43A");
-            Set(hud, "ghost", ghost);
-            var bossFill = Fill("Fill", bar, "bar_fill_white", 10);
-            bossFill.color = Hex("FF5A68");
-            Set(hud, "fill", bossFill);
-            var name = Sliced(Box("Name", bar, 330, -80, 280, 84), "steel_plaque").transform;
-            Caption(name, "Label", 20, 0, 240, 74, "BOSS", 54, Hex("FF5A68"));
-            Picture(Box("Skull", bar, -120, -34, 170, 170), Icon("skull")).preserveAspect = true;
-
-            var meter = At("SlamMeter", root, Pin.Middle, 330, 1050, 520, 60);
-            Sliced(meter, "bar_track_panel");
-            Set(hud, "meterRoot", meter.gameObject);
-            Set(hud, "meterFill", Fill("Fill", meter, "bar_fill_orange", 6));
-            Label(Box("Hint", meter, 0, 70, 520, 70), "SHOOT IT TO STOP THE SLAM!", 40, Hex("FFD43A"));
-
-            var banner = At("Banner", root, Pin.Top, 160, 1060, 859, 200);
-            Sliced(banner, "ribbon_orange_hazard");
-            Set(hud, "bannerRoot", banner.gameObject.AddComponent<CanvasGroup>());
-            Set(hud, "bannerText", RibbonText(banner, "BOSS!", 110));
-            Set(hud, "hiddenOnBoss", new Object[] { plaque.gameObject, zone.gameObject });
         }
 
         private static DamageNumbers BuildDamageNumbers(Transform canvas)

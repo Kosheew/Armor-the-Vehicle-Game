@@ -30,6 +30,34 @@ namespace ArmorRush.EditorTools
 
         public static Sprite Sprite(string name) => Load($"{Sprites}/{name}.png");
 
+        /// <summary>A white picture whose alpha is given by a formula of 0..1 coordinates; drawn once.</summary>
+        public static Sprite Generated(string name, int width, int height, System.Func<float, float, float> alpha,
+            float border = 0f)
+        {
+            string path = $"{Sprites}/{name}.png";
+            if (!File.Exists(path))
+            {
+                var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < width; x++)
+                        texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(x / (width - 1f), y / (height - 1f))));
+                }
+
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path);
+            }
+
+            var sprite = Sprite(name);
+            if (sprite.border.x == border) return sprite;
+
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.spriteBorder = Vector4.one * border;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
         public static Sprite ArtSprite(string name) => Load($"{Art}/{name}.png");
 
         /// <summary>A rendered icon. The files are swapped by name, so the layout never depends on their size.</summary>

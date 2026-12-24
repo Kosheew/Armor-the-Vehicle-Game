@@ -158,7 +158,7 @@ namespace ArmorRush.EditorTools
             var s = FigmaScreen.Build("wheel", place, node => node.name == "art bigWheel" || node.name == "art star" ||
                 node.name.StartsWith("prize ") || node.name == "ellipse" ? UIKit.Pin.Middle : (UIKit.Pin?)null);
             UIKit.Set(view, "wheelDial", ProgressScreensBuilder.Dial(s, place, 340f, 150f));
-            Part(root, FigmaScreen.Icon("pointer"), 519f, 660f, 140f, 140f, middle);
+            Part(root, FigmaScreen.Icon("wheelPointer"), 519f, 660f, 140f, 140f, middle);
             UIKit.Set(prop, "smallScale", 0.553f);
             UIKit.Set(prop, "smallDrop", 570f);
             return prop;

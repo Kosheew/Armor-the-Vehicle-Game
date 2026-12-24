@@ -10,7 +10,7 @@ namespace ArmorRush.UI
     /// <summary>
     /// Decides where the tutorial hand stands (soft launch 1 spec, section 4): level 1 shows how to aim, level 2
     /// points at the left gate of the first choice, the garage points at the Damage upgrade until the first one is
-    /// bought. Runs on unscaled time; walks the active enemies only while the aim hint is shown.
+    /// bought. Runs on unscaled time.
     /// </summary>
     public class FtueGuide : MonoBehaviour
     {
@@ -25,13 +25,17 @@ namespace ArmorRush.UI
         // No touch for this long brings the aim hand back.
         private const float AimIdleSeconds = 4f;
         private const float AimGiveUpSeconds = 25f;
-        private const float AimCaptionDelay = 0.8f;
         private const float AimDragDistance = 120f;
         private const float CaptionRise = 0.1f;
 
         [SerializeField] private HintFinger finger;
         [SerializeField] private TMP_Text caption;
         [SerializeField] private GarageScreen garage;
+        [SerializeField] private PerkHud perks;
+        [SerializeField, Tooltip("The dim, the words and the two circles of the aim hint")]
+        private GameObject aimRoot;
+        [SerializeField] private RectTransform aimFrom;
+        [SerializeField] private RectTransform aimTo;
 
         private GameSession _session;
         private RunModifiers _run;
@@ -39,9 +43,7 @@ namespace ArmorRush.UI
         private ProgressService _progress;
         private FtueService _ftue;
         private ITouchHandler _touch;
-        private IPoolService _pools;
         private Car _car;
-        private Camera _camera;
 
         private Mode _mode;
         private float _aimTime;
@@ -54,7 +56,7 @@ namespace ArmorRush.UI
 
         [Inject]
         public void Construct(GameSession session, RunModifiers run, PerkGates gates, ProgressService progress,
-            FtueService ftue, ITouchHandler touch, IPoolService pools, Car car)
+            FtueService ftue, ITouchHandler touch, Car car)
         {
             _session = session;
             _run = run;
@@ -62,19 +64,22 @@ namespace ArmorRush.UI
             _progress = progress;
             _ftue = ftue;
             _touch = touch;
-            _pools = pools;
             _car = car;
 
+            HideAll();
+        }
+
+        private void HideAll()
+        {
             finger.Hide();
             caption.gameObject.SetActive(false);
+            aimRoot.SetActive(false);
         }
 
         private void Update()
         {
             // Update can run before Construct injects the dependencies.
             if (_session == null) return;
-
-            if (_camera == null) _camera = Camera.main;
 
             bool playing = _session.State == GameState.Playing && _car.TargetAlive;
             if (playing && !_wasPlaying) ResetRun();
@@ -88,8 +93,7 @@ namespace ArmorRush.UI
             if (mode != _mode)
             {
                 _mode = mode;
-                finger.Hide();
-                caption.gameObject.SetActive(false);
+                HideAll();
             }
 
             switch (mode)
@@ -117,7 +121,7 @@ namespace ArmorRush.UI
 
         private bool WantsGate()
         {
-            if (!_gates.Live || _gates.LeftGate == null) return false;
+            if (!_gates.Live || !_gates.IsOpen) return false;
 
             // The first hit or pick ends the hint of this choice.
             if (_gates.AnyGateHit) _gateDismissedMoment = _gates.Moment;
@@ -140,19 +144,13 @@ namespace ArmorRush.UI
             _aimIdle = _touching ? 0f : _aimIdle + delta;
             if (_aimIdle < AimIdleSeconds)
             {
-                finger.Hide();
-                caption.gameObject.SetActive(false);
+                HideAll();
                 return;
             }
 
-            var from = new Vector2(Screen.width * 0.5f, Screen.height * 0.3f);
-            finger.ShowDrag(from, AimTarget());
+            aimRoot.SetActive(true);
+            finger.ShowDrag(aimFrom.position, aimTo.position);
             _ftue.Complete(FtueStep.HintAimShown, _run.Level);
-
-            bool captionOn = _aimTime >= AimCaptionDelay;
-            if (caption.gameObject.activeSelf != captionOn) caption.gameObject.SetActive(captionOn);
-            caption.text = "Drag your finger. The car shoots by itself";
-            caption.rectTransform.position = new Vector3(Screen.width * 0.5f, Screen.height * 0.47f, 0f);
         }
 
         // A drag of some length counts as aiming; a plain tap does not.
@@ -169,45 +167,8 @@ namespace ArmorRush.UI
             _touching = active;
         }
 
-        // Toward the closest zombie ahead of the car; the middle of the road while none is there.
-        private Vector2 AimTarget()
-        {
-            var result = new Vector2(Screen.width * 0.5f, Screen.height * 0.6f);
-            if (_camera == null) return result;
-
-            var enemies = _pools.GetActive(PoolKeys.Enemy);
-            float carZ = _car.TargetPosition.position.z;
-            float best = float.MaxValue;
-            for (int i = 0; i < enemies.Count; i++)
-            {
-                Vector3 position = enemies[i].transform.position;
-                if (position.z <= carZ || position.z >= best) continue;
-
-                Vector3 screen = _camera.WorldToScreenPoint(position);
-                if (screen.z <= 0f) continue;
-
-                best = position.z;
-                result = new Vector2(screen.x, screen.y);
-            }
-
-            return result;
-        }
-
-        private void UpdateGate()
-        {
-            var gate = _gates.LeftGate;
-            if (_camera == null || gate == null) return;
-
-            Vector3 screen = _camera.WorldToScreenPoint(gate.transform.position);
-            if (screen.z <= 0f)
-            {
-                finger.Hide();
-                return;
-            }
-
-            finger.ShowTap(new Vector2(screen.x, screen.y));
-            // The words stand in the perk window itself.
-        }
+        // The words stand in the perk window itself.
+        private void UpdateGate() => finger.ShowTap(perks.FirstGate.position);
 
         private void UpdateGarage()
         {

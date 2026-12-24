@@ -217,7 +217,7 @@ namespace ArmorRush.UI
         private void Tense(float t)
         {
             _prop.Tense(t);
-            Light(_prop.Home, 0.25f * t, Mathf.Lerp(500f, 900f, t));
+            Light(_prop.Home, 0.1f * t, Mathf.Lerp(500f, 900f, t));
             sparkles.alpha = t;
             for (int i = 0; i < stars.Length; i++)
             {
@@ -233,7 +233,7 @@ namespace ArmorRush.UI
             sparkles.alpha = 0f;
             flash.transform.localPosition = _prop.transform.localPosition;
             flash.alpha = 1f - t * t;
-            Light(_prop.Home, Mathf.Lerp(0.25f, 0.9f, t * 4f), Mathf.Lerp(900f, 1500f, t * 3f));
+            Light(_prop.Home, Mathf.Lerp(0.1f, 0.82f, t * 4f), Mathf.Lerp(900f, 1500f, t * 3f));
             burst.Fly(_prop.Home, t);
             for (int i = 0; i < stars.Length; i++) stars[i].alpha = i < _show.Stars ? 1f : 0.3f;
         }
@@ -244,13 +244,14 @@ namespace ArmorRush.UI
             card.gameObject.SetActive(true);
             card.localScale = Vector3.one * OutBack(t);
             _prop.Place(k);
-            Light(_prop.Home + new Vector2(0f, -raysDrop * k), Mathf.Lerp(0.9f, 0.6f, t), Mathf.Lerp(1500f, 900f, t));
+            Light(_prop.Home + new Vector2(0f, -raysDrop * k), Mathf.Lerp(0.82f, 0.41f, t), Mathf.Lerp(1500f, 900f, t));
             glow.anchoredPosition = _prop.Home;
             flash.alpha = 0f;
             burst.Settle(t);
             starsRoot.anchoredPosition = _starsHome + new Vector2(0f, -starsDrop * k);
         }
 
+        // Rays of 25, 90 and 60 % in Figma are 10, 82 and 41 % here: the linear colour space makes bright light stronger.
         private void Light(Vector2 centre, float raysAlpha, float glowSize)
         {
             rays.anchoredPosition = centre;

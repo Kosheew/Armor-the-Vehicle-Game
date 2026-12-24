@@ -54,7 +54,7 @@ namespace ArmorRush.EditorTools
             var second = FigmaScreen.Copy(blue, content, "art chestBlue 2");
             UIKit.Set(view, "nodeChests", new Object[]
             {
-                Chest(ToRoad(blue, content, 880f, 1000f), label, -118f),
+                Chest(ToRoad(blue, content, 880f, 1000f), label, -118f, 40f),
                 Chest(ToRoad(second, content, 760f, 80f), label, -118f)
             });
             UIKit.Set(view, "starChests", new Object[]
@@ -189,11 +189,11 @@ namespace ArmorRush.EditorTools
             UIKit.Set(node, "locked", FigmaScreen.Skin("road_plate_4"));
         }
 
-        private static RoadChest Chest(RectTransform rect, RectTransform label, float labelY)
+        private static RoadChest Chest(RectTransform rect, RectTransform label, float labelY, float labelX = 0f)
         {
             var text = FigmaScreen.Copy(label, rect, "label");
             text.anchorMin = text.anchorMax = new Vector2(0.5f, 0.5f);
-            text.anchoredPosition = new Vector2(0f, labelY);
+            text.anchoredPosition = new Vector2(labelX, labelY);
             text.sizeDelta = new Vector2(220f, text.sizeDelta.y);
             var check = UIKit.Node("check", rect);
             check.anchorMin = check.anchorMax = new Vector2(1f, 0f);

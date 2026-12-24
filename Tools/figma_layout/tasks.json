@@ -50,7 +50,7 @@
 {"id":"19:3144","name":"CLAIM","parent":46,"kind":"text","x":837.5,"y":1019,"w":129,"h":50,"alpha":1,"text":"CLAIM","size":40,"color":"ffffff","align":"CENTER","stroke":3,"strokeColor":"6e2600","shadow":4,"shadowColor":"6e2600","angle":0},
 {"id":"19:3164","name":"Win 3 battles","parent":-1,"kind":"node","x":140,"y":1190,"w":899,"h":242,"alpha":1},
 {"id":"19:3151","name":"plate","parent":49,"kind":"image","x":122,"y":1190,"w":935,"h":268,"alpha":1,"sprite":"tasks_plate_2"},
-{"id":"19:3152","name":"art swords","parent":49,"kind":"art","x":166,"y":1238,"w":130,"h":130,"alpha":1,"sprite":"swords","angle":0},
+{"id":"19:3152","name":"art swords","parent":49,"kind":"art","x":166,"y":1238,"w":130,"h":130,"alpha":1,"sprite":"target","angle":0},
 {"id":"19:3153","name":"Win 3 battles","parent":49,"kind":"text","x":320,"y":1218,"w":266,"h":50,"alpha":1,"text":"Win 3 battles","size":40,"color":"1c2440","align":"LEFT","stroke":0,"strokeColor":"000000","shadow":0,"shadowColor":"000000","angle":0},
 {"id":"19:3158","name":"progress","parent":49,"kind":"node","x":320,"y":1288,"w":440,"h":52,"alpha":1},
 {"id":"19:3154","name":"plate shape","parent":53,"kind":"image","x":320,"y":1288,"w":440,"h":52,"alpha":1,"sprite":"tasks_plate_shape_7"},

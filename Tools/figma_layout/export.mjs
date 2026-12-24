@@ -17,9 +17,12 @@ const ICONS = join(ROOT, "Assets/Game/Art/UI/Icons");
 const [name, frame, only = ""] = process.argv.slice(2);
 if (!frame) { console.error("usage: export.mjs <layout name> <frame id> [only]"); process.exit(1); }
 
-const icons = new Set(existsSync(ICONS) ? readdirSync(ICONS).filter(f => f.endsWith(".png")).map(f => f.slice(0, -4)) : []);
+// Figma names a picture by the sha1 of its file, so a layout finds its icon by what is in it: two frames may call it differently.
+const icons = {};
+for (const f of existsSync(ICONS) ? readdirSync(ICONS).filter(f => f.endsWith(".png")) : [])
+  (icons[createHash("sha1").update(readFileSync(join(ICONS, f))).digest("hex")] ??= []).push(f.slice(0, -4));
 const code = `
-const only=${JSON.stringify(only ? only.split(",") : [])}, icons=new Set(${JSON.stringify([...icons])});
+const only=${JSON.stringify(only ? only.split(",") : [])}, icons=new Set(${JSON.stringify(Object.keys(icons))});
 const root=await figma.getNodeByIdAsync(${JSON.stringify(frame)}), o=root.absoluteBoundingBox, out=[], images={};
 const hex=c=>[c.r,c.g,c.b].map(v=>Math.round(v*255).toString(16).padStart(2,"0")).join("");
 const art=n=>n.name.startsWith("art ")&&Array.isArray(n.fills)&&n.fills.some(f=>f.type==="IMAGE");
@@ -38,8 +41,8 @@ async function walk(n,parent){
  if(art(n)){
   const key=n.name.slice(4),f=n.fills.find(q=>q.type==="IMAGE");
   const c={x:b.x+b.width/2-n.width/2,y:b.y+b.height/2-n.height/2,width:n.width,height:n.height};
-  rec(n,parent,"art",c,{sprite:key,angle:r2(n.rotation)});
-  if(!icons.has(key)&&!images["art:"+key]&&f.imageHash)images["art:"+key]=figma.base64Encode(await figma.getImageByHash(f.imageHash).getBytesAsync());
+  rec(n,parent,"art",c,{sprite:key,hash:f.imageHash,angle:r2(n.rotation)});
+  if(!icons.has(f.imageHash)&&!images["art:"+f.imageHash])images["art:"+f.imageHash]=figma.base64Encode(await figma.getImageByHash(f.imageHash).getBytesAsync());
   return;}
  if(live(n)){const at=rec(n,parent,"node",b,{});for(const c of n.children)await walk(c,at);return;}
  const flat=n.type==="RECTANGLE"&&n.fills.length===1&&n.fills[0].type==="SOLID"&&!n.strokes.length&&!n.effects.length&&!n.cornerRadius;
@@ -67,7 +70,15 @@ const files = {};
 let added = 0;
 for (const [key, base64] of Object.entries(images)) {
   const bytes = Buffer.from(base64, "base64");
-  if (key.startsWith("art:")) { writeFileSync(join(ICONS, key.slice(4) + ".png"), bytes); console.log("new art", key.slice(4), bytes.length); continue; }
+  if (key.startsWith("art:")) {
+    const hash = key.slice(4), base = out.find(n => n.hash === hash).sprite;
+    let file = base, i = 2;
+    while (existsSync(join(ICONS, file + ".png"))) file = `${base}_${i++}`;
+    writeFileSync(join(ICONS, file + ".png"), bytes);
+    icons[hash] = [file];
+    console.log("new art", file, bytes.length);
+    continue;
+  }
   // the same picture in two frames is one file
   const hash = createHash("sha1").update(bytes).digest("hex").slice(0, 12);
   if (!skins[hash]) {
@@ -80,7 +91,11 @@ for (const [key, base64] of Object.entries(images)) {
   writeFileSync(join(SKINS, skins[hash] + ".png"), bytes);
   files[key] = skins[hash];
 }
-for (const n of out) if (n.kind === "image") n.sprite = files[n.sprite];
+for (const n of out) {
+  if (n.kind === "image") n.sprite = files[n.sprite];
+  if (n.kind === "art" && !icons[n.hash].includes(n.sprite)) n.sprite = icons[n.hash][0];
+  delete n.hash;
+}
 writeFileSync(index, JSON.stringify(skins, null, 1) + "\n");
 writeFileSync(join(ROOT, `Tools/figma_layout/${name}.json`), '{"nodes":[\n' + out.map(n => JSON.stringify(n)).join(",\n") + "\n]}\n");
 console.log(`${name}: ${out.length} nodes, ${Object.keys(files).length} shapes, ${added} new sprites`);
