@@ -96,7 +96,7 @@ namespace ArmorRush.Gameplay
                 if (_config.fast) SpeedUp();
             }
 
-            if (_flow.IsTransitioning || _finished) return;
+            if (_config.idle || _flow.IsTransitioning || _finished) return;
 
             var session = _session.Value;
             switch (session.State)
@@ -133,12 +133,29 @@ namespace ArmorRush.Gameplay
         {
             if (_config.levels.Length == 0) return false;
 
+            var data = _save.Data;
             int level = _config.levels[_listIndex % _config.levels.Length];
-            if (_save.Data.level == level) return false;
+            bool same = data.level == level;
+            data.level = level;
+            same &= PutOn(_config.weapons, ref data.weapon);
+            same &= PutOn(_config.cars, ref data.car);
+            same &= PutOn(_config.paints, ref data.paint);
+            same &= PutOn(_config.trails, ref data.trail);
+            if (same) return false;
 
-            _save.Data.level = level;
             _save.Save();
             return true;
+        }
+
+        // True when nothing had to change.
+        private static bool PutOn(string[] ids, ref string chosen)
+        {
+            if (ids.Length == 0) return true;
+
+            string id = ids[_listIndex % ids.Length];
+            bool same = chosen == id;
+            chosen = id;
+            return same;
         }
 
         private void Leave(bool won)

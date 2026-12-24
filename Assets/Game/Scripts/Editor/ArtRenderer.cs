@@ -1,8 +1,10 @@
+using System;
 using System.IO;
 using System.Linq;
 using ArmorRush.Gameplay;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace ArmorRush.EditorTools
 {
@@ -13,18 +15,43 @@ namespace ArmorRush.EditorTools
     internal static class ArtRenderer
     {
         private const string Folder = "Assets/Game/Art/UI/Art";
+        private const string CarPath = "Assets/Game/Prefabs/Car.prefab";
+        private static readonly Vector3 FromLeft = new Vector3(-0.7f, 0.45f, 0.75f);
 
         public static void RenderMissing()
         {
             Directory.CreateDirectory(Folder);
-            Render("car", "Assets/Game/Prefabs/Car.prefab", new Vector3(-0.7f, 0.45f, 0.75f), null);
+            Render("car", CarPath, FromLeft, null);
             Render("zombie", "Assets/Game/Prefabs/Enemy.prefab", new Vector3(-0.3f, 0.2f, -1f),
                 "Assets/Game/Art/Models/Mixamo/stickman@Zombie Idle (1).fbx");
+            foreach (string car in new[] { LoadoutBuilder.Jeep, LoadoutBuilder.Truck })
+                Render("car_" + car, CarPath, FromLeft, null, model => Dress(model, LoadoutBuilder.MachineGun, car));
+            foreach (string weapon in new[] { LoadoutBuilder.MachineGun, LoadoutBuilder.Shotgun, LoadoutBuilder.Rocket })
+                Render("weapon_" + weapon, CarPath, FromLeft, null, model => LeaveGun(Dress(model, weapon, LoadoutBuilder.Pickup)));
             AssetDatabase.Refresh();
         }
 
+        private static CarKit Dress(GameObject model, string weapon, string car)
+        {
+            var kit = model.GetComponentInChildren<CarKit>(true);
+            kit.Wear(weapon, car, null);
+            kit.Apply(_ => 4);
+            return kit;
+        }
+
+        private static void LeaveGun(CarKit kit)
+        {
+            foreach (var renderer in kit.transform.root.GetComponentsInChildren<Renderer>(true))
+            {
+                bool gun = false;
+                for (var at = renderer.transform; at != null; at = at.parent) gun |= at.name == "TurretKit";
+                renderer.enabled &= gun;
+            }
+        }
+
         // Renders in the open scene, far above the road, so the scene's own light and pipeline are used.
-        private static void Render(string name, string prefabPath, Vector3 viewFrom, string poseClipPath)
+        private static void Render(string name, string prefabPath, Vector3 viewFrom, string poseClipPath,
+            Action<GameObject> prepare = null)
         {
             string path = $"{Folder}/{name}.png";
             if (File.Exists(path)) return;
@@ -40,6 +67,7 @@ namespace ArmorRush.EditorTools
 
                 // The hero picture shows a half upgraded car.
                 foreach (var kit in model.GetComponentsInChildren<CarKit>(true)) kit.Apply(_ => 3);
+                prepare?.Invoke(model);
 
                 if (poseClipPath != null)
                 {
@@ -102,6 +130,8 @@ namespace ArmorRush.EditorTools
             Bounds? total = null;
             foreach (var renderer in model.GetComponentsInChildren<Renderer>())
             {
+                if (!renderer.enabled) continue;
+
                 var bounds = renderer.bounds;
                 if (renderer is SkinnedMeshRenderer skinned)
                 {

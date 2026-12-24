@@ -21,6 +21,7 @@ namespace ArmorRush.UI
         [SerializeField] private OutOfArmorPopup outOfArmor;
         [SerializeField] private DailyGiftPopup dailyGift;
         [SerializeField] private GarageScreen garage;
+        [SerializeField] private LookScreen look;
         [SerializeField] private GarageDoor door;
         [SerializeField] private MetaUI hub;
 
@@ -41,14 +42,16 @@ namespace ArmorRush.UI
         private FtueService _ftue;
         private GameLaunch _launch;
         private GameSettings _settings;
-        private bool _dailyAutoShown;
+        private LoadoutService _loadout;
+        private bool _dailyAutoShown, _loadoutChanged;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
             IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
             GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss, FtueService ftue,
-            GameLaunch launch, GameSettings gameSettings)
+            GameLaunch launch, GameSettings gameSettings, LoadoutService loadout)
         {
+            _loadout = loadout;
             _launch = launch;
             _settings = gameSettings;
             _ftue = ftue;
@@ -79,7 +82,9 @@ namespace ArmorRush.UI
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
             dailyGift.Bind(_progress, () => _session.AdReady, ClaimDaily, ClaimDailyDouble, CloseDaily);
             outOfArmor.Bind(_session.ReviveForCoins, _session.ReviveForAd, Retry, GoGarage, GoHome);
-            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, PlayFromGarage, _ftue);
+            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, PlayFromGarage, _ftue,
+                _loadout, OpenLook);
+            look.Bind(_loadout, _progress, _kit, _sound, _vibration, CloseLook);
 
             _session.StateChanged += Show;
             _session.RewardChanged += RefreshResult;
@@ -91,6 +96,7 @@ namespace ArmorRush.UI
             settings.Hide();
             dailyGift.Hide();
             garage.Hide();
+            look.Hide();
             win.Hide();
             outOfArmor.Hide();
             door.gameObject.SetActive(false);
@@ -124,6 +130,7 @@ namespace ArmorRush.UI
 
             if (dailyGift.IsShown) CloseDaily();
             else if (settings.IsShown) CloseSettings();
+            else if (look.IsShown) CloseLook();
             else if (garage.IsShown) CloseGarage();
             else if (_session.State == GameState.Playing) _session.Pause();
             else if (_session.State == GameState.Menu) Application.Quit();
@@ -299,7 +306,7 @@ namespace ArmorRush.UI
         {
             if (IsBusy) return;
 
-            bool bought = garage.BoughtSomething;
+            bool bought = garage.BoughtSomething || _loadoutChanged;
             door.Run(_sound, _vibration, () =>
             {
                 garage.Hide();
@@ -313,6 +320,24 @@ namespace ArmorRush.UI
             });
         }
 
+        private void OpenLook()
+        {
+            if (IsBusy) return;
+
+            garage.Hide();
+            _camera.Cut(CameraShot.Look);
+            look.Open();
+        }
+
+        private void CloseLook()
+        {
+            _loadoutChanged |= look.Changed;
+            look.Hide();
+            _kit.Apply();
+            _camera.Cut(CameraShot.Garage);
+            garage.Return();
+        }
+
         private void PlayFromGarage()
         {
             if (IsBusy) return;
@@ -321,7 +346,7 @@ namespace ArmorRush.UI
             {
                 garage.Hide();
                 _camera.Cut(CameraShot.Menu);
-                if (garage.BoughtSomething) ApplyUpgrades();
+                if (garage.BoughtSomething || _loadoutChanged) ApplyUpgrades();
                 _flow.ForceSetState<EnterLevelFlowState>();
                 StartRun();
             });
@@ -330,7 +355,8 @@ namespace ArmorRush.UI
         // The car on the road is the one that was waiting: it only has to put the new parts on.
         private void ApplyUpgrades()
         {
-            _run.CopyFrom(_progress.BuildModifiers(_session.Level));
+            _loadoutChanged = false;
+            _run.CopyFrom(_loadout.BuildModifiers(_session.Level));
             _car.ApplyUpgrades();
             _kit.Apply(_progress.GetUpgradeLevel, true);
         }

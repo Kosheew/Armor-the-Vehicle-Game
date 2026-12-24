@@ -60,6 +60,7 @@ namespace ArmorRush.Installers
         /// <summary>Everything around the runs: chest, shop, wheel, tasks, ranks, road and pass.</summary>
         private void InstallHub()
         {
+            BindConfig<LoadoutConfig>();
             BindConfig<ChestConfig>();
             BindConfig<ShopConfig>();
             BindConfig<WheelConfig>();
@@ -68,6 +69,7 @@ namespace ArmorRush.Installers
             BindConfig<RoadConfig>();
             BindConfig<PassConfig>();
 
+            Container.Bind<LoadoutService>().AsSingle();
             Container.Bind<IStore>().To<SimulatedStore>().AsSingle();
             Container.Bind<MetaRandom>().AsSingle();
             Container.Bind<RewardService>().AsSingle();

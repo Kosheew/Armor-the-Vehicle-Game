@@ -38,7 +38,8 @@ namespace ArmorRush.Installers
                 {
                     var progress = context.Container.Resolve<ProgressService>();
                     int replay = context.Container.Resolve<GameLaunch>().ReplayLevel;
-                    return progress.BuildModifiers(replay > 0 ? replay : progress.Level);
+                    return context.Container.Resolve<LoadoutService>()
+                        .BuildModifiers(replay > 0 ? replay : progress.Level);
                 })
                 .AsSingle();
             Container.Bind<BiomeConfig>()

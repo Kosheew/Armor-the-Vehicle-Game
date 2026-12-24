@@ -36,6 +36,7 @@ namespace ArmorRush.EditorTools
             ExplosiveKindsBuilder.Build();
             BossBuilder.Build();
             ArtRenderer.RenderMissing();
+            LoadoutBuilder.Build();
             CreateFont();
             SteelSpriteFactory.Generate();
             PerkGateBuilder.Build();
@@ -184,6 +185,7 @@ namespace ArmorRush.EditorTools
             var menu = ScreenBuilder.BuildMenu(go.transform);
             Set(root, "menu", menu);
             Set(root, "garage", ScreenBuilder.BuildGarage(go.transform, kit));
+            Set(root, "look", LookScreenBuilder.Build(go.transform));
             Set(root, "win", PopupBuilder.BuildWin(go.transform));
             Set(root, "outOfArmor", PopupBuilder.BuildOutOfArmor(go.transform));
             Set(root, "settings", PopupBuilder.BuildSettings(go.transform));

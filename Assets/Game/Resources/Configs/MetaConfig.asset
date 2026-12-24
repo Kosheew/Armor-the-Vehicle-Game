@@ -22,6 +22,7 @@ MonoBehaviour:
   reviveCost: 100
   bossRewardMul: 1.5
   dailyRewards: 5000000078000000a0000000c80000000401000054010000f4010000
+  extraCarCost: 1.5
   upgrades:
   - type: 0
     baseCost: 50

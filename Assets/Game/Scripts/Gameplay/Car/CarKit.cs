@@ -7,7 +7,8 @@ using Zenject;
 namespace ArmorRush.Gameplay
 {
     /// <summary>
-    /// The swappable parts of the car and its paint job: which ones show depends on the bought upgrades.
+    /// The swappable parts of the car and its paint job: which ones show depends on the chosen car and weapon and on
+    /// the bought upgrades.
     /// </summary>
     public class CarKit : MonoBehaviour
     {
@@ -35,10 +36,14 @@ namespace ArmorRush.Gameplay
         [SerializeField] private Module[] modules;
         [SerializeField] private Paint[] paints;
         [SerializeField] private Renderer[] painted;
+        [SerializeField] private KitItem[] weapons;
+        [SerializeField] private KitItem[] cars;
+        [SerializeField] private KitStage[] stages;
 
         private readonly List<Pop> _pops = new List<Pop>();
         private ProgressService _progress;
-        private int _paint = -1;
+        private LoadoutService _loadout;
+        private Material _paint, _chosenPaint;
 
         private struct Pop
         {
@@ -48,9 +53,10 @@ namespace ArmorRush.Gameplay
         }
 
         [Inject]
-        public void Construct(ProgressService progress)
+        public void Construct(ProgressService progress, LoadoutService loadout)
         {
             _progress = progress;
+            _loadout = loadout;
             Apply();
         }
 
@@ -62,8 +68,21 @@ namespace ArmorRush.Gameplay
         /// <summary>Shows the parts for these levels. True when something new appeared on the car.</summary>
         public bool Apply(Func<UpgradeType, int> levelOf, bool animate = false)
         {
-            bool changed = false;
+            if (_loadout != null)
+                Wear(_loadout.Weapon.id, _loadout.Car.id, _loadout.Paint.material);
+            return Mount(levelOf, animate);
+        }
 
+        /// <summary>Shows a loadout the player may not own; <see cref="Apply()"/> brings the chosen one back.</summary>
+        public void TryOn(string weapon, string car, Material paint)
+        {
+            Wear(weapon, car, paint);
+            Mount(_progress.GetUpgradeLevel, false);
+        }
+
+        private bool Mount(Func<UpgradeType, int> levelOf, bool animate)
+        {
+            bool changed = false;
             foreach (var module in modules)
             {
                 int level = levelOf(module.upgrade);
@@ -80,15 +99,27 @@ namespace ArmorRush.Gameplay
             int total = 0;
             foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType))) total += levelOf(type);
 
-            int paint = -1;
-            for (int i = 0; paints != null && i < paints.Length; i++)
+            foreach (var stage in stages)
             {
-                if (total >= paints[i].fromTotalLevel) paint = i;
+                bool shown = total >= stage.fromTotalLevel;
+                if (shown && !stage.part.activeSelf && animate)
+                {
+                    StartPop(stage.part.transform);
+                    changed = true;
+                }
+
+                stage.part.SetActive(shown);
             }
 
-            if (paint >= 0)
+            var paint = _chosenPaint;
+            for (int i = 0; _chosenPaint == null && i < paints.Length; i++)
             {
-                if (animate && paint != _paint && _paint >= 0)
+                if (total >= paints[i].fromTotalLevel) paint = paints[i].material;
+            }
+
+            if (paint != null)
+            {
+                if (animate && paint != _paint && _paint != null)
                 {
                     foreach (var renderer in painted)
                     {
@@ -99,10 +130,18 @@ namespace ArmorRush.Gameplay
                 }
 
                 _paint = paint;
-                foreach (var renderer in painted) renderer.sharedMaterial = paints[paint].material;
+                foreach (var renderer in painted) renderer.sharedMaterial = paint;
             }
 
             return changed;
+        }
+
+        /// <summary>Puts on a car, a weapon and a paint without owning them; no paint means the one of the upgrades.</summary>
+        public void Wear(string weapon, string car, Material paint)
+        {
+            foreach (var item in weapons) item.root.SetActive(item.id == weapon);
+            foreach (var item in cars) item.root.SetActive(item.id == car);
+            _chosenPaint = paint;
         }
 
         // The parts share the car's pivot, so a part is scaled around its own middle.

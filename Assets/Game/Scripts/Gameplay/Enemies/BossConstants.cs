@@ -28,7 +28,7 @@ namespace ArmorRush.Gameplay
 
         /// <summary>Share of the car's armor one slam takes, and the cap on the level's damage multiplier.</summary>
         public const float SlamArmorShare = 0.2f;
-        public const float SlamDamageCap = 1.5f;
+        public const float SlamDamageCap = 1.15f;
 
         /// <summary>Damage dealt during the telegraph, as a share of the boss's health, that cancels the slam.</summary>
         public const float StaggerShare = 0.08f;
@@ -50,7 +50,7 @@ namespace ArmorRush.Gameplay
         public const float ChargeSpeed = 26f;
         public const float RetreatSpeed = 14f;
         public const float ChargeReach = 6.5f;
-        public const float ChargeArmorShare = 0.22f;
+        public const float ChargeArmorShare = 0.18f;
         public const float JumpHeight = 3.2f;
 
         public const float ReviveStunSeconds = 2.5f;

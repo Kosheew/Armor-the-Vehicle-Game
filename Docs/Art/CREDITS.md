@@ -10,3 +10,6 @@
 | Screen shades: shade_top, shade_bottom, boss_edge, gate_edge, gate_panel | `Assets/Game/Art/UI/Sprites/` | Own, drawn by code (`ArmorRushBuilder.Generated`). |
 | Plates, buttons, panels, bars, toggles and rings `ui_*` | `Assets/Game/Art/UI/Meta/` | Own: cut from the studio's Figma file (page Screens) by `Tools/figma_layout/plates.py`. |
 | Hero car, logo, night road background (car, logo, road) | `Assets/Game/Art/UI/Icons/`, `Assets/Game/Art/UI/Art/` | Exported from the studio's Figma file, made there before T-089. How they were made is not recorded: confirm before a store release. |
+| Weapons (machine gun, shotgun, rocket launcher), cars Jeep and Truck, their upgrade stages, paints and palettes, pellets and rockets | `Assets/Game/Art/Models/Loadout/`, `Assets/Game/Art/Materials/Kit *.mat`, `Assets/Game/Art/Textures/palette_*.png` | Own, generated: `Assets/Game/Scripts/Editor/LoadoutModels.cs` and `LoadoutBuilder.cs`, task T-094, 2026-12. |
+| Pictures of the weapons and cars: weapon_*, car_* | `Assets/Game/Art/UI/Icons/` | Own renders of the models above (`Assets/Game/Scripts/Editor/ArtRenderer.cs`), task T-094, 2026-12. |
+| Paint and trail disc: swatch | `Assets/Game/Art/UI/Sprites/` | Own, drawn by code (`Assets/Game/Scripts/Editor/LookScreenBuilder.cs`), task T-094, 2026-12. |

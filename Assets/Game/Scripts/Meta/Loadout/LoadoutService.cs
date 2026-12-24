@@ -41,6 +41,20 @@ namespace ArmorRush.Meta
 
         public bool IsUnlocked(LoadoutItem item) => _progress.Level >= item.unlockLevel;
 
+        /// <summary>A weapon or a car waits that the player can pay for; the looks do not call for attention.</summary>
+        public bool CanBuyGear => CanBuyAny(LoadoutKind.Weapon) || CanBuyAny(LoadoutKind.Car);
+
+        private bool CanBuyAny(LoadoutKind kind)
+        {
+            var items = Config.Items(kind);
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!IsOwned(kind, items[i]) && IsUnlocked(items[i]) && _progress.Coins >= items[i].cost) return true;
+            }
+
+            return false;
+        }
+
         /// <summary>Pays, owns and puts it on. False when it is locked, owned already or too expensive.</summary>
         public bool TryBuy(LoadoutKind kind, LoadoutItem item)
         {

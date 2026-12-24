@@ -15,6 +15,15 @@ namespace ArmorRush.Gameplay
         /// <summary>Levels to play in turn. Empty: go on from the save, like a player does.</summary>
         public int[] levels = Array.Empty<int>();
 
+        /// <summary>Ids to put on for every entry of levels, in turn, owned or not. Empty: what the save has.</summary>
+        public string[] weapons = Array.Empty<string>();
+        public string[] cars = Array.Empty<string>();
+        public string[] paints = Array.Empty<string>();
+        public string[] trails = Array.Empty<string>();
+
+        /// <summary>Stay in the menu and only lend the save, for a look at the screens.</summary>
+        public bool idle;
+
         /// <summary>Stop after this level (when going on from the save).</summary>
         public int lastLevel = 50;
 

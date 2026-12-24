@@ -35,6 +35,8 @@ namespace ArmorRush.Services
     {
         public const string Enemy = "Enemy";
         public const string Bullet = "Bullet";
+        public const string Pellet = "Pellet";
+        public const string Rocket = "Rocket";
         public const string HitFx = "HitFx";
         public const string DeathFx = "DeathFx";
         public const string MuzzleFx = "MuzzleFx";

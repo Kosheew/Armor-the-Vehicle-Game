@@ -81,6 +81,7 @@ namespace ArmorRush.EditorTools
                 node.name == "art car" ? Pin.Middle : node.name == "art logo" ? Pin.Top : (Pin?)null);
             Slide(ui.Rect("art logo"), new Vector2(0, 1100), 0f);
             Slide(ui.Rect("art car"), new Vector2(-1100, 0), 0.02f);
+            ui.Rect("art car").gameObject.AddComponent<CarPicture>();
             HubNavBuilder.Build(view, view.transform);
             view.gameObject.SetActive(false);
             return view;
@@ -120,6 +121,18 @@ namespace ArmorRush.EditorTools
 
             var car = ui.Rect("art car");
             var preview = car.gameObject.AddComponent<GaragePreview>();
+            car.gameObject.AddComponent<CarPicture>();
+            var look = At("Loadout", safe, Pin.Middle, 864, 905, 280, 130);
+            var face = Picture(Node("Face", look), FigmaScreen.Skin("ui_btn_teal_130"));
+            face.type = Image.Type.Sliced;
+            face.rectTransform.sizeDelta = new Vector2(316f, 170f);
+            Label(At("Label", look, Pin.Middle, 0, 0, 230, 80), "LOADOUT", 48f).rectTransform.anchoredPosition = new Vector2(0f, 12f);
+            Set(view, "lookButton", FigmaScreen.Button(look));
+            var badge = Node("Badge", look);
+            badge.anchoredPosition = new Vector2(128f, 58f);
+            badge.sizeDelta = new Vector2(56f, 56f);
+            Picture(badge, FigmaScreen.Skin("ui_badge")).preserveAspect = true;
+            Set(view, "lookBadge", badge.gameObject);
             Set(preview, "kit", kit);
             var banner = At("NewPart", safe, Pin.Middle, 211, 640, 756, 210);
             Picture(banner, FigmaScreen.Skin("ui_ribbon")).type = Image.Type.Sliced;

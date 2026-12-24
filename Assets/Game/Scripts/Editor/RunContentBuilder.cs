@@ -45,6 +45,7 @@ namespace ArmorRush.EditorTools
             RoadThingsBuilder.Build();
             BakeCorpses();
             AddPool(PoolKeys.Corpse, 14, BuildCorpse());
+            LoadoutBuilder.AddShots();
             AddRecoil();
             BuildStreak(scene);
             var hud = Object.FindFirstObjectByType<BossHud>(FindObjectsInactive.Include);

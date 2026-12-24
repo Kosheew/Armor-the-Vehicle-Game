@@ -17,7 +17,11 @@ namespace ArmorRush.EditorTools
         private readonly List<Vector3> _normals = new List<Vector3>();
         private readonly List<Vector2> _uvs = new List<Vector2>();
         private readonly List<List<int>> _triangles = new List<List<int>> { new List<int>() };
+        private readonly Func<string, Vector2> _uv;
         private Matrix4x4 _matrix = Matrix4x4.identity;
+
+        /// <summary>The colour names are of <see cref="KitPalette"/> unless another palette is given.</summary>
+        public KitMesh(Func<string, Vector2> uv = null) => _uv = uv ?? KitPalette.Uv;
 
         /// <summary>Everything drawn inside is moved, turned and scaled together.</summary>
         public KitMesh At(Vector3 position, float yaw, Action<KitMesh> draw, float scale = 1f) =>
@@ -186,7 +190,7 @@ namespace ArmorRush.EditorTools
             }
 
             normal = _matrix.MultiplyVector(normal).normalized;
-            var uv = KitPalette.Uv(color);
+            var uv = _uv(color);
             foreach (var corner in new[] { a, b, c })
             {
                 _triangles[0].Add(_vertices.Count);

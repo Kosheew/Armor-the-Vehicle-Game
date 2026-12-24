@@ -1,0 +1,294 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49396005a25a1448288f65e503edcb27, type: 3}
+  m_Name: LoadoutConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.LoadoutConfig
+  weapons:
+  - id: machine_gun
+    title: MACHINE GUN
+    text: Fast and exact. Good at any range
+    icon: {fileID: 21300000, guid: 87cd4955ac49e4838b7fd1a350e0246d, type: 3}
+    cost: 0
+    unlockLevel: 1
+    kind: 1
+    bullet: Bullet
+    sound: 1
+    cooldown: 1
+    damage: 1
+    speed: 1
+    pellets: 1
+    spread: 0
+    range: 0
+    blastRadius: 0
+    hits: 1
+    kick: 1
+  - id: shotgun
+    title: SHOTGUN
+    text: A wide wall of lead. Deadly up close
+    icon: {fileID: 21300000, guid: 6e546d5377cf743bab567fc172e83443, type: 3}
+    cost: 8000
+    unlockLevel: 5
+    kind: 2
+    bullet: Pellet
+    sound: 1
+    cooldown: 2.2
+    damage: 0.36
+    speed: 1.1
+    pellets: 7
+    spread: 22
+    range: 58
+    blastRadius: 0
+    hits: 1
+    kick: 1.6
+  - id: rocket
+    title: ROCKET LAUNCHER
+    text: Slow, but one hit clears a crowd
+    icon: {fileID: 21300000, guid: cd15b5c457d76410096971aca223b2aa, type: 3}
+    cost: 8000
+    unlockLevel: 10
+    kind: 3
+    bullet: Rocket
+    sound: 1
+    cooldown: 3.5
+    damage: 2.2
+    speed: 0.6
+    pellets: 1
+    spread: 0
+    range: 0
+    blastRadius: 6
+    hits: 4
+    kick: 1.9
+  cars:
+  - id: pickup
+    title: PICKUP
+    text: A car for every road
+    icon: {fileID: 21300000, guid: c92ff88c1132c3f41833618a5a17e0b8, type: 3}
+    cost: 0
+    unlockLevel: 1
+    armor: 1
+    damage: 1
+    fireRate: 1
+    bossDamage: 1
+  - id: jeep
+    title: JEEP
+    text: FIRE RATE +15%   ARMOR -15%
+    icon: {fileID: 21300000, guid: a95a7f9bba4f8477ab6f404592f26ff7, type: 3}
+    cost: 15000
+    unlockLevel: 8
+    armor: 0.85
+    damage: 1
+    fireRate: 1.15
+    bossDamage: 1
+  - id: truck
+    title: TRUCK
+    text: ARMOR +40%   DAMAGE -10%   BOSS HITS -25%
+    icon: {fileID: 21300000, guid: 43e16718f756f4067ae5c169bf18a02f, type: 3}
+    cost: 15000
+    unlockLevel: 12
+    armor: 1.4
+    damage: 0.9
+    fireRate: 1
+    bossDamage: 0.75
+  paints:
+  - id: factory
+    title: FACTORY
+    text: Changes as you upgrade the car
+    icon: {fileID: 0}
+    cost: 0
+    unlockLevel: 1
+    material: {fileID: 0}
+    color: {r: 0.9098039, g: 0.20784314, b: 0.18431373, a: 1}
+  - id: paint_blue
+    title: BLUE
+    text: Paint
+    icon: {fileID: 0}
+    cost: 300
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 1d1afb63c8cc045b88537a1c5511ce99, type: 2}
+    color: {r: 0.18431373, g: 0.48235294, b: 0.91764706, a: 1}
+  - id: paint_lime
+    title: LIME
+    text: Paint
+    icon: {fileID: 0}
+    cost: 300
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 1e53ff2c182ef422ab16e2a5cc6c6f3d, type: 2}
+    color: {r: 0.56078434, g: 0.83137256, b: 0.12156863, a: 1}
+  - id: paint_pink
+    title: PINK
+    text: Paint
+    icon: {fileID: 0}
+    cost: 400
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 3e8a32aca4a1e45b9923de4264913019, type: 2}
+    color: {r: 1, g: 0.37254903, b: 0.65882355, a: 1}
+  - id: paint_mint
+    title: MINT
+    text: Paint
+    icon: {fileID: 0}
+    cost: 400
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 0b024fca914b44417b47f4c5566033d3, type: 2}
+    color: {r: 0.49803922, g: 0.9098039, b: 0.76862746, a: 1}
+  - id: paint_violet
+    title: VIOLET
+    text: Paint
+    icon: {fileID: 0}
+    cost: 500
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: cdabcf29baef54681897d054208331f8, type: 2}
+    color: {r: 0.5411765, g: 0.27058825, b: 0.8784314, a: 1}
+  - id: paint_sand
+    title: SAND
+    text: Paint
+    icon: {fileID: 0}
+    cost: 500
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 31d436fe3ec9d4b1da0f8395b63e2f38, type: 2}
+    color: {r: 0.8509804, g: 0.7058824, b: 0.47843137, a: 1}
+  - id: paint_olive
+    title: OLIVE
+    text: Paint
+    icon: {fileID: 0}
+    cost: 600
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 8a74aa0bf447f40789313248185b3c76, type: 2}
+    color: {r: 0.43529412, g: 0.49803922, b: 0.22745098, a: 1}
+  - id: paint_sky
+    title: SKY
+    text: Paint
+    icon: {fileID: 0}
+    cost: 600
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 746cc8ca0ed784fcdb0156d405487f0d, type: 2}
+    color: {r: 0.34117648, g: 0.78039217, b: 0.9607843, a: 1}
+  - id: paint_snow
+    title: SNOW
+    text: Paint
+    icon: {fileID: 0}
+    cost: 800
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 6bfee9aef4e32454bb98ab21418f4e33, type: 2}
+    color: {r: 0.9490196, g: 0.9490196, b: 0.91764706, a: 1}
+  - id: paint_black
+    title: BLACK
+    text: Paint
+    icon: {fileID: 0}
+    cost: 1000
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 3dff1d1c67ec04be2b43af9c37c6a096, type: 2}
+    color: {r: 0.16470589, g: 0.1764706, b: 0.21960784, a: 1}
+  - id: paint_hornet
+    title: HORNET
+    text: Paint
+    icon: {fileID: 0}
+    cost: 1200
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: c8498aaa5af1441cf8c561d52fa5ee7d, type: 2}
+    color: {r: 1, g: 0.8235294, b: 0.12156863, a: 1}
+  - id: paint_crimson
+    title: CRIMSON
+    text: Paint
+    icon: {fileID: 0}
+    cost: 1500
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 0db1520704b2f4edd955fad02349e4ed, type: 2}
+    color: {r: 0.6392157, g: 0.07058824, b: 0.16862746, a: 1}
+  - id: paint_steel
+    title: STEEL
+    text: Metallic paint
+    icon: {fileID: 0}
+    cost: 1200
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 4a5f25cc832374b6fa6c83de41cf4cdc, type: 2}
+    color: {r: 0.7254902, g: 0.76862746, b: 0.8392157, a: 1}
+  - id: paint_copper
+    title: COPPER
+    text: Metallic paint
+    icon: {fileID: 0}
+    cost: 1300
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 7b3c0f1ec45334a2eab0c71afb124dcf, type: 2}
+    color: {r: 0.8509804, g: 0.5019608, b: 0.27450982, a: 1}
+  - id: paint_emerald
+    title: EMERALD
+    text: Metallic paint
+    icon: {fileID: 0}
+    cost: 1400
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: 0909f7b9aba5147aa8ff7f47f1625b68, type: 2}
+    color: {r: 0.09019608, g: 0.64705884, b: 0.4, a: 1}
+  - id: paint_cobalt
+    title: COBALT
+    text: Metallic paint
+    icon: {fileID: 0}
+    cost: 1500
+    unlockLevel: 1
+    material: {fileID: 2100000, guid: aa09d7b04264c4e5bb23b4d54448fa3d, type: 2}
+    color: {r: 0.13725491, g: 0.28235295, b: 0.8509804, a: 1}
+  - id: paint_royal_gold
+    title: ROYAL GOLD
+    text: Rare paint
+    icon: {fileID: 0}
+    cost: 2500
+    unlockLevel: 10
+    material: {fileID: 2100000, guid: 1081744d284684df9b6c6744cfb9ae2d, type: 2}
+    color: {r: 1, g: 0.7882353, b: 0.2, a: 1}
+  - id: paint_neon_toxic
+    title: NEON TOXIC
+    text: Rare paint
+    icon: {fileID: 0}
+    cost: 3000
+    unlockLevel: 20
+    material: {fileID: 2100000, guid: 351f1db663c79463eb87171f3af0e6cd, type: 2}
+    color: {r: 0.7137255, g: 1, b: 0.101960786, a: 1}
+  - id: paint_midnight_ruby
+    title: MIDNIGHT RUBY
+    text: Rare paint
+    icon: {fileID: 0}
+    cost: 4000
+    unlockLevel: 30
+    material: {fileID: 2100000, guid: e61d94e99e75142e59c897f09b5c2086, type: 2}
+    color: {r: 0.83137256, g: 0.078431375, b: 0.3529412, a: 1}
+  trails:
+  - id: tracer
+    title: TRACER
+    text: Bullet trail
+    icon: {fileID: 0}
+    cost: 0
+    unlockLevel: 1
+    head: {r: 1, g: 1, b: 0.9411765, a: 1}
+    tail: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
+  - id: trail_blue
+    title: BLUE
+    text: Bullet trail
+    icon: {fileID: 0}
+    cost: 600
+    unlockLevel: 1
+    head: {r: 0.9098039, g: 0.9843137, b: 1, a: 1}
+    tail: {r: 0.12156863, g: 0.6156863, b: 1, a: 1}
+  - id: trail_green
+    title: GREEN
+    text: Bullet trail
+    icon: {fileID: 0}
+    cost: 900
+    unlockLevel: 1
+    head: {r: 0.95686275, g: 1, b: 0.8509804, a: 1}
+    tail: {r: 0.20784314, g: 0.8784314, b: 0.16862746, a: 1}
+  - id: trail_fire
+    title: FIRE
+    text: Bullet trail
+    icon: {fileID: 0}
+    cost: 1500
+    unlockLevel: 1
+    head: {r: 1, g: 0.9411765, b: 0.47843137, a: 1}
+    tail: {r: 1, g: 0.16470589, b: 0.039215688, a: 1}

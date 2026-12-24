@@ -29,7 +29,8 @@ namespace ArmorRush.EditorTools
 
         private static readonly string[] HullParts = { "Body", "Armor1", "Armor2", "Armor3", "Loot1", "Loot2", "Loot3" };
         private static readonly string[] TurretParts =
-            { "TurretBase", "Barrel1", "Barrel2", "Barrel3", "Ammo1", "Ammo2", "Ammo3" };
+            { "TurretBase", "Ammo1", "Ammo2", "Ammo3" };
+        private static readonly string[] Barrels = { "Barrel1", "Barrel2", "Barrel3" };
 
         public static void Build()
         {
@@ -108,15 +109,30 @@ namespace ArmorRush.EditorTools
                 var parts = new Dictionary<string, GameObject>();
                 AddParts(parts, CarKitPath, HullParts, hull, material);
                 AddParts(parts, CarKitPath, TurretParts, gun, material);
+                AddBuilt(parts, LoadoutModels.Bodies, hull, material);
+                AddBuilt(parts, LoadoutModels.Stages, hull, material);
+
+                var machineGun = Mount("MachineGun", gun, gun.position, gun.rotation);
+                AddParts(parts, CarKitPath, Barrels, machineGun, material);
+                var shotgun = Mount("Shotgun", gun, gun.position, gun.rotation);
+                AddBuilt(parts, LoadoutModels.Shotgun, shotgun, material);
+                var rocket = Mount("Rocket", gun, gun.position, gun.rotation);
+                AddBuilt(parts, LoadoutModels.Rocket, rocket, material);
 
                 var kit = meshCar.TryGetComponent(out CarKit existing) ? existing : meshCar.gameObject.AddComponent<CarKit>();
                 SetModules(kit, parts);
+                SetItems(kit, "weapons", (LoadoutBuilder.MachineGun, machineGun.gameObject),
+                    (LoadoutBuilder.Shotgun, shotgun.gameObject), (LoadoutBuilder.Rocket, rocket.gameObject));
+                SetItems(kit, "cars", (LoadoutBuilder.Pickup, parts["Body"]), (LoadoutBuilder.Jeep, parts["Jeep"]),
+                    (LoadoutBuilder.Truck, parts["Truck"]));
+                SetStages(kit, parts);
                 SetPaints(kit, material, parts.Values.Select(p => p.GetComponent<Renderer>())
                     .Append(meshCar.GetComponent<Renderer>()).ToArray());
 
                 var flash = meshCar.TryGetComponent(out PaintFlash old) ? old : meshCar.gameObject.AddComponent<PaintFlash>();
                 UIKit.Set(flash, "parts", parts.Values.Select(p => (Object)p.GetComponent<Renderer>()).ToArray());
 
+                kit.Wear(LoadoutBuilder.MachineGun, LoadoutBuilder.Pickup, null);
                 kit.Apply(_ => 0);
                 PrefabUtility.SaveAsPrefabAsset(root, CarPath);
             }
@@ -146,19 +162,60 @@ namespace ArmorRush.EditorTools
             foreach (var name in names)
             {
                 var source = model.transform.Find(name);
-                var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(part, mount.gameObject.scene);
-                part.layer = mount.gameObject.layer;
-                part.transform.SetParent(mount, false);
+                var part = Part(name, source.GetComponent<MeshFilter>().sharedMesh, mount, material);
                 part.transform.localPosition = source.localPosition;
                 part.transform.localRotation = source.localRotation;
                 part.transform.localScale = source.localScale;
-                part.GetComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
-                var renderer = part.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = material;
-                renderer.shadowCastingMode = ShadowCastingMode.On;
                 parts.Add(name, part);
             }
+        }
+
+        private static void AddBuilt(Dictionary<string, GameObject> parts, string[] names, Transform mount, Material material)
+        {
+            foreach (var name in names) parts.Add(name, Part(name, LoadoutModels.Build(name), mount, material));
+        }
+
+        private static GameObject Part(string name, Mesh mesh, Transform mount, Material material)
+        {
+            var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(part, mount.gameObject.scene);
+            part.layer = mount.gameObject.layer;
+            part.transform.SetParent(mount, false);
+            part.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = part.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.On;
+            return part;
+        }
+
+        private static void SetItems(CarKit kit, string field, params (string id, GameObject root)[] items)
+        {
+            var serialized = new SerializedObject(kit);
+            var list = serialized.FindProperty(field);
+            list.arraySize = items.Length;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("id").stringValue = items[i].id;
+                item.FindPropertyRelative("root").objectReferenceValue = items[i].root;
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetStages(CarKit kit, Dictionary<string, GameObject> parts)
+        {
+            var serialized = new SerializedObject(kit);
+            var list = serialized.FindProperty("stages");
+            list.arraySize = LoadoutModels.Stages.Length;
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                var item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("fromTotalLevel").intValue = LoadoutModels.StageLevels[i];
+                item.FindPropertyRelative("part").objectReferenceValue = parts[LoadoutModels.Stages[i]];
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetModules(CarKit kit, Dictionary<string, GameObject> parts)
@@ -172,6 +229,10 @@ namespace ArmorRush.EditorTools
                 ("Barrel1", UpgradeType.Damage, 0, 0),
                 ("Barrel2", UpgradeType.Damage, 1, 3),
                 ("Barrel3", UpgradeType.Damage, 4, int.MaxValue),
+                ("Shotgun2", UpgradeType.Damage, 1, int.MaxValue),
+                ("Shotgun3", UpgradeType.Damage, 4, int.MaxValue),
+                ("Rocket2", UpgradeType.Damage, 1, int.MaxValue),
+                ("Rocket3", UpgradeType.Damage, 4, int.MaxValue),
                 ("Ammo1", UpgradeType.FireRate, 1, int.MaxValue),
                 ("Ammo2", UpgradeType.FireRate, 2, int.MaxValue),
                 ("Ammo3", UpgradeType.FireRate, 4, int.MaxValue),
@@ -222,7 +283,7 @@ namespace ArmorRush.EditorTools
             UIKit.Set(kit, "painted", renderers.Cast<Object>().ToArray());
         }
 
-        private static Material PaintMaterial(string name, string body, string trim)
+        internal static Material PaintMaterial(string name, string body, string trim)
         {
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             source.LoadImage(File.ReadAllBytes(PalettePath));

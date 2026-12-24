@@ -8,7 +8,8 @@ namespace ArmorRush.Gameplay
         Menu,
         Chase,
         Garage,
-        Arrival
+        Arrival,
+        Look
     }
 
     /// <summary>
@@ -112,6 +113,9 @@ namespace ArmorRush.Gameplay
                     return new Orbit { Azimuth = 0f, Elevation = 38f, Distance = 21.4f, Fov = 60f, Look = new Vector3(0f, 3.8f, 3.4f) };
                 case CameraShot.Garage:
                     return new Orbit { Azimuth = 68f, Elevation = 12f, Distance = 21f, Fov = 40f, Look = new Vector3(0f, 1.2f, 0f) };
+                // Looks under the car, so the car stands above the panel of the loadout screen.
+                case CameraShot.Look:
+                    return new Orbit { Azimuth = 128f, Elevation = 14f, Distance = 27f, Fov = 40f, Look = new Vector3(0f, -2.4f, 0f) };
                 case CameraShot.Arrival:
                     return new Orbit { Azimuth = 14f, Elevation = 27f, Distance = 44f, Fov = 40f, Look = new Vector3(0f, 1.2f, 3f) };
                 // A three quarter hero view between the logo and the menu cards.
