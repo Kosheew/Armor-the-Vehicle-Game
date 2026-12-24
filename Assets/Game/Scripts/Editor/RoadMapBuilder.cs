@@ -35,6 +35,7 @@ namespace ArmorRush.EditorTools
             var view = MetaKit.View<RoadMapScreen>("road_map_screen", hub, false, out var panel);
             var s = FigmaScreen.Build("road", panel, node => node.name == "button LEVEL 12" ? UIKit.Pin.Bottom : UIKit.Pin.Top);
             MetaKit.Cover(view, s.Rect("background"), s.Rect("backdrop"), s.Rect("backdrop dim"));
+            MetaKit.Roof(s.Rect("shape"));
             MetaKit.Coins(view, s);
             MetaKit.Close(view, s);
             UIKit.Set(view, "title", s.Text("ZOMBIE HIGHWAY", 720f));

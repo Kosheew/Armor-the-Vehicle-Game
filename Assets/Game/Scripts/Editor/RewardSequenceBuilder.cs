@@ -250,7 +250,7 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "amountText", MetaKit.Room(s.Text("reward card > amount"), 620f));
             UIKit.Set(view, "captionText", MetaKit.Room(s.Text("reward card > Coins"), 620f));
 
-            UIKit.Set(view, "upperText", MetaKit.Room(s.Text("button_claim_x2 > button CLAIM X2 > CLAIM X2"), 430f));
+            UIKit.Set(view, "upperText", MetaKit.Room(s.Text("button_claim_x2 > button CLAIM X2 > CLAIM X2"), 384f));
             UIKit.Set(view, "upperButton", s.Button("button_claim_x2 > button CLAIM X2"));
             UIKit.Set(view, "claimButton", s.Button("button_claim > button CLAIM"));
         }

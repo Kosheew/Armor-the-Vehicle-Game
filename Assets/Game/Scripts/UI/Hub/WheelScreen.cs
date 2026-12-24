@@ -78,6 +78,7 @@ namespace ArmorRush.UI
         {
             if (segment < 0 || _spinning) return;
 
+            Tick(); // the free spin is spent already, so the caption goes back to the timer
             _spinning = true;
             spinButton.interactable = againButton.interactable = false;
             StartCoroutine(SpinRoutine(segment));

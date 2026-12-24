@@ -39,6 +39,7 @@ namespace ArmorRush.EditorTools
             var view = MetaKit.View<ShopScreen>("shop_screen", hub, false, out var panel);
             var s = FigmaScreen.Build("shop", panel, MetaKit.All(UIKit.Pin.Top));
             MetaKit.Cover(view, s.Rect("background"), s.Rect("backdrop"), s.Rect("backdrop dim"));
+            MetaKit.Roof(s.Rect("header > shape"));
             // The plate and the cross stand on the header.
             UIKit.Set(view, "coinsText", s.Text("header > coin plate > 1 250", 180f));
             MetaKit.Close(view, s, "header > close");
@@ -283,7 +284,9 @@ namespace ArmorRush.EditorTools
             }
             UIKit.Set(view, "coinTexts", coinTexts);
             UIKit.Set(view, "chanceTexts", chanceTexts);
-            UIKit.Set(view, "hintText", s.Text("Restore purchases", 860f));
+            var hint = MetaKit.Room(s.Text("Restore purchases"), 740f);
+            hint.rectTransform.anchoredPosition = new Vector2(0f, hint.rectTransform.anchoredPosition.y);
+            UIKit.Set(view, "hintText", hint);
             return view;
         }
 

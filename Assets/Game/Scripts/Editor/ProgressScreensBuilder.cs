@@ -91,6 +91,7 @@ namespace ArmorRush.EditorTools
             var s = FigmaScreen.Build("ranks", panel, node => node.y < 500f && node.name != "art rays" ? UIKit.Pin.Top
                 : node.name == "button PLAY" ? UIKit.Pin.Bottom : UIKit.Pin.Middle);
             MetaKit.Cover(view, s.Rect("background"), s.Rect("backdrop"), s.Rect("backdrop dim"));
+            MetaKit.Roof(s.Rect("header > shape"));
             UIKit.Set(view, "coinsText", s.Text("header > coin plate > 1 250", 180f));
             UIKit.Set(view, "plusButton", s.Button("header > coin plate > plus"));
             MetaKit.Close(view, s, "header > close");
@@ -155,6 +156,7 @@ namespace ArmorRush.EditorTools
             var s = FigmaScreen.Build("pass", panel, node => node.name == "tag 18 DAYS LEFT" ? UIKit.Pin.Bottom
                 : node.name.StartsWith("tier ") && node.name != "tier 4" ? (UIKit.Pin?)null : UIKit.Pin.Top);
             MetaKit.Cover(view, s.Rect("background"), s.Rect("backdrop"), s.Rect("backdrop dim"));
+            MetaKit.Roof(s.Rect("header > shape"));
             UIKit.Set(view, "coinsText", s.Text("header > coin plate > 1 250", 180f));
             UIKit.Set(view, "plusButton", s.Button("header > coin plate > plus"));
             MetaKit.Close(view, s, "header > close");

@@ -37,6 +37,18 @@ namespace ArmorRush.EditorTools
             }
         }
 
+        /// <summary>The plate at the top edge goes on above the frame: a tall notch moves the header down.</summary>
+        public static void Roof(RectTransform plate)
+        {
+            var roof = UIKit.Node("roof", plate);
+            roof.anchorMin = new Vector2(0f, 1f);
+            roof.anchorMax = Vector2.one;
+            roof.pivot = new Vector2(0.5f, 0f);
+            roof.anchoredPosition = Vector2.zero;
+            roof.sizeDelta = new Vector2(0f, 200f);
+            UIKit.Picture(roof, null).color = UIKit.Hex("556189"); // the first row of the plate
+        }
+
         public static void Text(Component target, string field, string value)
         {
             var serialized = new SerializedObject(target);
