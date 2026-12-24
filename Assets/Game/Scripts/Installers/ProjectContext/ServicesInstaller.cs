@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using ArmorRush.Core;
 using ArmorRush.Gameplay;
@@ -24,11 +25,16 @@ namespace ArmorRush.Installers
             Container.Bind<SaveService>()
                 .FromMethod(_ => new SaveService(Path.Combine(Application.persistentDataPath, "save.json")))
                 .AsSingle();
+            Container.Bind<MetaClock>()
+                .FromMethod(context => new MetaClock(context.Container.Resolve<SaveService>(),
+                    () => DateTimeOffset.UtcNow.ToUnixTimeSeconds()))
+                .AsSingle();
             Container.Bind<ProgressService>().AsSingle();
             Container.Bind<FtueService>().AsSingle();
             Container.Bind<IVibrationService>().To<VibrationService>().AsSingle();
             Container.Bind<IAnalytics>().To<LogAnalytics>().AsSingle();
             Container.Bind<IRewardedAds>().To<SimulatedRewardedAds>().AsSingle();
+            InstallHub();
 
             // The voices hang under the ProjectContext, so music survives scene reloads.
             Transform audioRoot = new GameObject("Audio").transform;
@@ -37,6 +43,36 @@ namespace ArmorRush.Installers
                 .FromMethod(context => new SoundService(audioRoot, context.Container.Resolve<SoundConfig>(),
                     context.Container.Resolve<SaveService>()))
                 .AsSingle().NonLazy();
+        }
+
+        /// <summary>Everything around the runs: chest, shop, wheel, tasks, ranks, road and pass.</summary>
+        private void InstallHub()
+        {
+            BindConfig<ChestConfig>();
+            BindConfig<ShopConfig>();
+            BindConfig<WheelConfig>();
+            BindConfig<DailyTasksConfig>();
+            BindConfig<RankConfig>();
+            BindConfig<RoadConfig>();
+            BindConfig<PassConfig>();
+
+            Container.Bind<IStore>().To<SimulatedStore>().AsSingle();
+            Container.Bind<MetaRandom>().AsSingle();
+            Container.Bind<RewardService>().AsSingle();
+            Container.Bind<SeasonPassService>().AsSingle();
+            Container.Bind<DailyTasksService>().AsSingle();
+            Container.Bind<ChestService>().AsSingle();
+            Container.Bind<LuckyWheelService>().AsSingle();
+            Container.Bind<RankService>().AsSingle();
+            Container.Bind<RoadService>().AsSingle();
+            Container.Bind<StarterOfferService>().AsSingle();
+            Container.Bind<ShopService>().AsSingle();
+            Container.Bind<RunMetaService>().AsSingle();
+        }
+
+        private void BindConfig<T>() where T : ScriptableObject
+        {
+            Container.Bind<T>().FromMethod(_ => AssetsLoader.Get<T>(typeof(T).Name)).AsSingle();
         }
     }
 }

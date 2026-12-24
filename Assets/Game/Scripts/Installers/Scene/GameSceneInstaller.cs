@@ -1,6 +1,7 @@
 using ArmorRush.Core;
 using ArmorRush.Flow;
 using ArmorRush.Gameplay;
+using ArmorRush.Infrastructure;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using ArmorRush.UI;
@@ -36,7 +37,8 @@ namespace ArmorRush.Installers
                 .FromMethod(context =>
                 {
                     var progress = context.Container.Resolve<ProgressService>();
-                    return progress.BuildModifiers(progress.Level);
+                    int replay = context.Container.Resolve<GameLaunch>().ReplayLevel;
+                    return progress.BuildModifiers(replay > 0 ? replay : progress.Level);
                 })
                 .AsSingle();
             Container.Bind<RunStats>().AsSingle();

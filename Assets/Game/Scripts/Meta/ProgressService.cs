@@ -17,13 +17,16 @@ namespace ArmorRush.Meta
     {
         private readonly SaveService _save;
         private readonly MetaConfig _config;
+        private readonly MetaClock _clock;
 
         public event Action Changed;
+        public event Action UpgradeBought;
 
-        public ProgressService(SaveService save, MetaConfig config)
+        public ProgressService(SaveService save, MetaConfig config, MetaClock clock)
         {
             _save = save;
             _config = config;
+            _clock = clock;
         }
 
         public int Coins => _save.Data.coins;
@@ -68,7 +71,8 @@ namespace ArmorRush.Meta
             return Mathf.RoundToInt((kill + win * _config.bossRewardMul) * bonus) - Mathf.RoundToInt((kill + win) * bonus);
         }
 
-        public int FinishRun(int level, int kills, bool won, bool boss = false)
+        /// <summary>Pays a finished run. <paramref name="share"/> is below one for a level played again.</summary>
+        public int FinishRun(int level, int kills, bool won, bool boss = false, float share = 1f)
         {
             float reward = kills * _config.coinsPerKill;
 
@@ -79,7 +83,7 @@ namespace ArmorRush.Meta
                 _save.Data.level = Math.Max(_save.Data.level, level + 1);
             }
 
-            int paid = Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus));
+            int paid = Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus) * share);
             _save.Data.coins += paid;
             Commit();
             return paid;
@@ -134,6 +138,7 @@ namespace ArmorRush.Meta
             }
 
             Commit();
+            UpgradeBought?.Invoke();
             return true;
         }
 
@@ -167,7 +172,7 @@ namespace ArmorRush.Meta
             return true;
         }
 
-        private static int Today => (int)(DateTime.Today - new DateTime(2020, 1, 1)).TotalDays;
+        private int Today => _clock.Today;
 
         public RunModifiers BuildModifiers(int level)
         {
