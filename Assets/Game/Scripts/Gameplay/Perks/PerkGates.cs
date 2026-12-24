@@ -18,10 +18,6 @@ namespace ArmorRush.Gameplay
     {
         private const float AdTimeoutSeconds = 30f;
 
-        private static readonly Color CommonTint = new Color(0.45f, 0.55f, 0.72f, 1f);
-        private static readonly Color UncommonTint = new Color(0.25f, 0.72f, 0.38f, 1f);
-        private static readonly Color RareTint = new Color(0.69f, 0.36f, 1f, 1f);
-
         private readonly IPoolService _pools;
         private readonly PerkService _perks;
         private readonly ITargetHandler _target;
@@ -60,8 +56,11 @@ namespace ArmorRush.Gameplay
 
         public bool CanReroll => Live && IsOpen && _rerollOffered && !IsShowingAd;
 
-        /// <summary>The leftmost gate of the open choice, null when no choice is open (the tutorial finger points at it).</summary>
-        public PerkGate LeftGate => IsOpen && _count > 0 ? _gates[0] : null;
+        /// <summary>How many gates stand on the road.</summary>
+        public int Count => _count;
+
+        /// <summary>The gates of the open choice, left to right.</summary>
+        public PerkGate GateAt(int index) => _gates[index];
 
         /// <summary>True when any gate of the open choice was hit.</summary>
         public bool AnyGateHit
@@ -180,7 +179,7 @@ namespace ArmorRush.Gameplay
                     Quaternion.identity);
                 int hits = PerkGateConstants.BaseHits + PerkGateConstants.HitsPerMoment * (_moment - 1) +
                            (perk.IsRare ? PerkGateConstants.RareExtraHits : 0);
-                gate.Show(perk, TintOf(perk), hits);
+                gate.Show(perk, hits);
                 gate.Struck += _onStruck;
                 _gates[i] = gate;
                 _options += i == 0 ? perk.Id : "," + perk.Id;
@@ -303,16 +302,6 @@ namespace ArmorRush.Gameplay
             _rerollCount++;
             Track("perk_reroll", ("level", _run.Level), ("attempt", _progress.Attempts), ("gate_index", _moment),
                 ("old_options", before), ("new_options", _options));
-        }
-
-        private static Color TintOf(PerkConfig perk)
-        {
-            switch (perk.Rarity)
-            {
-                case PerkRarity.Rare: return RareTint;
-                case PerkRarity.Uncommon: return UncommonTint;
-                default: return CommonTint;
-            }
         }
 
         /// <summary>Analytics must never break a run.</summary>

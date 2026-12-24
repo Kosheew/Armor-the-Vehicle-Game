@@ -115,7 +115,7 @@ namespace ArmorRush.UI
         private void Update()
         {
             if (_session != null && _session.State == GameState.Playing)
-                hud.SetTime(_timer.Progress, _timer.Remaining, _timer.Elapsed);
+                hud.SetTime(_timer.Progress, _timer.Remaining);
         }
 
         private void Show(GameState state)
@@ -131,7 +131,7 @@ namespace ArmorRush.UI
             else
             {
                 hud.SetCoins(_progress.Coins);
-                hud.SetTime(_timer.Progress, _timer.Remaining, _timer.Elapsed);
+                hud.SetTime(_timer.Progress, _timer.Remaining);
             }
 
             if (state != GameState.Menu) dailyGift.Hide();

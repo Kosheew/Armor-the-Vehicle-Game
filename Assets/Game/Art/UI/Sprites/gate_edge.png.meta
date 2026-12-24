@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: ef57c4d72c2e644afbeba75fbe2d5a5c
+guid: 39bbdc378084d4852bff85e8d5d4d9c8
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5026759969214470828
-    second: danger_edge_0
+      213: -3428126108689971945
+    second: gate_edge_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +52,7 @@ TextureImporter:
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteBorder: {x: 32, y: 32, z: 32, w: 32}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: danger_edge_0
+      name: gate_edge_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
-        height: 256
+        width: 72
+        height: 72
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: caa9e202f83a2c540800000000000000
-      internalID: 5026759969214470828
+      spriteID: 715ca469779dc60d0800000000000000
+      internalID: -3428126108689971945
       vertices: []
       indices: 
       edges: []
