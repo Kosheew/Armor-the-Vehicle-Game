@@ -862,11 +862,8 @@ ITEMS = {name: (fn, turn, pitch, px) for name, fn, turn, pitch, px in (
     ('coin', lambda: coin_disc((0, 0, 0)), -22, 8, 384), ('coins', coins, T, 18, 640),
     ('chest', lambda: chest(HERO), *CV, 640), ('chestA', lambda: chest('A'), *CV, 640),
     ('chestB', lambda: chest('B'), *CV, 640), ('chestC', lambda: chest('C'), *CV, 640),
-    ('chestRed', lambda: chest('red'), *CV, 640), ('chestBlue', lambda: chest('blue'), *CV, 640),
-    ('chestGold', lambda: chest('gold'), *CV, 640), ('chestOpen', lambda: chest(HERO, opened=True), *CV, 1024),
-    ('chestBody', lambda: chest(HERO, part='body'), *CV, 900), ('chestLid', lambda: chest(HERO, part='lid'), *CV, 900),
-    ('chestLidOpen', lambda: chest(HERO, opened=True, part='lid'), *CV, 900),
-    ('chestCoins', lambda: chest(HERO, opened=True, part='coins'), *CV, 900),
+    # the red hero chest and its layers (chestRed, chestOpen, chestBody...) are painted by render_chest.py
+    ('chestBlue', lambda: chest('blue'), *CV, 640), ('chestGold', lambda: chest('gold'), *CV, 640),
     ('giftBody', lambda: gift_part('body'), -26, 22, 700), ('giftLid', lambda: gift_part('lid'), -26, 22, 700),
     ('wheelDisc', wheel_disc, 0, 0, 900), ('wheelPointer', wheel_pointer, 0, 0, 256),
     ('gift', lambda: gift(RED, YELLOW), -26, 22, 512), ('giftBlue', lambda: gift(BLUE, YELLOW), -26, 22, 512),
@@ -956,12 +953,11 @@ def render(name):
     p = math.radians(pitch)
     cam.rotation_euler = (math.radians(90) - p, 0, 0)
     cam.location = (0, -30 * math.cos(p), 30 * math.sin(p))
-    # The chest layers share the frame of the whole closed chest, so they stack 1:1 in Figma.
+    # The gift layers share the frame of the whole closed box, so they stack 1:1 in Figma.
     extra = []
-    whole = lambda: chest(HERO, opened=True) if name.startswith('chest') else gift(RED, YELLOW)
-    if name in ('chestBody', 'chestLid', 'chestLidOpen', 'chestCoins', 'giftBody', 'giftLid'):
+    if name in ('giftBody', 'giftLid'):
         before = set(scene.collection.all_objects)
-        whole()
+        gift(RED, YELLOW)
         extra = [o for o in scene.collection.all_objects if o not in before]
         for o in extra:
             if o.parent is None:

@@ -35,7 +35,7 @@ TONES = {
     'yellow': ('8A4A08', 'E08C00', 'FFC30A', 'FFEE5A'),
     'orange': ('7A2408', 'D44E00', 'FF8210', 'FFB840'),
     'dark': ('06061A', '101230', '1C1E44', '2E3264'),
-    'glow': ('FFD24A', 'FFDF5E', 'FFEC85', 'FFF8C8'),
+    'glow': ('8A4A08', 'C87400', 'F2A50A', 'FFD23A'),
 }
 
 # hx, hy: half size; h: seam height; lid: dome height; taper: bottom / top width; bevel: roundness factor
@@ -293,15 +293,19 @@ def lid():
     # underside, seen when open
     box((2 * HX - 0.45, 2 * HY - 0.4, 0.07), 'blue', (0, 0, 0.0), 0.03, 'under_rim')
     box((2 * HX - 0.75, 2 * HY - 0.68, 0.07), 'red', (0, 0, -0.03), 0.03, 'under_panel')
+    lathe([(0.42, 0.0), (0.42, 0.04), (0.38, 0.06)], 'yellow', (0, 0, -0.06), (180, 0, 0), name='under_ring')
+    lathe([(0.3, 0.0), (0.3, 0.02), (0.27, 0.03)], 'orange', (0, 0, -0.115), (180, 0, 0), name='under_well')
+    badge(gear_points(0.23, 0.17, 8), 0.04, 'yellow', (0, 0, -0.155), (90, 0, 0), 0.012, 'under_gear')
     return [o for o in bpy.context.scene.collection.all_objects if o not in before]
 
 
 def coins():
     before = set(bpy.context.scene.collection.all_objects)
-    box((2 * HX - 0.55, 2 * HY - 0.55, 0.06), 'glow', (0, 0, H - 0.02), 0.02, 'gold_floor')
+    box((2 * HX - 0.62, 2 * HY - 0.62, 0.04), 'glow', (0, 0, H - 0.05), 0.015, 'gold_floor')  # below the rim
     spots = ((-0.55, 0.3, 0.22, -20, -25), (0.12, 0.4, 0.34, -30, 6), (0.66, 0.26, 0.2, -18, 28),
              (-0.68, -0.18, 0.08, -38, -12), (-0.2, 0.02, 0.26, -30, -4), (0.36, -0.08, 0.18, -40, 16),
-             (0.74, -0.3, 0.06, -52, 30), (-0.1, -0.38, 0.07, -55, -18), (-0.46, -0.44, 0.02, -62, 8), (0.28, -0.46, 0.03, -60, -8))
+             (-0.1, -0.38, 0.07, -55, -18), (-0.46, -0.44, 0.02, -62, 8), (0.28, -0.46, 0.03, -60, -8),
+             (-0.72, 0.42, 0.1, -25, -30), (0.76, 0.12, 0.14, -35, 34), (-0.28, 0.5, 0.3, -20, 14), (0.55, -0.52, -0.02, -68, 18))
     for i, (x, y, z, tilt, roll) in enumerate(spots):
         root = bpy.data.objects.new('coin_root', None)
         bpy.context.collection.objects.link(root)
@@ -311,7 +315,7 @@ def coins():
         for p in parts:
             p.parent = root
         root.location, root.rotation_euler = (x, y, H + z), (math.radians(tilt + 90), math.radians(roll), 0)
-    return [o for o in bpy.context.scene.collection.all_objects if o not in before]
+    return [o for o in bpy.context.scene.collection.all_objects if o not in before and o.type == 'MESH']
 
 
 # ------------------------------------------------------------------ scene
@@ -538,6 +542,10 @@ def paint_lid(painter, objs):
         painter.stroke(o, [(-0.39 * s, -0.16, -0.13 * s), (-0.39 * s, -0.16, 0.22 * s), (-0.24 * s, -0.16, 0.37 * s)], 25, 0.9)
     for o in by['bolt']:
         painter.stroke(o, [(-0.035, 0.035, 0.11), (-0.02, 0.045, 0.11)], 21, 0.95)
+    inside = by['under_panel'][0]  # sheen across the open lid
+    hw, hd = (2 * HX - 0.75) / 2, (2 * HY - 0.68) / 2
+    for x0, w, a in ((-hw * 0.78, 64, 0.2), (-hw * 0.5, 26, 0.2)):
+        painter.stroke(inside, [(x0, -hd * 0.82, -0.04), (x0 + 0.3, hd * 0.82, -0.04)], w, a, soft=0.1)
 
 
 def over(top, bottom):
@@ -588,6 +596,19 @@ def bbox(*images, margin=10):
             max(xs.min() - margin, 0), min(xs.max() + margin, mask.shape[1]))
 
 
+def square_canvas(closed, layers):
+    """One square for all layers: the closed chest is centred, 68% wide, 5% above the bottom, so that
+    Figma (image in a square box) and the pedestal under it keep their places."""
+    y0, _, x0, x1 = bbox(closed, margin=0)
+    side = round((x1 - x0) / 0.68 / 2) * 2
+    left, low = (x0 + x1) // 2 - side // 2 + side, y0 - round(0.05 * side) + side
+    out = {}
+    for name, img in layers.items():
+        out[name] = np.pad(img, ((side, side), (side, side), (0, 0)))[low:low + side, left:left + side]
+        assert (out[name][..., 3] > 0.02).sum() == (img[..., 3] > 0.02).sum(), f'{name} is cut by the canvas'
+    return out
+
+
 def main():
     scene, cam, groups = setup()
 
@@ -609,7 +630,7 @@ def main():
     cast = np.roll(lid_a, -30, 0)
     for _ in range(14):
         cast = (cast + np.roll(cast, 2, 0) + np.roll(cast, -2, 0) + np.roll(cast, 2, 1) + np.roll(cast, -2, 1)) / 5
-    shade = flat(np.clip(cast, 0, 1) * body_a * (1 - lid_a) * 0.55, NAVY * 0.8)
+    shade = flat(np.clip(cast, 0, 1) * body_a * (1 - lid_a) * 0.45, NAVY * 0.8)
 
     body_layer = outline(body_img)
     lid_layer = over(outline(lid_img, keep_out=body_a), shade)
@@ -623,9 +644,9 @@ def main():
     coin_img = painted('coins', None, holdout=('body',))
     coin_layer = outline(coin_img, keep_out=body_a)
     opened = over(coin_layer, over(body_layer, open_layer))
-    canvas = bbox(closed, opened)
-    for name, img in (('chestBody', body_layer), ('chestLid', lid_layer), ('chestLidOpen', open_layer), ('chestCoins', coin_layer)):
-        save(os.path.join(OUT, f'{name}.png'), img, canvas)
+    layers = {'chestBody': body_layer, 'chestLid': lid_layer, 'chestLidOpen': open_layer, 'chestCoins': coin_layer}
+    for name, img in square_canvas(closed, layers).items():
+        save(os.path.join(OUT, f'{name}.png'), img)
     save(os.path.join(OUT, 'chestRed.png'), closed, bbox(closed))
     save(os.path.join(OUT, 'chestOpen.png'), opened, bbox(opened))
 
