@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: MetaConfig
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.MetaConfig
   enemyHealthPerLevel: 0.06
+  enemyHealthPerLevelSquared: 0.002
+  enemyHealthSquaredSteps: 32
   enemyDamagePerLevel: 0.03
   spawnIntervalPerLevel: 0.025
   minSpawnInterval: 0.6

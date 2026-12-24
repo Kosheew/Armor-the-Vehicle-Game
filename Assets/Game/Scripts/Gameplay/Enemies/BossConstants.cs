@@ -30,8 +30,9 @@ namespace ArmorRush.Gameplay
         public const float SlamArmorShare = 0.2f;
         public const float SlamDamageCap = 1.15f;
 
-        /// <summary>Damage dealt during the telegraph, as a share of the boss's health, that cancels the slam.</summary>
-        public const float StaggerShare = 0.08f;
+        /// <summary>Damage dealt during the telegraph, as a share of the boss's health, that cancels the slam:
+        /// more than a car of that level deals without the weak spot.</summary>
+        public const float StaggerShare = 0.13f;
         public const float StaggerSeconds = 1.5f;
 
         /// <summary>Damage to the weak spot, times the bullet's.</summary>

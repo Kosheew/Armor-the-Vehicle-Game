@@ -30,7 +30,7 @@ namespace ArmorRush.Meta
         [Tooltip("Added on top as the square of the level steps: upgrades multiply each other, a straight line falls behind")]
         public float enemyHealthPerLevelSquared = 0.002f;
         [Tooltip("The square stops growing here, about where the upgrades run out")]
-        public int enemyHealthSquaredSteps = 50;
+        public int enemyHealthSquaredSteps = 32;
         public float enemyDamagePerLevel = 0.03f;
         public float spawnIntervalPerLevel = 0.025f;
         [Tooltip("The spawn interval multiplier never drops below this")]

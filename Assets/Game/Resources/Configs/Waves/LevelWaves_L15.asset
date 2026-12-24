@@ -46,7 +46,7 @@ MonoBehaviour:
     duration: 0
     kind: 0
     count: 0
-    interval: 2.8625894
+    interval: 1.908393
     paceStart: 1.1
     paceEnd: 0.8
     minDistance: 82
@@ -102,7 +102,7 @@ MonoBehaviour:
     duration: 0
     kind: 1
     count: 0
-    interval: 7.497258
+    interval: 4.7709827
     paceStart: 1.1
     paceEnd: 0.8
     minDistance: 82

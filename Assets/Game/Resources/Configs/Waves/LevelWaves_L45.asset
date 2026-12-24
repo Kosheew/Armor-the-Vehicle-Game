@@ -46,7 +46,7 @@ MonoBehaviour:
     duration: 0
     kind: 0
     count: 0
-    interval: 2.4321535
+    interval: 1.6214358
     paceStart: 1.1
     paceEnd: 0.8
     minDistance: 82
@@ -102,7 +102,7 @@ MonoBehaviour:
     duration: 0
     kind: 9
     count: 0
-    interval: 6.3699265
+    interval: 4.0535893
     paceStart: 1.1
     paceEnd: 0.8
     minDistance: 82
@@ -156,7 +156,7 @@ MonoBehaviour:
     pairFromProgress: 0.5
   hasBoss: 1
   bossTime: 20
-  bossHpMul: 2.5
+  bossHpMul: 1.9
   gates:
   - startTime: 4
     duration: 6

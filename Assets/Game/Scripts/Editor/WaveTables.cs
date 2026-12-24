@@ -54,8 +54,9 @@ namespace ArmorRush.EditorTools
 
         private static float BossHealth(int level)
         {
-            // Goes down at the end: enemy health still grows there while the damage of the car is at its limit.
-            float[] health = { 1.6f, 1.8f, 1.8f, 1.7f, 1.7f, 1.7f, 1.6f, 1.5f, 1.4f, 1.3f };
+            // By turns: Butcher, Plague Queen (easier to hit, so more), Iron Jaw. Goes down at the end: enemy health still
+            // grows there while the damage of the car is at its limit.
+            float[] health = { 1.6f, 1.9f, 1.8f, 1.8f, 2.4f, 2.1f, 1.7f, 2.1f, 1.9f, 1.5f };
             return health[Mathf.Min(level / 5, health.Length) - 1];
         }
 
@@ -109,11 +110,11 @@ namespace ArmorRush.EditorTools
             {
                 Pack(0f, Walker, Count(4f, crowd), 0f, 1f, 44f, 9f),
                 Stream(0f, BossSeconds - 3f, Walker, 2.2f / crowd),
-                Stream(BossSeconds + 1f, 0f, Walker, 4.2f / crowd)
+                Stream(BossSeconds + 1f, 0f, Walker, (level <= 5 ? 4.2f : 2.8f) / crowd)
             };
             for (int i = 0; i < guests.Count; i++)
                 waves.Add(Stream(2f + i * 2f, BossSeconds - 5f - i * 2f, guests[i], Rarity(guests[i]) / crowd));
-            if (guests.Count > 0) waves.Add(Stream(BossSeconds + 3f, 0f, guests[random.Next(guests.Count)], 11f / crowd));
+            if (guests.Count > 0) waves.Add(Stream(BossSeconds + 3f, 0f, guests[random.Next(guests.Count)], (level <= 5 ? 11f : 7f) / crowd));
 
             waves.Add(Formation(5f, newcomer, crowd, random));
             waves.Add(Formation(10f, Walker, crowd, random));
