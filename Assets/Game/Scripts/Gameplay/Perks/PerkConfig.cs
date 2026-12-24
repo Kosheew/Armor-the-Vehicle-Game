@@ -1,3 +1,4 @@
+using ArmorRush.Meta;
 using UnityEngine;
 
 namespace ArmorRush.Gameplay
@@ -21,6 +22,9 @@ namespace ArmorRush.Gameplay
         [SerializeField, Min(1), Tooltip("Offered from this level on")]
         private int unlockLevel = 1;
 
+        [SerializeField, Tooltip("Offered only with this weapon on the turret")]
+        private WeaponKind weapon;
+
         [SerializeField] private PerkStat stat;
 
         [SerializeField, Tooltip("Multiplier for FireRate, Damage, CarHealth and EnemySpeed (1.2 = +20%); " +
@@ -35,6 +39,7 @@ namespace ArmorRush.Gameplay
         public float Weight => weight;
         public int MaxStacks => maxStacks;
         public int UnlockLevel => unlockLevel;
+        public WeaponKind Weapon => weapon;
         public PerkStat Stat => stat;
         public float ValuePerStack => valuePerStack;
     }

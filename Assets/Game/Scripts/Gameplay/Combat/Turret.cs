@@ -1,5 +1,6 @@
 using System;
 using ArmorRush.Core;
+using ArmorRush.Meta;
 using ArmorRush.Services;
 using UnityEngine;
 using Zenject;
@@ -15,6 +16,10 @@ namespace ArmorRush.Gameplay
         private const float SlideForce = 110f;
         private const float SlideDrag = 11f;
 
+        // Spin-Up perk: how fast the barrels wind up while the aim is held, and the turn that counts as holding it.
+        private const float SpinUpSeconds = 1.5f;
+        private const float SteadyDegreesPerSecond = 60f;
+
         [SerializeField] private TurretSettings turretSettings;
         [SerializeField] private Transform muzzlePoint;
 
@@ -28,6 +33,8 @@ namespace ArmorRush.Gameplay
         private bool _slides;
         private float _yaw;
         private float _yawSpeed;
+        private float _spin;
+        private float _lastYaw;
 
         private IPoolService _pools;
         private ITouchHandler _touchHandler;
@@ -92,8 +99,10 @@ namespace ArmorRush.Gameplay
             float best = AssistAngle;
             float result = yaw;
 
-            foreach (var enemy in _pools.GetActive(PoolKeys.Enemy))
+            var active = _pools.GetActive(PoolKeys.Enemy);
+            for (int i = 0; i < active.Count; i++)
             {
+                var enemy = active[i];
                 Vector3 offset = Flat(enemy.transform.position - transform.position);
                 if (offset.z <= 0f || offset.sqrMagnitude > AssistRange * AssistRange) continue;
 
@@ -133,36 +142,60 @@ namespace ArmorRush.Gameplay
 
         private void Shoot()
         {
+            var weapon = _run.Weapon;
+            if (_run.SpinUp > 0f) Spin();
             _cooldownCounter += Time.deltaTime;
-            float cooldown = turretSettings.Cooldown / _run.FireRate;
+            float cooldown = turretSettings.Cooldown * weapon.cooldown / (_run.FireRate * (1f + _run.SpinUp * _spin));
             if (_cooldownCounter < cooldown) return;
 
             Vector3 forward = Flat(muzzlePoint.forward).normalized;
             var rotation = Quaternion.LookRotation(forward);
-            _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, rotation).Launch(forward, _run.Damage);
-            if (_run.ExtraBullets > 0) ShootFan(forward);
+            float damage = _run.Damage * weapon.damage;
+            int pellets = weapon.pellets + (weapon.kind == WeaponKind.Shotgun ? _run.ExtraPellets : 0);
+            for (int i = 0; i < pellets; i++)
+            {
+                float angle = pellets > 1 ? weapon.spread * ((float)i / (pellets - 1) - 0.5f) : 0f;
+                Launch(weapon, forward, angle, damage);
+            }
+
+            if (_run.ExtraBullets > 0) ShootFan(weapon, forward, damage);
             _pools.Spawn<PooledFx>(PoolKeys.MuzzleFx, muzzlePoint.position, rotation);
-            _sound.Play(SoundId.Shot);
+            _sound.Play(weapon.sound);
             // The rest is kept, so the fire rate does not depend on the frame rate.
             _cooldownCounter = Mathf.Min(_cooldownCounter - cooldown, cooldown);
-            if (_recoil != null) _recoil.Kick(forward);
-            Fired?.Invoke(1f);
+            if (_recoil != null) _recoil.Kick(forward, weapon.kick);
+            Fired?.Invoke(weapon.kick);
+        }
+
+        private void Spin()
+        {
+            float yaw = transform.eulerAngles.y;
+            bool steady = Mathf.Abs(Mathf.DeltaAngle(yaw, _lastYaw)) <= SteadyDegreesPerSecond * Time.deltaTime;
+            _lastYaw = yaw;
+            // Losing the aim costs the speed three times faster than it was won.
+            _spin = Mathf.Clamp01(_spin + Time.deltaTime / SpinUpSeconds * (steady ? 1f : -3f));
+        }
+
+        private void Launch(WeaponItem weapon, Vector3 forward, float angle, float damage)
+        {
+            Vector3 direction = Quaternion.Euler(0f, angle, 0f) * forward;
+            _pools.Spawn<Bullet>(weapon.bullet, muzzlePoint.position, Quaternion.LookRotation(direction))
+                .Launch(direction, damage, weapon);
         }
 
         // Multishot perk: extra bullets at reduced damage, 7°, 14°... off the aim, taking turns left and right.
         // With a single extra bullet the side swaps every shot, so the fan stays even over time.
-        private void ShootFan(Vector3 forward)
+        private void ShootFan(WeaponItem weapon, Vector3 forward, float shotDamage)
         {
             int count = _run.ExtraBullets;
-            float damage = _run.Damage * PerkConstants.ExtraBulletDamage;
+            float damage = shotDamage * PerkConstants.ExtraBulletDamage;
 
             for (int i = 0; i < count; i++)
             {
                 float side = (i + _fanSide) % 2 == 0 ? 1f : -1f;
-                float angle = side * PerkConstants.FanStepAngle * (i / 2 + 1);
-                Vector3 direction = Quaternion.Euler(0, angle, 0) * forward;
-                _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, Quaternion.LookRotation(direction))
-                    .Launch(direction, damage);
+                // Outside the shotgun's own cone.
+                float angle = side * (weapon.spread * 0.5f + PerkConstants.FanStepAngle * (i / 2 + 1));
+                Launch(weapon, forward, angle, damage);
             }
 
             _fanSide ^= 1;

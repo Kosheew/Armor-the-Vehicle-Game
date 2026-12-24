@@ -79,5 +79,25 @@ namespace ArmorRush.Services
         public bool passPremiumOwned;
         public int passAdDay;
         public int passAdToday;
+
+        /// <summary>Ids of what is put on for a run; empty means the free first one.</summary>
+        public string weapon = "";
+        public string car = "";
+        public string paint = "";
+        public string trail = "";
+        public List<string> ownedItems = new List<string>();
+        /// <summary>Levels of every bought car. The first car lives in armorLevel, damageLevel and fireRateLevel.</summary>
+        public List<CarUpgrades> cars = new List<CarUpgrades>();
+
+        /// <summary>Null for the first car.</summary>
+        public CarUpgrades FindCar(string id)
+        {
+            foreach (var entry in cars)
+            {
+                if (entry.id == id) return entry;
+            }
+
+            return null;
+        }
     }
 }

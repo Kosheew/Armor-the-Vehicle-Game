@@ -10,6 +10,8 @@ namespace ArmorRush.Services
             data.iapTransactions ??= new List<string>();
             data.tasks ??= new List<DailyTaskState>();
             data.levelStars ??= new List<int>();
+            data.ownedItems ??= new List<string>();
+            data.cars ??= new List<CarUpgrades>();
 
             if (data.version < 2)
             {

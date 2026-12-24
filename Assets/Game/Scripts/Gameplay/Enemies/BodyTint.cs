@@ -10,6 +10,8 @@ namespace ArmorRush.Gameplay
     {
         private const float FlashSeconds = 0.12f;
         private const float FlashPower = 3.5f;
+        // A boss is under fire all the time: a full flash would hide its look.
+        private const float SoftFlashPower = 1.5f;
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
@@ -17,6 +19,7 @@ namespace ArmorRush.Gameplay
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         private Color _base = Color.white;
         private float _flash;
+        private float _power = FlashPower;
 
         public BodyTint(Renderer body)
         {
@@ -34,8 +37,9 @@ namespace ArmorRush.Gameplay
             Apply();
         }
 
-        public void Flash()
+        public void Flash(bool soft)
         {
+            _power = soft ? SoftFlashPower : FlashPower;
             _flash = FlashSeconds;
             Apply();
         }
@@ -64,7 +68,7 @@ namespace ArmorRush.Gameplay
             }
 
             // Brighter than white: the lit colour of the palette burns out to a flash.
-            var color = _base * (1f + (FlashPower - 1f) * FlashShare);
+            var color = _base * (1f + (_power - 1f) * FlashShare);
             color.a = 1f;
             _block.SetColor(BaseColor, color);
             _body.SetPropertyBlock(_block);

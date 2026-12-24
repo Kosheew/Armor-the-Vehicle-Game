@@ -16,7 +16,14 @@ namespace ArmorRush.Gameplay
         public const float DensityDuring = 0.5f;
 
         public const float SlamSeconds = 1.2f;
-        public const float SlamCooldown = 5f;
+        public const float SlamCooldown = 4f;
+
+        /// <summary>The first attack comes soon after the boss takes its place, or a strong car never sees one.</summary>
+        public const float FirstAttackDelay = 0.6f;
+
+        /// <summary>The share of damage it takes while still running in: the fight belongs to the fighting distance.</summary>
+        public const float EntryDamageShare = 0.35f;
+
         public const float SlamZoneRadius = 9f;
 
         /// <summary>Share of the car's armor one slam takes, and the cap on the level's damage multiplier.</summary>

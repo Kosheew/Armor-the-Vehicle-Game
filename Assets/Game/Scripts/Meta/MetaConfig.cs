@@ -43,6 +43,9 @@ namespace ArmorRush.Meta
         [Header("Daily reward, one entry per day of the streak; the last one repeats")]
         public int[] dailyRewards = { 80, 120, 160, 200, 260, 340, 500 };
 
+        [Tooltip("Upgrades of every car after the first cost this many times more")]
+        public float extraCarCost = 1.5f;
+
         public Upgrade[] upgrades =
         {
             new Upgrade { type = UpgradeType.Armor, baseCost = 50, bonusPerLevel = 0.15f },

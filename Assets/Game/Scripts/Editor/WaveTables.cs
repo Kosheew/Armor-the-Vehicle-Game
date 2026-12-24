@@ -54,9 +54,9 @@ namespace ArmorRush.EditorTools
 
         private static float BossHealth(int level)
         {
-            float[] first = { 1f, 1f, 1.4f, 1.5f, 1.6f, 1.7f };
+            float[] first = { 1.6f, 1.8f, 1.8f, 2f, 2.1f, 2.2f };
             int index = level / 5 - 1;
-            return index < first.Length ? first[index] : 1.7f + 0.1f * (index - first.Length + 1);
+            return index < first.Length ? first[index] : 2.2f + 0.1f * (index - first.Length + 1);
         }
 
         private static GateWindow[] GatesFor(int level)

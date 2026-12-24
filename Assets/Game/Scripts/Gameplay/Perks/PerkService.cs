@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArmorRush.Meta;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -180,7 +181,8 @@ namespace ArmorRush.Gameplay
         private bool IsAvailable(int index)
         {
             var perk = _perks[index];
-            return perk != null && _run.Level >= perk.UnlockLevel && _stacks[index] < perk.MaxStacks;
+            return perk != null && _run.Level >= perk.UnlockLevel && _stacks[index] < perk.MaxStacks &&
+                   (perk.Weapon == WeaponKind.Any || perk.Weapon == _run.Weapon.kind);
         }
 
         private int IndexOf(string id)

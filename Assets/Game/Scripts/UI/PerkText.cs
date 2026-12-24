@@ -20,6 +20,12 @@ namespace ArmorRush.UI
                 case PerkStat.BurnDps: return $"+{Percent(value)}% burn";
                 case PerkStat.Pierce: return $"+{Mathf.RoundToInt(value)} pierce";
                 case PerkStat.ExtraBullets: return $"+{Mathf.RoundToInt(value)} bullet";
+                case PerkStat.SpinUp: return $"Hold aim: +{Percent(value)}% rate";
+                case PerkStat.Ricochet: return $"+{Mathf.RoundToInt(value)} jump";
+                case PerkStat.PointBlank: return $"Up close: +{Percent(value)}%";
+                case PerkStat.ExtraPellets: return $"+{Mathf.RoundToInt(value)} pellets";
+                case PerkStat.BlastRadius: return $"+{Percent(value - 1f)}% blast size";
+                case PerkStat.Cluster: return $"+{Mathf.RoundToInt(value)} splinters";
                 default: return "";
             }
         }

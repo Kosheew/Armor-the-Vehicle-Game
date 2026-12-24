@@ -64,9 +64,9 @@ namespace ArmorRush.Tests
         [Test]
         public void BossRun_HealthMul_FollowsLevelWaves()
         {
-            Assert.AreEqual(1f, new BossRun(new RunModifiers { Level = 5 }, _waves).HealthMul, 1e-4f);
-            Assert.AreEqual(1.4f, new BossRun(new RunModifiers { Level = 15 }, _waves).HealthMul, 1e-4f);
-            Assert.AreEqual(1.7f, new BossRun(new RunModifiers { Level = 30 }, _waves).HealthMul, 1e-4f);
+            Assert.AreEqual(1.6f, new BossRun(new RunModifiers { Level = 5 }, _waves).HealthMul, 1e-4f);
+            Assert.AreEqual(1.8f, new BossRun(new RunModifiers { Level = 15 }, _waves).HealthMul, 1e-4f);
+            Assert.AreEqual(2.2f, new BossRun(new RunModifiers { Level = 30 }, _waves).HealthMul, 1e-4f);
         }
 
         [Test]

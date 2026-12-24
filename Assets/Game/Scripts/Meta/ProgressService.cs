@@ -101,12 +101,15 @@ namespace ArmorRush.Meta
 
         public int GetUpgradeLevel(UpgradeType type)
         {
+            var data = _save.Data;
+            var car = data.FindCar(data.car);
             switch (type)
             {
-                case UpgradeType.Armor: return _save.Data.armorLevel;
-                case UpgradeType.Damage: return _save.Data.damageLevel;
-                case UpgradeType.FireRate: return _save.Data.fireRateLevel;
-                default: return _save.Data.coinBonusLevel;
+                case UpgradeType.Armor: return car?.armor ?? data.armorLevel;
+                case UpgradeType.Damage: return car?.damage ?? data.damageLevel;
+                case UpgradeType.FireRate: return car?.fireRate ?? data.fireRateLevel;
+                // The coin bonus belongs to the player: every car earns with it.
+                default: return data.coinBonusLevel;
             }
         }
 
@@ -117,7 +120,9 @@ namespace ArmorRush.Meta
         public int GetUpgradeCost(UpgradeType type)
         {
             var upgrade = Find(type);
-            return Mathf.RoundToInt(upgrade.baseCost * Mathf.Pow(upgrade.costGrowth, GetUpgradeLevel(type)));
+            float cost = upgrade.baseCost * Mathf.Pow(upgrade.costGrowth, GetUpgradeLevel(type));
+            bool extraCar = type != UpgradeType.CoinBonus && _save.Data.FindCar(_save.Data.car) != null;
+            return Mathf.RoundToInt(extraCar ? cost * _config.extraCarCost : cost);
         }
 
         public float GetBonus(UpgradeType type, int extraLevels = 0)
@@ -133,8 +138,12 @@ namespace ArmorRush.Meta
             if (Coins < cost) return false;
 
             _save.Data.coins -= cost;
+            var car = _save.Data.FindCar(_save.Data.car);
             switch (type)
             {
+                case UpgradeType.Armor when car != null: car.armor++; break;
+                case UpgradeType.Damage when car != null: car.damage++; break;
+                case UpgradeType.FireRate when car != null: car.fireRate++; break;
                 case UpgradeType.Armor: _save.Data.armorLevel++; break;
                 case UpgradeType.Damage: _save.Data.damageLevel++; break;
                 case UpgradeType.FireRate: _save.Data.fireRateLevel++; break;

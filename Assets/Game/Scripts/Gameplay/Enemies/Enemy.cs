@@ -214,7 +214,7 @@ namespace ArmorRush.Gameplay
         {
             if (!gameObject.activeSelf || _health.IsDepleted) return;
 
-            _tint.Flash();
+            _tint.Flash(IsBoss);
             if (!IsBoss) _push = AwayFromCar() * (PushSpeed / (_kind.size * _kind.size));
             Hurt(damage);
         }

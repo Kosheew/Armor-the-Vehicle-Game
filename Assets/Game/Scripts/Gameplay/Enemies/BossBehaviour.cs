@@ -68,7 +68,7 @@ namespace ArmorRush.Gameplay
             _age = 0f;
             _stun = 0f;
             _absorbed = 0f;
-            _cooldown = BossConstants.SlamCooldown;
+            _cooldown = BossConstants.FirstAttackDelay;
             _turn = 0;
             Settle();
             _profile = _boss.Profile;
@@ -136,6 +136,9 @@ namespace ArmorRush.Gameplay
             _cooldown -= Time.deltaTime * (_enraged ? 2f : 1f);
             if (_cooldown <= 0f) WindUp();
         }
+
+        public override int Absorb(int damage, bool piercing) =>
+            _holding ? damage : Mathf.Max(1, Mathf.RoundToInt(damage * BossConstants.EntryDamageShare));
 
         public override void Damaged(int damage)
         {
@@ -293,7 +296,7 @@ namespace ArmorRush.Gameplay
         private Vector3 Mouth() => transform.position + Vector3.up * (3.2f * Owner.Size) + Vector3.back * Owner.Size;
 
         private int ArmorDamage(float share) =>
-            Mathf.RoundToInt(_car.MaxHealth * share * Mathf.Min(_run.EnemyDamage, BossConstants.SlamDamageCap));
+            Mathf.RoundToInt(_car.MaxHealth * share * _run.BossDamage * Mathf.Min(_run.EnemyDamage, BossConstants.SlamDamageCap));
 
         private void HitCar(float share, string attack)
         {

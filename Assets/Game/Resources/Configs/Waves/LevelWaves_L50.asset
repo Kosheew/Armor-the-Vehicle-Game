@@ -156,7 +156,7 @@ MonoBehaviour:
     pairFromProgress: 0.5
   hasBoss: 1
   bossTime: 20
-  bossHpMul: 2.1000001
+  bossHpMul: 2.6000001
   gates:
   - startTime: 4
     duration: 6

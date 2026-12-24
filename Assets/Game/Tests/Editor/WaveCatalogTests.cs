@@ -11,7 +11,7 @@ namespace ArmorRush.Tests
     {
         private const string CatalogPath = "Assets/Game/Resources/Configs/WaveCatalog.asset";
         private static readonly int[] BossLevels = { 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 };
-        private static readonly float[] BossHpMuls = { 1f, 1f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2f, 2.1f };
+        private static readonly float[] BossHpMuls = { 1.6f, 1.8f, 1.8f, 2f, 2.1f, 2.2f, 2.3f, 2.4f, 2.5f, 2.6f };
 
         private WaveCatalog _real;
 
