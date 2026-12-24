@@ -29,7 +29,13 @@ namespace ArmorRush.EditorTools
         /// <summary>Darkens everything drawn so far, past the safe area to the edges of the screen.</summary>
         public static void Shade(Transform view, Color color, float dim)
         {
-            color.a = dim;
+            // Figma mixes colours in gamma and the game in linear space, where the same alpha looks much lighter:
+            // take the alpha that gives Figma's result on the road's middle grey.
+            const float road = 0.35f;
+            var shade = (color.r + color.g + color.b) / 3f;
+            var ground = Mathf.GammaToLinearSpace(road);
+            color.a = (ground - Mathf.GammaToLinearSpace(Mathf.Lerp(road, shade, dim)))
+                      / (ground - Mathf.GammaToLinearSpace(shade));
             Picture(Stretch("Shade", view), Sprite("white")).color = color;
         }
 

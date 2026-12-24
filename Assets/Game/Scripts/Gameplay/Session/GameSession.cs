@@ -52,8 +52,9 @@ namespace ArmorRush.Gameplay
         public int Reward { get; private set; }
         public bool ReviveUsed { get; private set; }
         public int ReviveCost => _progress.ReviveCost;
-        public bool ReviveByAd => _ads.IsReady;
-        public bool CanRevive => !ReviveUsed && (ReviveByAd || _progress.Coins >= ReviveCost);
+        public bool AdReady => _ads.IsReady;
+        public bool CanReviveForAd => !ReviveUsed && _ads.IsReady;
+        public bool CanReviveForCoins => !ReviveUsed && _progress.Coins >= ReviveCost;
         public bool CanDoubleReward => State == GameState.Won && !_rewardDoubled && Reward > 0 && _ads.IsReady;
 
         /// <summary>True while an ad is on screen: the run must not be left until it reports back.</summary>
@@ -119,13 +120,22 @@ namespace ArmorRush.Gameplay
             SetState(GameState.Playing);
         }
 
-        /// <summary>Continues a lost run: for a rewarded ad when there is one, otherwise for coins.</summary>
-        public void Revive()
+        public void ReviveForAd()
+        {
+            if (State == GameState.OutOfArmor && CanReviveForAd) WatchAd("revive", ContinueRun);
+        }
+
+        public void ReviveForCoins()
         {
             if (State != GameState.OutOfArmor || ReviveUsed || IsShowingAd) return;
 
-            if (ReviveByAd) ShowAd("revive", ContinueRun).Forget();
-            else if (_progress.TrySpend(ReviveCost)) ContinueRun();
+            if (_progress.TrySpend(ReviveCost)) ContinueRun();
+        }
+
+        /// <summary>Shows a rewarded ad; the reward runs only when it was watched to the end.</summary>
+        public void WatchAd(string placement, Action reward)
+        {
+            if (!IsShowingAd && _ads.IsReady) ShowAd(placement, reward).Forget();
         }
 
         public void DoubleReward()
@@ -207,6 +217,8 @@ namespace ArmorRush.Gameplay
             _sound.Play(SoundId.Lose);
             _vibration.Play(VibrationId.Failure);
             Track("level_fail");
+            // Shown in the popup; it is paid when the run is left.
+            Reward = _progress.RunReward(Level, _stats.Kills, false);
             SetState(GameState.OutOfArmor);
         }
 

@@ -1,3 +1,4 @@
+using System;
 using ArmorRush.Meta;
 using NUnit.Framework;
 
@@ -48,6 +49,13 @@ namespace ArmorRush.Tests
             Assert.AreEqual(1, DailyGiftRules.ClaimedCount(5000, 5000, 1, Days));
             Assert.AreEqual(4, DailyGiftRules.ClaimedCount(5000, 5000, 4, Days));
             Assert.AreEqual(7, DailyGiftRules.ClaimedCount(5000, 5000, 9, Days));
+        }
+
+        [Test]
+        public void UntilNextDay_CountsToMidnight()
+        {
+            Assert.AreEqual(new TimeSpan(8, 12, 40), DailyGiftRules.UntilNextDay(new DateTime(2026, 12, 31, 15, 47, 20)));
+            Assert.AreEqual(TimeSpan.FromDays(1), DailyGiftRules.UntilNextDay(new DateTime(2026, 2, 28)));
         }
     }
 }

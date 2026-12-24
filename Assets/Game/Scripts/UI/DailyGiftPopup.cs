@@ -6,19 +6,25 @@ using UnityEngine.UI;
 
 namespace ArmorRush.UI
 {
-    /// <summary>The daily gift: a strip of seven days with today's highlighted and a claim button.</summary>
+    /// <summary>The daily gift: seven days with today's lit up, a claim, a double claim for an ad and the time to the next one.</summary>
     public class DailyGiftPopup : UIView
     {
         [SerializeField] private DailyDayTile[] tiles;
         [SerializeField] private Button claimButton;
         [SerializeField] private TMP_Text claimText;
+        [SerializeField] private Button doubleButton;
         [SerializeField] private Button closeButton;
+        [SerializeField] private TMP_Text nextGiftText;
 
         private ProgressService _progress;
+        private Func<bool> _adReady;
+        private int _shownSecond = -1;
 
-        public void Bind(ProgressService progress, Action claim, Action close)
+        public void Bind(ProgressService progress, Func<bool> adReady, Action claim, Action claimDouble, Action close)
         {
             _progress = progress;
+            _adReady = adReady;
+            doubleButton.onClick.AddListener(() => claimDouble());
             claimButton.onClick.AddListener(() => claim());
             closeButton.onClick.AddListener(() => close());
         }
@@ -27,6 +33,17 @@ namespace ArmorRush.UI
         {
             Refresh();
             Show();
+        }
+
+        private void Update()
+        {
+            var now = DateTime.Now;
+            if (now.Second == _shownSecond) return;
+
+            _shownSecond = now.Second;
+            nextGiftText.text = $"Next gift in {DailyGiftRules.UntilNextDay(now):hh\\:mm\\:ss}";
+            // Midnight brings a gift, and an ad may load, while the popup is open.
+            Refresh();
         }
 
         public void Refresh()
@@ -42,6 +59,7 @@ namespace ArmorRush.UI
             }
 
             claimButton.interactable = _progress.CanClaimDaily;
+            doubleButton.interactable = _progress.CanClaimDaily && _adReady();
             claimText.text = _progress.CanClaimDaily ? "CLAIM" : "TOMORROW";
         }
     }

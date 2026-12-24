@@ -23,5 +23,8 @@ namespace ArmorRush.Meta
 
             return Math.Min(streak, dayCount);
         }
+
+        /// <summary>The time left until the next gift: gifts change at local midnight.</summary>
+        public static TimeSpan UntilNextDay(DateTime now) => now.Date.AddDays(1) - now;
     }
 }

@@ -4,5 +4,8 @@ namespace ArmorRush.Infrastructure
     public class GameLaunch
     {
         public bool Fight { get; set; }
+
+        /// <summary>The menu opens straight in the garage.</summary>
+        public bool Garage { get; set; }
     }
 }

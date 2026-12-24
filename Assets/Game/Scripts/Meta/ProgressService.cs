@@ -68,18 +68,23 @@ namespace ArmorRush.Meta
             return Mathf.RoundToInt((kill + win * _config.bossRewardMul) * bonus) - Mathf.RoundToInt((kill + win) * bonus);
         }
 
-        public int FinishRun(int level, int kills, bool won, bool boss = false)
+        /// <summary>What a run pays, without paying it.</summary>
+        public int RunReward(int level, int kills, bool won, bool boss = false)
         {
             float reward = kills * _config.coinsPerKill;
-
             if (won)
             {
                 float win = _config.winReward + _config.winRewardPerLevel * (level - 1);
                 reward += boss ? win * _config.bossRewardMul : win;
-                _save.Data.level = Math.Max(_save.Data.level, level + 1);
             }
 
-            int paid = Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus));
+            return Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus));
+        }
+
+        public int FinishRun(int level, int kills, bool won, bool boss = false)
+        {
+            int paid = RunReward(level, kills, won, boss);
+            if (won) _save.Data.level = Math.Max(_save.Data.level, level + 1);
             _save.Data.coins += paid;
             Commit();
             return paid;
@@ -155,11 +160,12 @@ namespace ArmorRush.Meta
             _config.dailyRewards[DailyGiftRules.DayIndex(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak,
                 _config.dailyRewards.Length)];
 
-        public bool TryClaimDaily()
+        /// <summary>Takes today's gift; a watched ad gives it twice.</summary>
+        public bool TryClaimDaily(int times = 1)
         {
             if (!CanClaimDaily) return false;
 
-            int reward = DailyReward;
+            int reward = DailyReward * times;
             _save.Data.dailyStreak = DailyGiftRules.StreakAfterClaim(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak);
             _save.Data.lastDailyDay = Today;
             _save.Data.coins += reward;
