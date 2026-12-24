@@ -36,7 +36,7 @@ namespace ArmorRush.EditorTools
                 AssetDatabase.CreateAsset(_font, path);
                 var characters = "";
                 for (char c = ' '; c <= '~'; c++) characters += c;
-                if (!_font.TryAddCharacters(characters, out string missing)) Debug.LogError($"No room in the font atlas for {missing}");
+                if (!_font.TryAddCharacters(characters, out string missing, true)) Debug.LogError($"No room in the font atlas for {missing}");
                 _font.atlasTexture.name = "Nunito-Black Wide Atlas";
                 _font.material.name = "Nunito-Black Wide Material";
                 AssetDatabase.AddObjectToAsset(_font.atlasTexture, _font);
@@ -64,7 +64,7 @@ namespace ArmorRush.EditorTools
         }
 
         /// <summary>The style depends on the stroke relative to the letters, so one material serves many sizes.</summary>
-        private static Material Style(float size, float stroke, string strokeColor, float shadow, string shadowColor)
+        public static Material Style(float size, float stroke, string strokeColor, float shadow, string shadowColor)
         {
             // In atlas pixels.
             float width = Mathf.Round(stroke * Sampling / size * 2f) / 2f;

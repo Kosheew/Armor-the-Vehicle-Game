@@ -13,6 +13,7 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text valueText;
         [SerializeField] private TMP_Text costText;
+        [SerializeField] private ProgressBar progress;
         [SerializeField] private Image progressFill;
         [SerializeField] private Button buyButton;
         [SerializeField] private GameObject costIcon;
@@ -20,11 +21,16 @@ namespace ArmorRush.UI
         [SerializeField] private Sprite maxedFill;
         [SerializeField] private Sprite lockedSprite;
         [SerializeField] private Sprite maxedSprite;
+        [SerializeField] private Material lockedStyle;
+        [SerializeField] private Material maxedStyle;
 
+        private const float CostSize = 54f;
+        private const float MaxedSize = 58f;
         private const float CelebrateTime = 0.32f;
         private static readonly Color TooExpensive = new Color(1f, 0.353f, 0.412f, 1f);
 
         private float _celebrate = 1f;
+        private Material _priceStyle;
 
         public UpgradeType Type => type;
         public RectTransform BuyRect => (RectTransform)buyButton.transform;
@@ -48,20 +54,23 @@ namespace ArmorRush.UI
             transform.localScale = Vector3.one;
         }
 
-        public void Refresh(ProgressService progress, GarageStats stats)
+        public void Refresh(ProgressService meta, GarageStats stats)
         {
-            bool maxed = progress.IsMaxed(type);
-            int level = progress.GetUpgradeLevel(type);
+            bool maxed = meta.IsMaxed(type);
+            int level = meta.GetUpgradeLevel(type);
 
             levelText.text = $"LV {level}";
             valueText.text = maxed
-                ? Format(progress.GetBonus(type), stats)
-                : $"{Format(progress.GetBonus(type), stats)} > {Format(progress.GetBonus(type, 1), stats)}";
-            progressFill.fillAmount = progress.GetUpgradeProgress(type);
+                ? Format(meta.GetBonus(type), stats)
+                : $"{Format(meta.GetBonus(type), stats)} > {Format(meta.GetBonus(type, 1), stats)}";
+            progress.Show(meta.GetUpgradeProgress(type));
             progressFill.sprite = maxed ? maxedFill : buyingFill;
-            bool affordable = !maxed && progress.Coins >= progress.GetUpgradeCost(type);
-            costText.text = maxed ? "MAX" : UIText.Number(progress.GetUpgradeCost(type));
+            bool affordable = !maxed && meta.Coins >= meta.GetUpgradeCost(type);
+            costText.text = maxed ? "MAX" : UIText.Number(meta.GetUpgradeCost(type));
+            costText.fontSize = maxed ? MaxedSize : CostSize;
             costText.color = maxed || affordable ? Color.white : TooExpensive;
+            if (_priceStyle == null) _priceStyle = costText.fontSharedMaterial;
+            costText.fontSharedMaterial = maxed ? maxedStyle : affordable ? _priceStyle : lockedStyle;
             costIcon.SetActive(!maxed);
             buyButton.interactable = affordable;
             buyButton.spriteState = new SpriteState { disabledSprite = maxed ? maxedSprite : lockedSprite };

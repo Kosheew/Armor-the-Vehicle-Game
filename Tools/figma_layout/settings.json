@@ -1,0 +1,11 @@
+{"nodes":[
+{"name": "popup_1200", "parent": -1, "kind": "image", "x": 36, "y": 600, "w": 1108, "h": 1240, "alpha": 1, "sprite": "ui_popup_1200"},
+{"name": "hazard", "parent": -1, "kind": "image", "x": 180, "y": 1718, "w": 820, "h": 24, "alpha": 1, "sprite": "ui_hazard"},
+{"name": "ribbon", "parent": -1, "kind": "image", "x": 162, "y": 540, "w": 856, "h": 210, "alpha": 1, "sprite": "ui_ribbon"},
+{"name": "title", "parent": -1, "kind": "text", "x": 309.5, "y": 557.8, "w": 560, "h": 131, "alpha": 1, "text": "SETTINGS", "size": 96, "color": "ffffff", "align": "CENTER", "stroke": 8, "strokeColor": "6e2600", "shadow": 8, "shadowColor": "6e2600"},
+{"name": "close", "parent": -1, "kind": "image", "x": 968, "y": 479, "w": 166, "h": 166, "alpha": 1, "sprite": "ui_close"},
+{"name": "privacy", "parent": -1, "kind": "node", "x": 214, "y": 1420, "w": 750, "h": 186, "alpha": 1},
+{"name": "btn_steel_170", "parent": 5, "kind": "image", "x": 196, "y": 1420, "w": 786, "h": 212, "alpha": 1, "sprite": "ui_btn_steel_170"},
+{"name": "PRIVACY POLICY", "parent": 5, "kind": "text", "x": 370, "y": 1467.5, "w": 438, "h": 71, "alpha": 1, "text": "PRIVACY POLICY", "size": 52, "color": "ffffff", "align": "CENTER", "stroke": 7, "strokeColor": "1c2240", "shadow": 4, "shadowColor": "1c2240"},
+{"name": "version", "parent": -1, "kind": "text", "x": 0, "y": 1640, "w": 1179, "h": 49, "alpha": 1, "text": "Version 1.0.0", "size": 36, "color": "c9c4d8", "align": "CENTER", "stroke": 3, "strokeColor": "0b0e1c", "shadow": 3, "shadowColor": "0b0e1c"}
+]}

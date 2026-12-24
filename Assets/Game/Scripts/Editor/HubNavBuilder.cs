@@ -14,7 +14,7 @@ namespace ArmorRush.EditorTools
         public static HubNav Build(MainMenuScreen menu, Transform parent)
         {
             var root = UIKit.Stretch("HubNav", parent);
-            root.gameObject.AddComponent<FrameArea>();
+            root.gameObject.AddComponent<SafeArea>();
             var nav = root.gameObject.AddComponent<HubNav>();
             var s = FigmaScreen.Build("menu", root, node =>
                 node.name == "win chest" || node.name == "play" || node.name == "nav bar" ? UIKit.Pin.Bottom : UIKit.Pin.Top);

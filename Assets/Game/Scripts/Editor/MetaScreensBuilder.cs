@@ -13,7 +13,7 @@ namespace ArmorRush.EditorTools
     /// </summary>
     internal static class MetaScreensBuilder
     {
-        public static MetaUI Build(Transform canvas, MainMenuScreen menu, HubNav nav)
+        public static MetaUI Build(Transform canvas, HubNav nav)
         {
             var root = UIKit.Stretch("Hub", canvas);
             var hub = root.gameObject.AddComponent<MetaUI>();

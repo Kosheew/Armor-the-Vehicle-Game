@@ -77,7 +77,7 @@ namespace ArmorRush.UI
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
             dailyGift.Bind(_progress, ClaimDaily, CloseDaily);
             outOfArmor.Bind(_session.Revive, Retry, GoHome);
-            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, _ftue);
+            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, PlayFromGarage, _ftue);
 
             _session.StateChanged += Show;
             _session.RewardChanged += RefreshResult;
@@ -282,6 +282,20 @@ namespace ArmorRush.UI
                 _camera.Cut(CameraShot.Arrival);
                 _camera.MoveTo(CameraShot.Menu, ArrivalTime);
                 if (bought) ApplyUpgrades();
+            });
+        }
+
+        private void PlayFromGarage()
+        {
+            if (IsBusy) return;
+
+            door.Run(_sound, _vibration, () =>
+            {
+                garage.Hide();
+                _camera.Cut(CameraShot.Menu);
+                if (garage.BoughtSomething) ApplyUpgrades();
+                _flow.ForceSetState<EnterLevelFlowState>();
+                StartRun();
             });
         }
 

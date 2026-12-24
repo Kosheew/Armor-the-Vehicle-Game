@@ -1,0 +1,10 @@
+{"nodes":[
+{"name": "boss health", "parent": -1, "kind": "node", "x": 50, "y": 366, "w": 1059, "h": 170, "alpha": 1},
+{"name": "track_100", "parent": 0, "kind": "image", "x": 170, "y": 400, "w": 939, "h": 100, "alpha": 1, "sprite": "ui_track_100"},
+{"name": "fill_red_86", "parent": 0, "kind": "image", "x": 177, "y": 407, "w": 574, "h": 86, "alpha": 1, "sprite": "ui_fill_red_86"},
+{"name": "art skull", "parent": 0, "kind": "art", "x": 50, "y": 366, "w": 170, "h": 170, "alpha": 1, "sprite": "skull"},
+{"name": "boss name", "parent": 0, "kind": "text", "x": 170, "y": 330, "w": 939, "h": 77, "alpha": 1, "text": "BRUTE", "size": 56, "color": "ff5a68", "align": "CENTER", "stroke": 5, "strokeColor": "0b0e1c", "shadow": 5, "shadowColor": "0b0e1c"},
+{"name": "boss banner", "parent": -1, "kind": "node", "x": 209.5, "y": 640, "w": 760.0, "h": 184, "alpha": 1},
+{"name": "ribbon", "parent": 5, "kind": "image", "x": 192, "y": 640, "w": 796, "h": 210, "alpha": 1, "sprite": "ui_ribbon"},
+{"name": "boss title", "parent": 5, "kind": "text", "x": 339.5, "y": 641, "w": 500, "h": 164, "alpha": 1, "text": "BOSS!", "size": 120, "color": "ffffff", "align": "CENTER", "stroke": 8, "strokeColor": "6e2600", "shadow": 10, "shadowColor": "6e2600"}
+]}

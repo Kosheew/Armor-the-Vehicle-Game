@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace ArmorRush.EditorTools
 {
     /// <summary>
-    /// Builds a screen from a layout exported by Tools/figma_layout/export.mjs: the same boxes, texts and sprites as in the
+    /// Builds a screen from a layout exported by Tools/figma_layout (plates.py or export.mjs): the same boxes, texts and sprites as in the
     /// Figma frame. A builder then finds the parts by their Figma names and binds the components.
     /// </summary>
     internal sealed class FigmaScreen
@@ -79,6 +79,9 @@ namespace ArmorRush.EditorTools
 
         public static void Fit(TMP_Text label)
         {
+            // A line needs more height than the Figma box gives, or the text would shrink to fit it.
+            var rect = label.rectTransform;
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, Mathf.Max(rect.sizeDelta.y, label.fontSize * 1.5f));
             label.fontSizeMax = label.fontSize;
             label.fontSizeMin = label.fontSize * 0.5f;
             label.enableAutoSizing = true;
@@ -107,35 +110,50 @@ namespace ArmorRush.EditorTools
         {
             var rect = Rect(fill);
             float full = Rect(track).sizeDelta.x - 2f * (Node(fill).x - Node(track).x);
-            var image = Image(fill);
-            Slice(image, new Vector4(Mathf.Floor(rect.sizeDelta.y / 2f), 0, Mathf.Floor(rect.sizeDelta.y / 2f), 0));
-            // It grows to the right from its left end.
-            rect.anchoredPosition -= new Vector2(rect.sizeDelta.x / 2f, 0f);
-            rect.pivot = new Vector2(0f, 0.5f);
+            if (Image(fill).type == UnityEngine.UI.Image.Type.Sliced) return Bar(Rect(track), rect, full);
+
+            // A whole picture of the fill: its round ends stay, and the light on it stretches along.
+            float end = Mathf.Floor(rect.sizeDelta.y / 2f);
+            Slice(Image(fill), new Vector4(end, 0f, end, 0f));
             foreach (RectTransform child in rect)
             {
                 child.anchorMin = new Vector2(0f, child.anchorMin.y);
+                child.anchorMax = new Vector2(1f, child.anchorMax.y);
                 child.offsetMin = new Vector2(8f, child.offsetMin.y);
                 child.offsetMax = new Vector2(-8f, child.offsetMax.y);
             }
 
-            var bar = Rect(track).gameObject.AddComponent<ProgressBar>();
-            UIKit.Set(bar, "fill", rect);
-            UIKit.Set(bar, "full", full);
+            var bar = Bar(Rect(track), rect, full);
             UIKit.Set(bar, "least", rect.sizeDelta.y);
             return bar;
         }
 
         public static void Slice(Image image, Vector4 border)
         {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(image.sprite));
-            if (importer.spriteBorder != border)
-            {
-                importer.spriteBorder = border;
-                importer.SaveAndReimport();
-            }
-
+            SetBorder(AssetDatabase.GetAssetPath(image.sprite), border);
             image.type = UnityEngine.UI.Image.Type.Sliced;
+        }
+
+        private static void SetBorder(string path, Vector4 border)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.spriteBorder == border) return;
+
+            importer.spriteBorder = border;
+            importer.SaveAndReimport();
+        }
+
+        public static ProgressBar Bar(RectTransform track, RectTransform fill, float full)
+        {
+            // It grows to the right from its left end.
+            fill.anchoredPosition -= new Vector2(fill.sizeDelta.x / 2f, 0f);
+            fill.pivot = new Vector2(0f, 0.5f);
+
+            var bar = track.gameObject.AddComponent<ProgressBar>();
+            UIKit.Set(bar, "fill", fill);
+            UIKit.Set(bar, "full", full);
+            UIKit.Set(bar, "least", fill.GetComponent<Image>().sprite.rect.width);
+            return bar;
         }
 
         /// <summary>Another part of the same look: the copy keeps every style and only gets a new place.</summary>
@@ -146,7 +164,17 @@ namespace ArmorRush.EditorTools
             return copy;
         }
 
-        public static Sprite Skin(string name) => Import($"{Skins}/{name}.png", 2048);
+        /// <summary>A plate from Figma. The wide ones of plates.py ("ui_") are cut to their two ends and stretch from the middle.</summary>
+        public static Sprite Skin(string name)
+        {
+            string path = $"{Skins}/{name}.png";
+            var sprite = Import(path, 2048);
+            if (!name.StartsWith("ui_")) return sprite;
+
+            float end = Mathf.Floor((sprite.rect.width - 2f) / 2f);
+            SetBorder(path, new Vector4(end, 0f, end, 0f));
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
 
         public static Sprite Icon(string name)
         {
@@ -199,7 +227,8 @@ namespace ArmorRush.EditorTools
                     Picture(rect, Icon(node.sprite), Color.white, node.alpha).preserveAspect = true;
                     break;
                 case "image":
-                    Picture(rect, Skin(node.sprite), Color.white, node.alpha);
+                    var skin = Picture(rect, Skin(node.sprite), Color.white, node.alpha);
+                    if (node.sprite.StartsWith("ui_") && skin.sprite.rect.width < node.w - 1f) skin.type = UnityEngine.UI.Image.Type.Sliced;
                     break;
                 case "color":
                     Picture(rect, null, UIKit.Hex(node.color), node.alpha);

@@ -15,8 +15,8 @@ namespace ArmorRush.EditorTools
         {
             var rect = UIKit.Stretch(name, parent);
             var view = rect.gameObject.AddComponent<T>();
-            var safe = UIKit.Stretch("FrameArea", rect);
-            safe.gameObject.AddComponent<FrameArea>();
+            var safe = UIKit.Stretch("SafeArea", rect);
+            safe.gameObject.AddComponent<SafeArea>();
             panel = UIKit.Stretch("Panel", safe);
             if (popup) UIKit.Set(view, "popPanel", panel);
             rect.gameObject.SetActive(false);
