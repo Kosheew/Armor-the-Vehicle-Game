@@ -571,75 +571,105 @@ def coins():
     coin_disc((-0.45, 0.35, 1.75), 0.7, (0, -18, 0))
 
 
-# body, lid, trim (corners and rims), lock plate. Proportions and 3/4 view follow the approved FLUX sample.
+# Reward chest after the approved first sample (Tools/figma_ui/art_flux): squat box, fat frame with heavy corner
+# caps, wide arcs at both ends of the lid, inset panels, hasp lock, a few big bolts, a hazard strip. Glossy toy
+# plastic in the car's colours, gear on the lock. Variants differ only in colour and roundness.
+# panels, frame, corner caps, lock, bevel
 CHESTS = {
-    'A': (RED, RED, BLUE, YELLOW),      # red crate with a blue bumper kit, like the car
-    'B': (RED, BLUE, YELLOW, YELLOW),   # blue lid, yellow hoops
-    'C': (RED, RED, YELLOW, BLUE),      # yellow trim, blue lock plate
-    'blue': (BLUE, BLUE, YELLOW, RED),
-    'gold': ('FCC00B', 'FCC00B', RED, BLUE),
-    'red': (RED, RED, BLUE, YELLOW),
+    'A': (RED, BLUE, BLUE, YELLOW, 0.09),
+    'B': (ORANGE, BLUE, BLUE, YELLOW, 0.11),
+    'C': (RED, BLUE, YELLOW, YELLOW, 0.14),
+    'blue': ('14ADF9', '2552C8', '2552C8', YELLOW, 0.11),
+    'gold': ('FCC00B', 'D8261C', 'D8261C', BLUE, 0.11),
 }
+CHESTS['red'] = CHESTS['A']
+HX, HY, H, R = 1.25, 0.95, 1.18, 0.98  # half width, half depth, seam height, lid radius
+
+
+def bolt_head(x, y, z, colour):
+    return ball(0.095, mat(colour, 0.16, 0.2), (x, y, z), (1, 1, 1))
 
 
 def chest_body(look):
-    body, _, trim, plate_c = CHESTS[look]
-    paint, metal = mat(body, 0.22), mat(trim, 0.2, 0.15)
-    box((2.3, 1.8, 1.45), paint, (0, 0, 0.8), bevel=0.24)
-    box((2.46, 1.96, 0.3), metal, (0, 0, 0.17), bevel=0.14)
-    box((2.46, 1.96, 0.26), metal, (0, 0, 1.45), bevel=0.12)
-    for x in (-1.06, 1.06):
-        for y in (-0.82, 0.82):
-            box((0.36, 0.34, 1.45), metal, (x, y, 0.8), bevel=0.15)
-    if look == 'B':
-        for x in (-0.62, 0.62):
-            box((0.26, 1.9, 1.3), metal, (x, 0, 0.8), bevel=0.1)
-    for x in (-1.06, 1.06):
-        for z in (0.48, 1.1):
-            rivet(x, -1.0, z, 0.1, mat(WHITE if trim == YELLOW else YELLOW, 0.18, 0.2))
-    # the lock: a chunky plate with the coin's gear
-    cyl(0.56, 0.26, mat(plate_c, 0.2, 0.3), (0, -0.96, 1.0), (90, 0, 0), 48, 0.1)
-    torus(0.52, 0.075, mat(shade(plate_c, -0.28), 0.2, 0.3), (0, -1.1, 1.0))
-    for o in gear_emblem(0.38, -1.12, WHITE if plate_c != YELLOW else 'F2A900', INK):
-        o.location.z += 1.0
+    panel, frame_c, cap_c, lock_c, bv = CHESTS[look]
+    paint, metal, cap = mat(panel, 0.2), mat(frame_c, 0.18, 0.1), mat(cap_c, 0.18, 0.1)
+    bolt_c = YELLOW if cap_c != YELLOW else WHITE
+    box((2 * HX - 0.2, 2 * HY - 0.2, H - 0.1), paint, (0, 0, H / 2), bevel=bv)
+    for z, h in ((0.17, 0.26), (H - 0.13, 0.26)):
+        for y in (-HY + 0.09, HY - 0.09):
+            box((2 * HX - 0.2, 0.2, h), metal, (0, y, z), bevel=bv * 0.7)
+        for x in (-HX + 0.09, HX - 0.09):
+            box((0.2, 2 * HY - 0.2, h), metal, (x, 0, z), bevel=bv * 0.7)
+    for x in (-HX + 0.19, HX - 0.19):
+        for y in (-HY + 0.19, HY - 0.19):
+            sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
+            box((0.38, 0.38, H - 0.02), metal, (x, y, H / 2), bevel=bv)
+            box((0.52, 0.52, 0.42), cap, (x + 0.03 * sx, y + 0.03 * sy, 0.2), bevel=bv * 1.2)
+            for bx, by, z in ((x, y + 0.29 * sy, 0.21), (x + 0.29 * sx, y, 0.21), (x, y + 0.19 * sy, H - 0.14)):
+                bolt_head(bx, by, z, bolt_c)
+    for x in (-0.6, 0.6):
+        bolt_head(x, -HY - 0.01, 0.19, bolt_c)
+    # hazard strip low on both side panels
+    for side in (-1, 1):
+        x = side * (HX - 0.085)
+        box((0.03, 1.1, 0.28), mat(YELLOW, 0.3), (x, 0, 0.45), bevel=0.01)
+        for i in range(4):
+            u = -0.52 + i * 0.28
+            prism([(u, -0.14), (u + 0.13, -0.14), (u + 0.27, 0.14), (u + 0.14, 0.14)], 0.02, mat(INK, 0.4),
+                  (x + side * 0.02, 0, 0.45), (0, 0, 90), bevel=0.0)
+    # hasp plate hanging from the seam, with the coin's gear
+    pts = [(-0.42, 0.34), (0.42, 0.34), (0.42, -0.26), (0.0, -0.56), (-0.42, -0.26)]
+    prism(pts, 0.2, mat(lock_c, 0.16, 0.2), (0, -HY - 0.08, H - 0.3), bevel=0.07)
+    for o in gear_emblem(0.46, -HY - 0.23, WHITE if lock_c != YELLOW else 'E98A00', INK):
+        o.location.z += H - 0.34
+
+
+def arc_points(r, inner=0.0, n=32):
+    """Half disc (or half ring) in (depth, height), standing on the seam."""
+    outer = [(r, 0.0)] + [(r * math.cos(math.pi * i / n), 0.1 + (r - 0.1) * math.sin(math.pi * i / n)) for i in range(n + 1)] + [(-r, 0.0)]
+    if not inner:
+        return outer
+    return outer + [(-x, z) for x, z in arc_points(inner, 0.0, n)]
 
 
 def chest_lid(look):
-    """Lid parts with the hinge at the origin of the returned empty."""
-    _, lid_c, trim, _ = CHESTS[look]
+    """Lid parts with the hinge (back edge of the seam) at the origin of the returned empty."""
+    panel, frame_c, cap_c, lock_c, bv = CHESTS[look]
+    metal = mat(frame_c, 0.18, 0.1)
+    bolt_c = YELLOW if cap_c != YELLOW else WHITE
     e = bpy.data.objects.new('lid', None)
     bpy.context.collection.objects.link(e)
-    metal = mat(trim, 0.2, 0.15)
-
-    def half(r, width, m, x):
-        n = 32
-        pts = [(r * math.cos(math.pi * i / n), r * 0.92 * math.sin(math.pi * i / n)) for i in range(n + 1)]
-        o = prism(pts, width, m, (x, -0.9, 0), (0, 0, 90), bevel=0.09)
-        o.parent = e
-    half(0.9, 2.3, mat(lid_c, 0.2), 0)
-    for x in (-1.06, 1.06):
-        half(1.0, 0.36, metal, x)
-    if look in ('B', 'gold'):
-        for x in (-0.62, 0.62):
-            half(0.95, 0.26, metal, x)
-    elif look == 'C':
-        half(0.95, 0.56, mat(BLUE, 0.2), 0)
-    for p in (box((2.46, 1.96, 0.2), metal, (0, -0.9, 0.04), bevel=0.09),
-              box((0.46, 0.22, 0.42), mat(CHESTS[look][3], 0.2, 0.3), (0, -1.88, 0.1), bevel=0.11)):
+    parts = [prism(arc_points(R - 0.1), 2 * HX - 0.16, mat(panel, 0.2), (0, -HY, 0), (0, 0, 90), bevel=bv)]
+    for x in (-HX + 0.24, HX - 0.24):
+        parts.append(prism(arc_points(R + 0.01, 0.66), 0.48, metal, (x, -HY, 0), (0, 0, 90), bevel=bv * 0.8))
+    for y in (-2 * HY + 0.09, -0.09):
+        parts.append(box((2 * HX - 0.3, 0.2, 0.22), metal, (0, y, 0.12), bevel=bv * 0.7))
+    for x in (-0.6, 0.6):
+        for a in (32, 58, 90):
+            r = math.radians(a)
+            parts.append(bolt_head(x, -HY - (R - 0.1) * math.cos(r), 0.1 + (R - 0.2) * math.sin(r), bolt_c))
+    for x in (-HX + 0.24, HX - 0.24):
+        parts.append(bolt_head(x, -2 * HY - 0.03, 0.14, bolt_c))
+        parts.append(bolt_head(x, -HY, R + 0.01, bolt_c))
+    parts.append(box((0.62, 0.2, 0.36), mat(lock_c, 0.16, 0.2), (0, -2 * HY - 0.08, 0.2), bevel=0.08))
+    parts.append(box((0.4, 0.1, 0.1), mat(shade(lock_c, -0.3), 0.2, 0.3), (0, -2 * HY - 0.18, 0.22), bevel=0.04))
+    parts.append(box((2 * HX - 0.5, 2 * HY - 0.4, 0.08), mat(shade(panel, -0.35), 0.4), (0, -HY, -0.01), bevel=0.03))
+    for p in parts:
         p.parent = e
     return e
 
 
-def chest(look='A', opened=False, part=None):
+def chest(look='red', opened=False, part=None):
+    seam = H + 0.02
     if part in (None, 'body'):
         chest_body(look)
     if opened and part in (None, 'coins'):
-        box((2.0, 1.5, 0.1), mat('FFF2A0', 0.5, 0, 2.5), (0, 0, 1.56), bevel=0.03)
-        for i, (x, y, z) in enumerate(((-0.6, -0.35, 1.7), (-0.15, 0.1, 1.95), (0.3, -0.3, 1.82), (0.68, 0.05, 1.74), (0.05, 0.35, 2.1))):
-            coin_disc((x, y, z), 0.42, (-25, -30 + i * 17, 0))
+        box((2 * HX - 0.5, 2 * HY - 0.5, 0.1), mat('FFF2A0', 0.5, 0, 2.5), (0, 0, seam - 0.03), bevel=0.04)
+        for i, (x, y, z) in enumerate(((-0.66, -0.3, 0.2), (-0.18, 0.12, 0.48), (0.32, -0.28, 0.34), (0.74, 0.08, 0.24), (0.05, 0.36, 0.62))):
+            coin_disc((x, y, seam + z), 0.44, (-25, -30 + i * 17, 0))
     if part in (None, 'lid'):
         lid = chest_lid(look)
-        lid.location = (0, 0.9, 1.58)
+        lid.location = (0, HY, seam)
         if opened:
             lid.rotation_euler = (math.radians(-105), 0, 0)
 
@@ -825,8 +855,8 @@ def zombie():
 
 # name: (builder, turn around Z, camera pitch, size in px)
 T, P = -16, 14
-HERO = os.environ.get('CHEST', 'A')  # the reward chest variant used on the screens
-CV = (34, 24)  # chest camera: turn, pitch
+HERO = 'red'  # the reward chest on the screens
+CV = (28, 23)  # chest camera: turn, pitch
 
 ITEMS = {name: (fn, turn, pitch, px) for name, fn, turn, pitch, px in (
     ('coin', lambda: coin_disc((0, 0, 0)), -22, 8, 384), ('coins', coins, T, 18, 640),
