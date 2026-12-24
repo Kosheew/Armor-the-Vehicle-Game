@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d564d05e20344606b0e78131afde805, type: 3}
+  m_Name: BiomeCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeCatalog
+  biomes:
+  - {fileID: 11400000, guid: e6208612f302f4aee8cadf61f0f780f9, type: 2}
+  - {fileID: 11400000, guid: 28d5b61ac7e604f9e964936581eb7066, type: 2}
+  - {fileID: 11400000, guid: 6abb65fa8b5a54414885bc6c562cf72f, type: 2}
+  - {fileID: 11400000, guid: 441c0e5c6665d4fac9c2be04f1fd48df, type: 2}
+  - {fileID: 11400000, guid: cac7b12a2419c4eb9b75b35d6f76ec9f, type: 2}

@@ -17,183 +17,141 @@ MonoBehaviour:
   - startTime: 0
     duration: 0
     kind: 0
-    count: 4
+    count: 6
     interval: 0
     paceStart: 1
     paceEnd: 1
-    minDistance: 62
-    maxDistance: 67
-    distanceStep: 13
+    minDistance: 44
+    maxDistance: 47
+    distanceStep: 9
     lane: 0
     spread: 1
     pairChance: 0
     pairFromProgress: 0.5
   - startTime: 0
-    duration: 20
+    duration: 17
     kind: 0
     count: 0
-    interval: 7.75
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
+    interval: 1.4994516
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
     distanceStep: 0
     lane: 0
     spread: 1
     pairChance: 0
     pairFromProgress: 0.5
-  - startTime: 20
+  - startTime: 21
     duration: 0
     kind: 0
     count: 0
-    interval: 10.85
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
+    interval: 2.8625894
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
     distanceStep: 0
     lane: 0
     spread: 1
     pairChance: 0
     pairFromProgress: 0.5
-  - startTime: 0
-    duration: 20
+  - startTime: 2
+    duration: 15
     kind: 1
     count: 0
-    interval: 10.35
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
+    interval: 3.748629
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
     distanceStep: 0
     lane: 0
     spread: 1
     pairChance: 0
     pairFromProgress: 0.5
-  - startTime: 20
+  - startTime: 4
+    duration: 13
+    kind: 3
+    count: 0
+    interval: 6.8156896
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 6
+    duration: 11
+    kind: 5
+    count: 0
+    interval: 6.1341205
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 23
     duration: 0
     kind: 1
     count: 0
-    interval: 14.5
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
+    interval: 7.497258
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
     distanceStep: 0
     lane: 0
     spread: 1
     pairChance: 0
     pairFromProgress: 0.5
-  - startTime: 0
-    duration: 20
-    kind: 2
-    count: 0
-    interval: 12.45
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
-    pairChance: 0
-    pairFromProgress: 0.5
-  - startTime: 20
+  - startTime: 5
     duration: 0
-    kind: 2
-    count: 0
-    interval: 17.4
+    kind: 7
+    count: 5
+    interval: 0
     paceStart: 1
     paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
+    minDistance: 90
+    maxDistance: 92.6
+    distanceStep: 2.6
     lane: 0
-    spread: 1
+    spread: 0.5
     pairChance: 0
     pairFromProgress: 0.5
-  - startTime: 0
-    duration: 20
-    kind: 3
-    count: 0
-    interval: 25.9
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
-    pairChance: 0
-    pairFromProgress: 0.5
-  - startTime: 20
+  - startTime: 10
     duration: 0
-    kind: 3
-    count: 0
-    interval: 36.25
+    kind: 0
+    count: 6
+    interval: 0
     paceStart: 1
     paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
+    minDistance: 70
+    maxDistance: 73
+    distanceStep: 4.2
+    lane: -0.45
+    spread: 0.08
     pairChance: 0
     pairFromProgress: 0.5
-  - startTime: 0
-    duration: 20
-    kind: 4
-    count: 0
-    interval: 20.7
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
-    pairChance: 0
-    pairFromProgress: 0.5
-  - startTime: 22
+  - startTime: 14.5
     duration: 0
-    kind: 4
-    count: 1
-    interval: 2
+    kind: 7
+    count: 5
+    interval: 0
     paceStart: 1
     paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
-    pairChance: 0
-    pairFromProgress: 0.5
-  - startTime: 0
-    duration: 20
-    kind: 5
-    count: 0
-    interval: 20.7
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
-    pairChance: 0
-    pairFromProgress: 0.5
-  - startTime: 26
-    duration: 0
-    kind: 5
-    count: 1
-    interval: 2
-    paceStart: 1
-    paceEnd: 1
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
-    lane: 0
-    spread: 1
+    minDistance: 90
+    maxDistance: 92.6
+    distanceStep: 2.6
+    lane: 0.45
+    spread: 0.5
     pairChance: 0
     pairFromProgress: 0.5
   hasBoss: 1

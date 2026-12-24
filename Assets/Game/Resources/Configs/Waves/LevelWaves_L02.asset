@@ -17,41 +17,125 @@ MonoBehaviour:
   - startTime: 0
     duration: 0
     kind: 0
-    count: 3
+    count: 4
     interval: 0
     paceStart: 1
     paceEnd: 1
-    minDistance: 60
-    maxDistance: 64
-    distanceStep: 12
-    lane: 0
-    spread: 0.6
-    pairChance: 0
-    pairFromProgress: 0.5
-  - startTime: 0
-    duration: 0
-    kind: 0
-    count: 0
-    interval: 3.35
-    paceStart: 1.2
-    paceEnd: 0.85
-    minDistance: 92
-    maxDistance: 112
-    distanceStep: 0
+    minDistance: 44
+    maxDistance: 47
+    distanceStep: 9
     lane: 0
     spread: 1
     pairChance: 0
     pairFromProgress: 0.5
   - startTime: 0
     duration: 0
+    kind: 0
+    count: 0
+    interval: 3.0526316
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
+    distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 1.5
+    duration: 0
     kind: 1
     count: 0
-    interval: 5.55
-    paceStart: 1.2
-    paceEnd: 0.85
-    minDistance: 92
-    maxDistance: 112
+    interval: 5.7894735
+    paceStart: 1.1
+    paceEnd: 0.8
+    minDistance: 82
+    maxDistance: 96
     distanceStep: 0
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 3.5
+    duration: 0
+    kind: 0
+    count: 3
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 72
+    maxDistance: 74.4
+    distanceStep: 2.4
+    lane: 0.45
+    spread: 0.45
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 7.5
+    duration: 0
+    kind: 1
+    count: 3
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 72
+    maxDistance: 74.4
+    distanceStep: 2.4
+    lane: -0.45
+    spread: 0.45
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 11.5
+    duration: 0
+    kind: 0
+    count: 3
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 74
+    maxDistance: 74.8
+    distanceStep: 0.8
+    lane: 0
+    spread: 0.95
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 16
+    duration: 0
+    kind: 1
+    count: 4
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 70
+    maxDistance: 73
+    distanceStep: 4.2
+    lane: 0
+    spread: 0.08
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 21
+    duration: 0
+    kind: 0
+    count: 4
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 66
+    maxDistance: 67.1
+    distanceStep: 1.1
+    lane: 0
+    spread: 1
+    pairChance: 0
+    pairFromProgress: 0.5
+  - startTime: 22.5
+    duration: 0
+    kind: 0
+    count: 4
+    interval: 0
+    paceStart: 1
+    paceEnd: 1
+    minDistance: 66
+    maxDistance: 67.1
+    distanceStep: 1.1
     lane: 0
     spread: 1
     pairChance: 0
@@ -61,4 +145,4 @@ MonoBehaviour:
   bossHpMul: 1
   gates:
   - startTime: 4
-    duration: 9
+    duration: 6

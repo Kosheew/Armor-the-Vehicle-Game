@@ -1,3 +1,4 @@
+using System;
 using ArmorRush.Core;
 using UnityEngine;
 using Zenject;
@@ -8,6 +9,13 @@ namespace ArmorRush.Gameplay
     {
         private GameSettings _gameSettings;
         private Vector3 _startPosition;
+        private int _movedAt = -10;
+
+        /// <summary>The road jumped back by <see cref="GameSettings.OffsetGround"/>: what is ahead must be laid out again.</summary>
+        public event Action Wrapped;
+
+        /// <summary>The car is driving: the road moved in this frame or the last one.</summary>
+        public bool IsMoving => Time.frameCount - _movedAt <= 1;
 
         [Inject]
         public void Construct(GameSettings gameSettings)
@@ -21,12 +29,14 @@ namespace ArmorRush.Gameplay
         /// <summary>Scrolls the road at a share of the driving speed.</summary>
         public void Drive(float throttle)
         {
+            _movedAt = Time.frameCount;
             transform.position += Vector3.back * (_gameSettings.SpeedGround * throttle * Time.deltaTime);
 
             // Keep the overshoot, otherwise the road visibly stutters on every wrap.
             if (_startPosition.z - transform.position.z >= _gameSettings.OffsetGround)
             {
                 transform.position += Vector3.forward * _gameSettings.OffsetGround;
+                Wrapped?.Invoke();
             }
         }
     }

@@ -26,6 +26,7 @@ namespace ArmorRush.Installers
         {
             Container.Bind<MetaConfig>().FromMethod(_ => AssetsLoader.Get<MetaConfig>(nameof(MetaConfig))).AsSingle();
             Container.Bind<WaveCatalog>().FromMethod(_ => AssetsLoader.Get<WaveCatalog>(nameof(WaveCatalog))).AsSingle();
+            Container.Bind<BiomeCatalog>().FromMethod(_ => AssetsLoader.Get<BiomeCatalog>(nameof(BiomeCatalog))).AsSingle();
             Container.Bind<SoundConfig>().FromMethod(_ => AssetsLoader.Get<SoundConfig>(nameof(SoundConfig))).AsSingle();
             Container.Bind<PerkCatalog>().FromMethod(_ => AssetsLoader.Get<PerkCatalog>(nameof(PerkCatalog))).AsSingle();
 

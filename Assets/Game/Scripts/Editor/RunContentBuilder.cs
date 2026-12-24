@@ -39,6 +39,8 @@ namespace ArmorRush.EditorTools
             var scene = EditorSceneManager.GetActiveScene();
             if (scene.path != ScenePath) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
+            ConfigBuilder.FillWaves();
+            BiomeBuilder.Build(scene);
             BakeCorpses();
             AddPool(PoolKeys.Corpse, 14, BuildCorpse());
             AddRecoil();

@@ -10,8 +10,8 @@ namespace ArmorRush.Tests
     public class WaveCatalogTests
     {
         private const string CatalogPath = "Assets/Game/Resources/Configs/WaveCatalog.asset";
-        private static readonly int[] BossLevels = { 5, 10, 15, 20, 25, 30 };
-        private static readonly float[] BossHpMuls = { 1f, 1f, 1.4f, 1.5f, 1.6f, 1.7f };
+        private static readonly int[] BossLevels = { 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 };
+        private static readonly float[] BossHpMuls = { 1f, 1f, 1.4f, 1.5f, 1.6f, 1.7f, 1.8f, 1.9f, 2f, 2.1f };
 
         private WaveCatalog _real;
 
@@ -23,10 +23,15 @@ namespace ArmorRush.Tests
         }
 
         [Test]
-        public void Get_LevelWithoutOwnAsset_UsesNearestLowerLevel()
+        public void FirstFiftyLevels_HaveTheirOwnWavesAndStartAtOnce()
         {
-            Assert.AreEqual(8, _real.Get(9).Level);
-            Assert.AreEqual(12, _real.Get(14).Level);
+            for (int level = 1; level <= 50; level++)
+            {
+                var waves = _real.Get(level);
+                Assert.AreEqual(level, waves.Level);
+                Assert.AreEqual(0f, waves.Waves[0].startTime, "L" + level);
+                Assert.LessOrEqual(waves.Waves[0].minDistance, 50f, "L" + level + " somebody near in the first second");
+            }
         }
 
         [Test]
@@ -34,7 +39,7 @@ namespace ArmorRush.Tests
         {
             int last = 0;
             foreach (var l in _real.Levels) last = Mathf.Max(last, l.Level);
-            Assert.AreEqual(last, _real.Get(31).Level);
+            Assert.AreEqual(last, _real.Get(last + 1).Level);
             Assert.AreEqual(last, _real.Get(500).Level);
         }
 

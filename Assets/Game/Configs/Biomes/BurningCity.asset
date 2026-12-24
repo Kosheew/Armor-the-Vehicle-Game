@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f1082d5c7b824646bc6806cfd7685c5, type: 3}
+  m_Name: BurningCity
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
+  title: Burning City
+  rule: 4
+  music: 19
+  tiles:
+  - {fileID: 4300000, guid: 6bd4cbc7081b0461f860ee146eba28b7, type: 2}
+  - {fileID: 4300000, guid: 4c2b64363ee4f444db8762ecb2b6f0bc, type: 2}
+  - {fileID: 4300000, guid: 72937897f2a314430a5591de47df2d36, type: 2}
+  - {fileID: 4300000, guid: bddd684436c774bb6a23c1ac6bfb31dc, type: 2}
+  materials:
+  - {fileID: 2100000, guid: aa0418a76d5e84004a72cac849764e60, type: 2}
+  - {fileID: 2100000, guid: 623c25b019c6d4ebeb6631ef1c8b30d6, type: 2}
+  - {fileID: 2100000, guid: 790d98bad8a774bde9ae81e093d62649, type: 2}
+  haze: {r: 0.5411765, g: 0.22745098, b: 0.20392157, a: 1}
+  hazeStart: 55
+  hazeEnd: 185
+  ambientSky: {r: 0.65882355, g: 0.3764706, b: 0.41568628, a: 1}
+  ambientSide: {r: 0.54901963, g: 0.2901961, b: 0.2901961, a: 1}
+  ambientGround: {r: 0.3529412, g: 0.18431373, b: 0.21176471, a: 1}
+  sun: {r: 1, g: 0.69803923, b: 0.47843137, a: 1}
+  sunPower: 1.7
+  sunAngles: {x: 32, y: -30, z: 0}
+  dust: {r: 0.54901963, g: 0.41568628, b: 0.41568628, a: 1}

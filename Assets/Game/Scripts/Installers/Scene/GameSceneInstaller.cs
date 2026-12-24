@@ -39,6 +39,10 @@ namespace ArmorRush.Installers
                     return progress.BuildModifiers(progress.Level);
                 })
                 .AsSingle();
+            Container.Bind<BiomeConfig>()
+                .FromMethod(context =>
+                    context.Container.Resolve<BiomeCatalog>().Get(context.Container.Resolve<RunModifiers>().Level))
+                .AsSingle();
             Container.Bind<RunStats>().AsSingle();
             Container.Bind<KillStreak>().AsSingle();
             Container.BindInterfacesTo<RunFeedback>().AsSingle();

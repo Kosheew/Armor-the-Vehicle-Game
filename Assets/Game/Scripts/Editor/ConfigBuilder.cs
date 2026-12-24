@@ -14,7 +14,6 @@ namespace ArmorRush.EditorTools
     {
         private const string Folder = "Assets/Game/Resources/Configs";
         private const string GameSettingsPath = "Assets/Game/Configs/Gameplay/Game Settings.asset";
-        private const float BossSeconds = 20f;
 
         // Batchmode entry: -executeMethod ArmorRush.EditorTools.ConfigBuilder.Build
         [MenuItem("Armor Rush/Create Configs")]
@@ -46,7 +45,7 @@ namespace ArmorRush.EditorTools
 
         // The waves are generated data (Docs/Design/waves-1-30.md, typed in WaveTables): every run OVERWRITES the
         // LevelWaves assets, so edit WaveTables, not the assets. Assets not in the table (like the old L09) are deleted.
-        private static void FillWaves()
+        internal static void FillWaves()
         {
             string folder = $"{Folder}/Waves";
             Directory.CreateDirectory(folder);
@@ -67,7 +66,7 @@ namespace ArmorRush.EditorTools
                     AssetDatabase.CreateAsset(asset, path);
                 }
 
-                asset.Setup(entry.Level, entry.Waves, entry.HasBoss, entry.HasBoss ? BossSeconds : 0f, entry.Gates, entry.BossHpMul);
+                asset.Setup(entry.Level, entry.Waves, entry.HasBoss, entry.HasBoss ? WaveTables.BossSeconds : 0f, entry.Gates, entry.BossHpMul);
                 EditorUtility.SetDirty(asset);
                 levels[i] = asset;
             }

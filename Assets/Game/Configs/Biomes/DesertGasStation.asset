@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f1082d5c7b824646bc6806cfd7685c5, type: 3}
+  m_Name: DesertGasStation
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
+  title: Desert Gas Station
+  rule: 1
+  music: 19
+  tiles:
+  - {fileID: 4300000, guid: f997cb2843f2b48a29656bec7b8fb62d, type: 2}
+  - {fileID: 4300000, guid: 34c58512b39004c05a430cc15ffc6bcc, type: 2}
+  - {fileID: 4300000, guid: 87b590c24d1b94f2aa373d8589c7604b, type: 2}
+  - {fileID: 4300000, guid: 7a342a6fc1bec4898ac775d03697df95, type: 2}
+  materials:
+  - {fileID: 2100000, guid: aa0418a76d5e84004a72cac849764e60, type: 2}
+  - {fileID: 2100000, guid: ced62a567a8fd4819aad644e38346f02, type: 2}
+  - {fileID: 2100000, guid: bd331ff1c6ca34919aab1709ecee5abf, type: 2}
+  haze: {r: 1, g: 0.8509804, b: 0.627451, a: 1}
+  hazeStart: 70
+  hazeEnd: 200
+  ambientSky: {r: 1, g: 0.8901961, b: 0.7372549, a: 1}
+  ambientSide: {r: 0.8509804, g: 0.65882355, b: 0.50980395, a: 1}
+  ambientGround: {r: 0.70980394, g: 0.4862745, b: 0.3137255, a: 1}
+  sun: {r: 1, g: 0.8862745, b: 0.6901961, a: 1}
+  sunPower: 2.3
+  sunAngles: {x: 40, y: 42, z: 0}
+  dust: {r: 0.9372549, g: 0.7529412, b: 0.49803922, a: 1}
