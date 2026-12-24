@@ -26,6 +26,7 @@ namespace ArmorRush.UI
         [SerializeField] private ProgressBar ghost;
         [SerializeField] private CanvasGroup bannerRoot;
         [SerializeField] private TMP_Text bannerText;
+        [SerializeField] private TMP_Text nameText;
         [SerializeField] private Image vignette;
         [SerializeField] private ProgressBar meter;
         [SerializeField, Tooltip("The time plaque and the safe zone bar: there is no clock on a boss level")]
@@ -86,6 +87,7 @@ namespace ArmorRush.UI
             _grow = 0f;
             barRoot.gameObject.SetActive(true);
             _alarm = BannerTime;
+            nameText.text = _boss.Profile.Title;
             Banner("BOSS!");
         }
 

@@ -42,10 +42,17 @@ namespace ArmorRush.EditorTools
             ConfigBuilder.FillWaves();
             BiomeBuilder.Build(scene);
             RunKindsBuilder.Build();
+            RoadThingsBuilder.Build();
             BakeCorpses();
             AddPool(PoolKeys.Corpse, 14, BuildCorpse());
             AddRecoil();
             BuildStreak(scene);
+            var hud = Object.FindFirstObjectByType<BossHud>(FindObjectsInactive.Include);
+            foreach (var text in hud.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            {
+                if (text.name == "boss name") UIKit.Set(hud, "nameText", text);
+                if (text.text.StartsWith("SHOOT IT")) text.text = HudBuilder.BossHint;
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

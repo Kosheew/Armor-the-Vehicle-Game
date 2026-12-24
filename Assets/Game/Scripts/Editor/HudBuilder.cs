@@ -9,6 +9,8 @@ namespace ArmorRush.EditorTools
     /// <summary>The run screen from the Figma layouts: the HUD, the perk gates, the boss parts and the tutorial hand.</summary>
     internal static class HudBuilder
     {
+        internal const string BossHint = "SHOOT TO STOP THE ATTACK!";
+
         private const string Ink = "0b0e1c";
         private const int Slots = 4;
         private const float SlotStep = 184f;
@@ -137,6 +139,7 @@ namespace ArmorRush.EditorTools
             var banner = ui.Rect("boss banner");
             Set(hud, "bannerRoot", banner.gameObject.AddComponent<CanvasGroup>());
             Set(hud, "bannerText", ui.Text("boss title", 560f));
+            Set(hud, "nameText", ui.Text("boss name"));
             Set(hud, "hiddenOnBoss", new Object[] { hudUi.Rect("timer").gameObject, hudUi.Rect("safe zone bar").gameObject });
 
             // Not in the Figma frame: the slam can be stopped only while this meter is on screen.
@@ -145,7 +148,7 @@ namespace ArmorRush.EditorTools
             var charge = Box("Fill", meter, 7, 7, 585, 30);
             Picture(charge, FigmaScreen.Skin("ui_fill_yellow_30")).type = Image.Type.Sliced;
             Set(hud, "meter", FigmaScreen.Bar(meter, charge, 585f));
-            Words(Box("Hint", meter, -60, 60, 719, 70), "SHOOT IT TO STOP THE SLAM!", 40f, "ffd43a", 4f);
+            Words(Box("Hint", meter, -60, 60, 719, 70), BossHint, 40f, "ffd43a", 4f);
         }
 
         /// <summary>The tutorial hand and its words live on their own canvas above the screens.</summary>
