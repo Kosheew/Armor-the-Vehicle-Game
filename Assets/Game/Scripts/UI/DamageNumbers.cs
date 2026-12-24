@@ -31,7 +31,8 @@ namespace ArmorRush.UI
             int i = _next;
             _next = (_next + 1) % labels.Length;
             _age[i] = 0;
-            _world[i] = position + Vector3.up * 3.5f;
+            // Side by side: fast fire into a boss would pile them into one unreadable spot.
+            _world[i] = position + new Vector3((i * 2 % 5 - 2) * 0.7f, 3.5f, 0f);
             labels[i].text = $"-{damage}";
             labels[i].gameObject.SetActive(true);
             Place(i);

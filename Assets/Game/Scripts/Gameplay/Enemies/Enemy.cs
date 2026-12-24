@@ -192,7 +192,7 @@ namespace ArmorRush.Gameplay
             shape.radius = _radius * Mathf.Max(1f, _kind.size * 0.65f);
             Lift(0f);
             _ability?.Begin();
-            skin.Show(_kind.lookOf > 0 ? _kind.lookOf : index);
+            skin.Show(index);
             model.localScale = _modelScale * _kind.size;
         }
 

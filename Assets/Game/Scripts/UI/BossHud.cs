@@ -18,7 +18,7 @@ namespace ArmorRush.UI
         private const float GhostSpeed = 0.35f;
         private const float BannerTime = 1.6f;
         private const float BannerPop = 0.2f;
-        private const float EdgeAlpha = 0.7f;
+        private const float EdgeAlpha = 0.4f;
 
         [SerializeField] private RectTransform barRoot;
         [SerializeField] private ProgressBar health;
@@ -137,7 +137,7 @@ namespace ArmorRush.UI
             if (!red) return;
 
             var color = vignette.color;
-            color.a = _slam ? 0.5f + 0.25f * Mathf.Sin(Time.unscaledTime * 14f) : EdgeAlpha;
+            color.a = _slam ? 0.35f + 0.15f * Mathf.Sin(Time.unscaledTime * 14f) : EdgeAlpha;
             vignette.color = color;
         }
 

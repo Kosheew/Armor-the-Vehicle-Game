@@ -24,8 +24,6 @@ namespace ArmorRush.Gameplay
             public int maxAlive;
             [Tooltip("Up to this level (inclusive) only one may be alive")]
             public int singleUntilLevel;
-            [Tooltip("Wears the look of this kind (its index); 0 keeps the kind's own look")]
-            public int lookOf;
 
             /// <summary>The cap on live zombies of this kind at a level, 0 for none.</summary>
             public int MaxAliveAt(int level) => maxAlive > 0 && level <= singleUntilLevel ? 1 : maxAlive;

@@ -120,7 +120,7 @@ namespace ArmorRush.EditorTools
 
             // Behind the bars, and past the safe area to the edges of the screen.
             var vignette = Picture(Stretch("Vignette", safe.parent), Generated("boss_edge", 128, 256, (x, y) =>
-                Mathf.Clamp01((new Vector2(x * 2f - 1f, y * 2f - 1f).magnitude - 0.55f) / 0.45f)));
+                Mathf.Clamp01((new Vector2(x * 2f - 1f, y * 2f - 1f).magnitude - 0.75f) / 0.65f)));
             vignette.transform.SetAsFirstSibling();
             vignette.color = new Color(0.9f, 0.05f, 0.05f, 0.7f);
             Set(hud, "vignette", vignette);

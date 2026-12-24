@@ -28,7 +28,6 @@ MonoBehaviour:
     behavior: 0
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 0
   - name: Worker
     health: 1.2
     speed: 0.9
@@ -39,7 +38,6 @@ MonoBehaviour:
     behavior: 0
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 0
   - name: Punk
     health: 0.6
     speed: 1.5
@@ -50,7 +48,6 @@ MonoBehaviour:
     behavior: 0
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 0
   - name: Brute
     health: 2.8
     speed: 0.7
@@ -61,7 +58,6 @@ MonoBehaviour:
     behavior: 0
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 0
   - name: Exploder
     health: 0.7
     speed: 1.25
@@ -72,7 +68,6 @@ MonoBehaviour:
     behavior: 1
     maxAlive: 3
     singleUntilLevel: 10
-    lookOf: 0
   - name: Spitter
     health: 0.8
     speed: 0.8
@@ -83,7 +78,6 @@ MonoBehaviour:
     behavior: 2
     maxAlive: 2
     singleUntilLevel: 12
-    lookOf: 0
   - name: Boss
     health: 40
     speed: 0.27
@@ -94,7 +88,6 @@ MonoBehaviour:
     behavior: 3
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 0
   - name: Runner
     health: 0.5
     speed: 1.6
@@ -105,7 +98,6 @@ MonoBehaviour:
     behavior: 0
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 3
   - name: Armored
     health: 1.3
     speed: 0.8
@@ -116,7 +108,6 @@ MonoBehaviour:
     behavior: 4
     maxAlive: 4
     singleUntilLevel: 0
-    lookOf: 3
   - name: Screamer
     health: 0.6
     speed: 0.9
@@ -127,7 +118,6 @@ MonoBehaviour:
     behavior: 5
     maxAlive: 2
     singleUntilLevel: 0
-    lookOf: 3
   - name: SwarmMother
     health: 3
     speed: 0.65
@@ -138,7 +128,6 @@ MonoBehaviour:
     behavior: 6
     maxAlive: 2
     singleUntilLevel: 0
-    lookOf: 3
   - name: Swarmling
     health: 0.35
     speed: 1.5
@@ -149,7 +138,6 @@ MonoBehaviour:
     behavior: 0
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 3
   - name: Boss Plague
     health: 36
     speed: 0.27
@@ -160,7 +148,6 @@ MonoBehaviour:
     behavior: 3
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 3
   - name: Boss Iron
     health: 44
     speed: 0.27
@@ -171,4 +158,3 @@ MonoBehaviour:
     behavior: 3
     maxAlive: 0
     singleUntilLevel: 0
-    lookOf: 3

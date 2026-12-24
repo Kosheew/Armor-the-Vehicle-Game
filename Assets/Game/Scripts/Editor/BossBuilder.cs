@@ -62,7 +62,6 @@ namespace ArmorRush.EditorTools
             kind.FindPropertyRelative("behavior").enumValueIndex = (int)EnemyBehavior.Boss;
             kind.FindPropertyRelative("maxAlive").intValue = 0;
             kind.FindPropertyRelative("singleUntilLevel").intValue = 0;
-            kind.FindPropertyRelative("lookOf").intValue = 0;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(settings);
         }

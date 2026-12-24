@@ -45,9 +45,23 @@ namespace ArmorRush.Tests
         {
             var skin = AssetDatabase.LoadAssetAtPath<Enemy>("Assets/Game/Prefabs/Enemy.prefab").GetComponent<EnemySkin>();
             var serialized = new SerializedObject(skin);
-            int kinds = Settings().KindCount;
-            Assert.AreEqual(kinds, serialized.FindProperty("variants").arraySize);
-            Assert.AreEqual(kinds, serialized.FindProperty("corpses").arraySize);
+            var settings = Settings();
+            var looks = serialized.FindProperty("variants");
+            var corpses = serialized.FindProperty("corpses");
+            Assert.AreEqual(settings.KindCount, looks.arraySize);
+            Assert.AreEqual(settings.KindCount, corpses.arraySize);
+            for (int i = 0; i < settings.KindCount; i++)
+            {
+                string look = settings.GetKind(i).name switch
+                {
+                    "Boss" => "Butcher",
+                    "Boss Plague" => "PlagueQueen",
+                    "Boss Iron" => "IronJaw",
+                    var name => name
+                };
+                Assert.AreEqual(look, looks.GetArrayElementAtIndex(i).objectReferenceValue.name);
+                Assert.AreEqual(look + "Corpse", corpses.GetArrayElementAtIndex(i).objectReferenceValue.name);
+            }
         }
     }
 }
