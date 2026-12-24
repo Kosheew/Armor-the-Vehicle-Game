@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace ArmorRush.EditorTools
 {
     /// <summary>
-    /// Builds a screen from a layout exported by Tools/figma_layout/plates.py: the same boxes, texts and sprites as in the
+    /// Builds a screen from a layout exported by Tools/figma_layout (plates.py or export.mjs): the same boxes, texts and sprites as in the
     /// Figma frame. A builder then finds the parts by their Figma names and binds the components.
     /// </summary>
     internal sealed class FigmaScreen
@@ -108,7 +108,43 @@ namespace ArmorRush.EditorTools
         /// <summary>The bar fill keeps its round ends and changes its width.</summary>
         public ProgressBar Bar(string track, string fill)
         {
-            return Bar(Rect(track), Rect(fill), Rect(track).sizeDelta.x - 2f * (Node(fill).x - Node(track).x));
+            var rect = Rect(fill);
+            float full = Rect(track).sizeDelta.x - 2f * (Node(fill).x - Node(track).x);
+            if (Image(fill).type == UnityEngine.UI.Image.Type.Sliced) return Bar(Rect(track), rect, full);
+
+            // A whole picture of the fill: its round ends stay, and the light on it stretches along.
+            float end = Mathf.Floor(rect.sizeDelta.y / 2f);
+            Slice(Image(fill), new Vector4(end, 0f, end, 0f));
+            int shine = Find(fill) + 1;
+            if (shine < _nodes.Length && _nodes[shine].kind == "color" && _nodes[shine].parent == Node(fill).parent)
+            {
+                float side = _nodes[shine].x - Node(fill).x;
+                var child = _rects[shine];
+                child.SetParent(rect, true);
+                child.anchorMin = new Vector2(0f, child.anchorMin.y);
+                child.anchorMax = new Vector2(1f, child.anchorMax.y);
+                child.offsetMin = new Vector2(side, child.offsetMin.y);
+                child.offsetMax = new Vector2(-side, child.offsetMax.y);
+            }
+
+            var bar = Bar(Rect(track), rect, full);
+            UIKit.Set(bar, "least", rect.sizeDelta.y);
+            return bar;
+        }
+
+        public static void Slice(Image image, Vector4 border)
+        {
+            SetBorder(AssetDatabase.GetAssetPath(image.sprite), border);
+            image.type = UnityEngine.UI.Image.Type.Sliced;
+        }
+
+        private static void SetBorder(string path, Vector4 border)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.spriteBorder == border) return;
+
+            importer.spriteBorder = border;
+            importer.SaveAndReimport();
         }
 
         public static ProgressBar Bar(RectTransform track, RectTransform fill, float full)
@@ -132,18 +168,15 @@ namespace ArmorRush.EditorTools
             return copy;
         }
 
-        /// <summary>A plate from Figma. The wide ones are cut to their two ends and stretch from the middle.</summary>
+        /// <summary>A plate from Figma. The wide ones of plates.py ("ui_") are cut to their two ends and stretch from the middle.</summary>
         public static Sprite Skin(string name)
         {
             string path = $"{Skins}/{name}.png";
             var sprite = Import(path, 2048);
-            float end = Mathf.Floor((sprite.rect.width - 2f) / 2f);
-            var border = new Vector4(end, 0f, end, 0f);
-            if (sprite.border == border) return sprite;
+            if (!name.StartsWith("ui_")) return sprite;
 
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.spriteBorder = border;
-            importer.SaveAndReimport();
+            float end = Mathf.Floor((sprite.rect.width - 2f) / 2f);
+            SetBorder(path, new Vector4(end, 0f, end, 0f));
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
@@ -199,7 +232,7 @@ namespace ArmorRush.EditorTools
                     break;
                 case "image":
                     var skin = Picture(rect, Skin(node.sprite), Color.white, node.alpha);
-                    if (skin.sprite.rect.width < node.w - 1f) skin.type = UnityEngine.UI.Image.Type.Sliced;
+                    if (node.sprite.StartsWith("ui_") && skin.sprite.rect.width < node.w - 1f) skin.type = UnityEngine.UI.Image.Type.Sliced;
                     break;
                 case "color":
                     Picture(rect, null, UIKit.Hex(node.color), node.alpha);
@@ -212,10 +245,25 @@ namespace ArmorRush.EditorTools
 
         private static Image Picture(RectTransform rect, Sprite sprite, Color color, float alpha)
         {
-            color.a = alpha;
             var image = UIKit.Picture(rect, sprite);
-            image.color = color;
+            image.color = Blend(color, alpha);
             return image;
+        }
+
+        /// <summary>
+        /// Figma mixes colours as they are written, the game (linear colour space) mixes light: the same alpha looks paler for a
+        /// dark shade and stronger for a bright one. This gives the alpha that ends at the Figma colour over a usual background.
+        /// </summary>
+        public static Color Blend(Color color, float alpha)
+        {
+            color.a = alpha;
+            if (alpha <= 0f || alpha >= 1f || PlayerSettings.colorSpace != ColorSpace.Linear) return color;
+
+            float front = color.grayscale;
+            float back = front < 0.5f ? 0.5f : 0.2f;
+            float from = Mathf.GammaToLinearSpace(back);
+            color.a = (Mathf.GammaToLinearSpace(Mathf.Lerp(back, front, alpha)) - from) / (Mathf.GammaToLinearSpace(front) - from);
+            return color;
         }
 
         // Everything hangs on the middle of its parent, so a part that is as wide as the frame can grow with a wide screen.

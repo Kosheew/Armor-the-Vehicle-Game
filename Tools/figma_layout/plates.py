@@ -156,6 +156,14 @@ def squeeze(image):
     return out
 
 
+def linear(image, ground=0.24):
+    """White glass over the dimmed road: Figma mixes in gamma, the game in linear space, where the same alpha looks lighter."""
+    light = lambda v: ((v + 0.055) / 1.055) ** 2.4
+    out = image.copy()
+    out.putalpha(image.getchannel('A').point([round(255 * (light(ground + (1 - ground) * a / 255) - light(ground)) / (1 - light(ground))) for a in range(256)]))
+    return out
+
+
 SAVED = {}
 
 
@@ -190,7 +198,7 @@ def export(screen):
         if plate:
             if start is None: sys.exit(f'{screen}: no name for the plate at {plate[0]["id"]} {plate[0]["name"]}')
             image, box = flatten(plate + [by[i] for i in sorted(move.get(start, ())) if i in images], images)
-            save(cuts[start], squeeze(image))
+            save(cuts[start], squeeze(linear(image) if cuts[start].startswith('ring') else image))
             emit(None, 'image', parent, box, name=cuts[start], sprite='ui_' + cuts[start])
         plate, start = [], None
 

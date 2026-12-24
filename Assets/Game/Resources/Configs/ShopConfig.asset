@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 464acf443dc1c4dc7a71ad7b2d9b12e1, type: 3}
+  m_Name: ShopConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.ShopConfig
+  unlockLevel: 3
+  noAdsLevel: 4
+  freeCoins: 100
+  freeCoinsPerDay: 5
+  starterLevel: 4
+  starterHours: 48
+  starterAutoShows: 3
+  products:
+  - id: starter_pack
+    kind: 2
+    price: $2.99
+    title: STARTER PACK
+    ribbon: 
+    reward:
+      coins: 6000
+      chests: 2
+  - id: no_ads
+    kind: 1
+    price: $4.99
+    title: NO ADS
+    ribbon: 
+    reward:
+      coins: 0
+      chests: 0
+  - id: season_pass
+    kind: 3
+    price: $5.99
+    title: PREMIUM PASS
+    ribbon: 
+    reward:
+      coins: 0
+      chests: 0
+  - id: coins_small
+    kind: 0
+    price: $0.99
+    title: SMALL
+    ribbon: 
+    reward:
+      coins: 1200
+      chests: 0
+  - id: coins_medium
+    kind: 0
+    price: $4.99
+    title: MEDIUM
+    ribbon: POPULAR
+    reward:
+      coins: 8000
+      chests: 0
+  - id: coins_large
+    kind: 0
+    price: $9.99
+    title: LARGE
+    ribbon: BEST VALUE
+    reward:
+      coins: 18000
+      chests: 0

@@ -157,9 +157,11 @@ namespace ArmorRush.EditorTools
             var dim = Stretch("Dim", aim);
             dim.offsetMin = new Vector2(0f, Height - 2020f);
             dim.offsetMax = new Vector2(0f, -520f);
-            Picture(dim, null).color = new Color32(5, 6, 15, 89);
+            var night = Hex("05060F");
+            night.a = ScreenBuilder.LinearAlpha(night, 0.35f);
+            Picture(dim, null).color = night;
             var line = At("Line", aim, Pin.Bottom, 380, 1716, 420, 18);
-            Picture(line, null).color = new Color(1f, 1f, 1f, 0.6f);
+            Picture(line, null).color = new Color(1f, 1f, 1f, ScreenBuilder.LinearAlpha(Color.white, 0.6f));
 
             var ui = FigmaScreen.Build("hint", aim, _ => Pin.Bottom);
             var pointer = ui.Rect("art pointer");

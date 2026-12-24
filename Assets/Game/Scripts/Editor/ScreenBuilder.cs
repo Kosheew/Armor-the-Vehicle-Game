@@ -29,8 +29,20 @@ namespace ArmorRush.EditorTools
         /// <summary>Darkens everything drawn so far, past the safe area to the edges of the screen.</summary>
         public static void Shade(Transform view, Color color, float dim)
         {
-            color.a = dim;
+            color.a = LinearAlpha(color, dim);
             Picture(Stretch("Shade", view), Sprite("white")).color = color;
+        }
+
+        /// <summary>
+        /// Figma mixes colours in gamma and the game in linear space, where the same alpha looks much lighter:
+        /// the alpha that gives Figma's result on the road's middle grey.
+        /// </summary>
+        public static float LinearAlpha(Color color, float alpha)
+        {
+            const float road = 0.35f;
+            var shade = (color.r + color.g + color.b) / 3f;
+            var ground = Mathf.GammaToLinearSpace(road);
+            return (ground - Mathf.GammaToLinearSpace(Mathf.Lerp(road, shade, alpha))) / (ground - Mathf.GammaToLinearSpace(shade));
         }
 
         public static void Slide(Component element, Vector2 offset, float delay)
@@ -66,28 +78,10 @@ namespace ArmorRush.EditorTools
         {
             var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe, "171B30", 0.15f);
             var ui = FigmaScreen.Build("menu_play", safe, node =>
-                node.name == "play" || node.name == "nav bar" ? Pin.Bottom : node.name == "art car" ? Pin.Middle : Pin.Top);
-
-            Set(view, "coinsText", ui.Text("coin plate > coins", 150f));
-            Set(view, "coinsButton", ui.Button("coin plate > plus"));
-            Slide(ui.Rect("coin plate"), new Vector2(-500, 0), 0.05f);
-            Set(view, "settingsButton", ui.Button("settings"));
-            Slide(ui.Rect("settings"), new Vector2(320, 0), 0.05f);
+                node.name == "art car" ? Pin.Middle : node.name == "art logo" ? Pin.Top : (Pin?)null);
             Slide(ui.Rect("art logo"), new Vector2(0, 1100), 0f);
             Slide(ui.Rect("art car"), new Vector2(-1100, 0), 0.02f);
-
-            Set(view, "dailyButton", ui.Button("daily"));
-            Set(view, "dailyBadge", ui.Rect("daily > badge").gameObject);
-            Slide(ui.Rect("daily"), new Vector2(560, 0), 0.14f);
-
-            Set(view, "garageButton", ui.Button("nav bar > garage"));
-            Slide(ui.Rect("nav bar"), new Vector2(0, -620), 0.1f);
-
-            Set(view, "playButton", ui.Button("play"));
-            Set(view, "levelText", ui.Text("play text", 520f));
-            Set(view, "difficulty", Difficulty(ui, "tag", "tag_hard", "tag text", 250f, "ui_tag_hard", "ui_tag_super"));
-            Slide(ui.Rect("play"), new Vector2(0, -620), 0.08f);
-            ui.Rect("play").gameObject.AddComponent<UIPulse>();
+            HubNavBuilder.Build(view, view.transform);
             view.gameObject.SetActive(false);
             return view;
         }
@@ -133,7 +127,7 @@ namespace ArmorRush.EditorTools
             label.text = "NEW PART!";
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             label.rectTransform.anchoredPosition = new Vector2(0f, 21f);
-            label.rectTransform.sizeDelta = new Vector2(500f, 120f);
+            label.rectTransform.sizeDelta = new Vector2(430f, 120f);
             FigmaScreen.Fit(label);
             banner.gameObject.SetActive(false);
             Set(preview, "banner", banner);

@@ -9,7 +9,6 @@ namespace ArmorRush.UI
 {
     public class WinOverlay : UIView
     {
-        [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text rewardText;
         [SerializeField] private TMP_Text nextText;
         [SerializeField] private TMP_Text bossBonusText;
@@ -34,20 +33,20 @@ namespace ArmorRush.UI
             homeButton.onClick.AddListener(() => home());
         }
 
-        public void Open(int nextLevel, int coins, int reward, bool canDouble, int bossBonus = 0)
+        /// <summary>The level is the one just won, so the tag praises what was beaten.</summary>
+        public void Open(int level, int reward, bool canDouble, int bossBonus = 0)
         {
             bossBonusText.gameObject.SetActive(bossBonus > 0);
             bossBonusText.text = $"BOSS BONUS +{UIText.Number(bossBonus)}";
             claimButton.gameObject.SetActive(canDouble);
-            coinsText.text = UIText.Number(coins);
             // The reward counts up; a doubled one continues from where it stood.
             _from = IsShown ? _shown : 0f;
             _reward = reward;
             _time = IsShown ? 0f : -CountDelay;
             _nextCoin = 0f;
             Count();
-            nextText.text = $"LEVEL {nextLevel}";
-            difficulty.Show(ProgressService.GetDifficulty(nextLevel));
+            nextText.text = $"LEVEL {level + 1}";
+            difficulty.Show(ProgressService.GetDifficulty(level));
             Show();
         }
 

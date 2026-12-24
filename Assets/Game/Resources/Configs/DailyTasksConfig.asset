@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16cb81d047cfa488e8b8f8791ed5e3ed, type: 3}
+  m_Name: DailyTasksConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.DailyTasksConfig
+  unlockLevel: 3
+  perDay: 3
+  allDoneCoins: 40
+  pool:
+  - id: kill_100
+    kind: 0
+    title: Smash 100 zombies
+    goal: 100
+    coins: 40
+    minLevel: 3
+  - id: kill_250
+    kind: 0
+    title: Smash 250 zombies
+    goal: 250
+    coins: 70
+    minLevel: 3
+  - id: win_3
+    kind: 1
+    title: Win 3 levels
+    goal: 3
+    coins: 50
+    minLevel: 3
+  - id: win_5
+    kind: 1
+    title: Win 5 levels
+    goal: 5
+    coins: 70
+    minLevel: 3
+  - id: play_5
+    kind: 2
+    title: Finish 5 runs
+    goal: 5
+    coins: 40
+    minLevel: 3
+  - id: perk_5
+    kind: 3
+    title: Drive through 5 perk gates
+    goal: 5
+    coins: 40
+    minLevel: 3
+  - id: perk_10
+    kind: 3
+    title: Drive through 10 perk gates
+    goal: 10
+    coins: 60
+    minLevel: 3
+  - id: upgrade_2
+    kind: 4
+    title: Buy 2 upgrades
+    goal: 2
+    coins: 50
+    minLevel: 3
+  - id: boss_1
+    kind: 5
+    title: Beat a boss
+    goal: 1
+    coins: 60
+    minLevel: 6
+  - id: healthy_2
+    kind: 6
+    title: Win 2 levels with 80% armor
+    goal: 2
+    coins: 60
+    minLevel: 3
+  - id: wheel_1
+    kind: 7
+    title: Spin the lucky wheel
+    goal: 1
+    coins: 30
+    minLevel: 5
+  - id: coins_500
+    kind: 8
+    title: Earn 500 coins in runs
+    goal: 500
+    coins: 50
+    minLevel: 3

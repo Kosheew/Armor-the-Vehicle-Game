@@ -19,6 +19,7 @@ namespace ArmorRush.Infrastructure
         public override UniTask EnterAsync(CancellationToken ct = default)
         {
             _launch.Fight = false;
+            _launch.ReplayLevel = 0;
             Time.timeScale = 1f;
             return _sceneLoader.LoadSceneWithLoadingAsync(SceneNames.Game, ct: ct);
         }

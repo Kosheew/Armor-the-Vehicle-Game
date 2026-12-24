@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca96a2bd0c3c84325ad2743b671be9ca, type: 3}
+  m_Name: WheelConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.WheelConfig
+  unlockLevel: 5
+  freeEveryHours: 12
+  adSpinsPerDay: 3
+  segments:
+  - reward:
+      coins: 150
+      chests: 0
+    weight: 21
+  - reward:
+      coins: 100
+      chests: 0
+    weight: 25
+  - reward:
+      coins: 0
+      chests: 1
+    weight: 5
+  - reward:
+      coins: 300
+      chests: 0
+    weight: 10
+  - reward:
+      coins: 0
+      chests: 1
+    weight: 5
+  - reward:
+      coins: 75
+      chests: 0
+    weight: 28
+  - reward:
+      coins: 1000
+      chests: 0
+    weight: 1
+  - reward:
+      coins: 0
+      chests: 1
+    weight: 5

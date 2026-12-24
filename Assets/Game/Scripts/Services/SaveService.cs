@@ -44,6 +44,7 @@ namespace ArmorRush.Services
 
                 data.level = Math.Max(1, data.level);
                 data.coins = Math.Max(0, data.coins);
+                SaveMigration.Upgrade(data);
                 return data;
             }
             catch (Exception e)

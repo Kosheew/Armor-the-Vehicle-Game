@@ -53,7 +53,7 @@ namespace ArmorRush.EditorTools
             label.font = Font;
             label.fontSharedMaterial = Style(node.size, node.stroke, node.strokeColor, node.shadow, node.shadowColor);
             label.text = node.text;
-            label.color = Alpha(UIKit.Hex(node.color), node.alpha);
+            label.color = FigmaScreen.Blend(UIKit.Hex(node.color), node.alpha);
             label.fontSize = node.size;
             label.alignment = node.align == "LEFT" ? TextAlignmentOptions.Left
                 : node.align == "RIGHT" ? TextAlignmentOptions.Right : TextAlignmentOptions.Center;
@@ -103,12 +103,6 @@ namespace ArmorRush.EditorTools
             EditorUtility.SetDirty(material);
             Materials[name] = material;
             return material;
-        }
-
-        private static Color Alpha(Color color, float alpha)
-        {
-            color.a = alpha;
-            return color;
         }
     }
 }
