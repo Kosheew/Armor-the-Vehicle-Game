@@ -1016,6 +1016,7 @@ def render(name):
     print('rendered', name)
 
 
-os.makedirs(OUT, exist_ok=True)
-for item in (ONLY or ITEMS):
-    render(item)
+if __name__ == '__main__':  # render_chest.py imports the mesh helpers
+    os.makedirs(OUT, exist_ok=True)
+    for item in (ONLY or ITEMS):
+        render(item)
