@@ -22,14 +22,18 @@ from paint import TONES, linear  # noqa: E402
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT, ONLY = args[0], args[1:]
 
-
+# derived tones turn skin muddy, so the drivers' four skins are picked by hand
+SKIN = {
+    'FFC9A0': ('B4604A', 'F09A72', 'FFC9A0', 'FFE6CC'), 'C98A62': ('7A3A28', 'B06C46', 'D08E64', 'EDB48A'),
+    'FFD3AE': ('BC6A52', 'F2A680', 'FFD3AE', 'FFEDD6'), 'E7AC80': ('9C5036', 'D4865A', 'EBAC80', 'FFD4AC'),
+}
 MATS = {}
 
 
 def mat(color, rough=0.34, metal=0.0, emit=0.0):
     key = (color, emit >= 1)
     if key not in MATS:
-        tones = TONES[NAMED[color]] if color in NAMED else paint.tones_of(color)
+        tones = SKIN.get(color) or (TONES[NAMED[color]] if color in NAMED else paint.tones_of(color))
         name = f'{color}_glow' if key[1] else color
         MATS[key] = paint.shader(name, tones, (0, -1, 1), (-1, -1, 0.15), glow=key[1])
     return MATS[key]
@@ -277,7 +281,8 @@ def gift(paint, band):
     """A supply parcel with a strap and a bow."""
     box((1.9, 1.5, 1.25), mat(paint, 0.3), (0, 0, 0.62), bevel=0.14)
     box((2.12, 1.7, 0.4), mat(paint, 0.24), (0, 0, 1.4), bevel=0.12)
-    box((0.4, 1.74, 1.66), mat(band, 0.28, 0.2), (0, 0, 0.8), bevel=0.04)
+    box((0.4, 1.74, 1.25), mat(band, 0.28, 0.2), (0, 0, 0.6), bevel=0.04)
+    box((0.42, 1.76, 0.44), mat(band, 0.28, 0.2), (0, 0, 1.41), bevel=0.04)
     box((2.16, 0.4, 0.44), mat(band, 0.28, 0.2), (0, 0, 1.4), bevel=0.04)
     for s in (-1, 1):
         o = torus(0.34, 0.15, mat(band, 0.28, 0.2), (0.36 * s, -0.15, 1.9), (0, 32 * s, 0))
@@ -344,11 +349,17 @@ def crosshair():
     ball(0.17, mat(YELLOW, 0.25, 0.2, 0.3), (0, -0.18, 0))
 
 
+def plus_mark(arm, half, depth, loc):
+    """One polygon: two crossed boxes leave a dark seam in the middle."""
+    a, b = arm, half
+    pts = [(-a, a), (-b, a), (-b, -a), (-a, -a), (-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b)]
+    prism(pts, depth, mat(WHITE, 0.25), loc, bevel=0)  # a bevel self-intersects in the inner corners
+
+
 def medkit():
     box((2.3, 1.0, 1.7), mat(RED, 0.28), (0, 0, 0.85), bevel=0.28)
     torus(0.45, 0.12, mat(STEEL, 0.3, 0.5), (0, 0, 1.76), (0, 0, 0), 0.5)
-    box((0.34, 0.14, 1.0), mat(WHITE, 0.3), (0, -0.54, 0.85), bevel=0.05)
-    box((1.0, 0.14, 0.34), mat(WHITE, 0.3), (0, -0.541, 0.85), bevel=0.05)
+    plus_mark(0.17, 0.5, 0.14, (0, -0.54, 0.85))
 
 
 def wrench():
@@ -601,8 +612,7 @@ def shield(plus=False):
     prism(pts, 0.42, mat(BLUE, 0.22), bevel=0.16)
     prism([(x * 0.68, z * 0.68) for x, z in pts], 0.2, mat('14ADF9', 0.2), (0, -0.26, 0), bevel=0.08)
     if plus:
-        for s in ((0.3, 0.2, 0.92), (0.92, 0.2, 0.3)):
-            box(s, mat(WHITE, 0.25), (0, -0.4, 0.02), bevel=0.08)
+        plus_mark(0.15, 0.46, 0.2, (0, -0.4, 0.02))
     else:
         prism(star_points(0.52, 0.24), 0.16, mat(YELLOW, 0.2, 0.4), (0, -0.4, 0.02), bevel=0.05)
 
@@ -641,9 +651,8 @@ def pierce():
     torus(0.8, 0.22, mat(BLUE, 0.22), (0, 0, 0))
     box((2.5, 0.28, 0.26), mat(YELLOW, 0.2, 0.3), (-0.1, -0.35, -0.1), (0, -35, 0), bevel=0.1)
     prism([(-0.5, 0.52), (0.62, 0), (-0.5, -0.52), (-0.24, 0)], 0.36, mat(RED, 0.2), (1.02, -0.35, 0.69), (0, -35, 0), bevel=0.09)
-    for d in (0.0, 0.34):
-        for up in (-1, 1):
-            box((0.62, 0.16, 0.18), mat(RED, 0.25), (-1.18 + d, -0.35, -0.86 + d * 0.7 + up * 0.2), (0, -35 - up * 42, 0), bevel=0.06)
+    fletch = [(-0.55, 0.44), (0.12, 0.44), (0.46, 0), (0.12, -0.44), (-0.55, -0.44), (-0.2, 0)]
+    prism(fletch, 0.22, mat(RED, 0.25), (-0.98, -0.35, -0.72), (0, -35, 0), bevel=0.07)
 
 
 def crit():
@@ -651,7 +660,7 @@ def crit():
     torus(0.72, 0.15, mat(WHITE, 0.25), (0, -0.2, 0))
     for a in (0, 90, 180, 270):
         r = math.radians(a)
-        box((0.2, 0.24, 0.62), mat(WHITE, 0.25), (0.8 * math.sin(r), -0.22, 0.8 * math.cos(r)), (0, a, 0), bevel=0.08)
+        box((0.22, 0.24, 0.5), mat(WHITE, 0.25), (1.0 * math.sin(r), -0.22, 1.0 * math.cos(r)), (0, a, 0), bevel=0.08)
     ball(0.26, mat(YELLOW, 0.2, 0.2, 0.4), (0, -0.3, 0))
 
 
@@ -777,7 +786,7 @@ ITEMS = {name: (fn, turn, pitch) for name, fn, turn, pitch in (
     ('avatar4', lambda: avatar(PURPLE, GREEN, 'hood', 'E7AC80', 'smirk'), 10, 6),
 )}
 # same-coloured parts that must read as one shape get no lines between them
-MERGE = {'pointer', 'music', 'perk_frost'}
+MERGE = {'pointer', 'music', 'perk_frost', 'lock'}
 NO_GLOSS = {'wheelDisc'}  # it spins in the game: a painted highlight would turn with it
 RENDER = 1600  # long side of the render; the PNG is scaled down from it, so lines look the same on every icon
 
