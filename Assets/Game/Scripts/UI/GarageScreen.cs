@@ -15,6 +15,8 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private UpgradeRow[] rows;
         [SerializeField] private Button closeButton;
+        [SerializeField] private Button playButton;
+        [SerializeField] private TMP_Text playText;
         [SerializeField] private GaragePreview preview;
 
         private ProgressService _progress;
@@ -35,12 +37,13 @@ namespace ArmorRush.UI
         }
 
         public void Bind(ProgressService progress, GarageStats stats, ISoundService sound, IVibrationService vibration,
-            Action close, FtueService ftue)
+            Action close, Action play, FtueService ftue)
         {
             _ftue = ftue;
             _progress = progress;
             _stats = stats;
             closeButton.onClick.AddListener(() => close());
+            playButton.onClick.AddListener(() => play());
 
             foreach (var row in rows)
             {
@@ -64,13 +67,13 @@ namespace ArmorRush.UI
         {
             BoughtSomething = false;
             Show();
-            preview.Refresh();
             Refresh();
             preview.DriveIn(DriveDelay);
         }
 
         private void Refresh()
         {
+            playText.text = $"LEVEL {_progress.Level}";
             coinsText.text = UIText.Number(_progress.Coins);
             foreach (var row in rows) row.Refresh(_progress, _stats);
         }

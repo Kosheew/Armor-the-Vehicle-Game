@@ -1,0 +1,19 @@
+{"nodes":[
+{"name": "popup_1400", "parent": -1, "kind": "image", "x": 36, "y": 600, "w": 1108, "h": 1440, "alpha": 1, "sprite": "ui_popup_1400"},
+{"name": "hazard", "parent": -1, "kind": "image", "x": 180, "y": 1918, "w": 820, "h": 24, "alpha": 1, "sprite": "ui_hazard"},
+{"name": "ribbon", "parent": -1, "kind": "image", "x": 162, "y": 540, "w": 856, "h": 210, "alpha": 1, "sprite": "ui_ribbon"},
+{"name": "title", "parent": -1, "kind": "text", "x": 309.5, "y": 557.8, "w": 560, "h": 131, "alpha": 1, "text": "PAUSED", "size": 96, "color": "ffffff", "align": "CENTER", "stroke": 8, "strokeColor": "6e2600", "shadow": 8, "shadowColor": "6e2600"},
+{"name": "row", "parent": -1, "kind": "node", "x": 140, "y": 790, "w": 899, "h": 178, "alpha": 1},
+{"name": "row_170", "parent": 4, "kind": "image", "x": 126, "y": 790, "w": 927, "h": 198, "alpha": 1, "sprite": "ui_row_170"},
+{"name": "label", "parent": 4, "kind": "text", "x": 190, "y": 838, "w": 500, "h": 77, "alpha": 1, "text": "Sound", "size": 56, "color": "ffffff", "align": "LEFT", "stroke": 5, "strokeColor": "0b0e1c", "shadow": 5, "shadowColor": "0b0e1c"},
+{"name": "toggle_on", "parent": 4, "kind": "image", "x": 780, "y": 823, "w": 220, "h": 104, "alpha": 1, "sprite": "ui_toggle_on"},
+{"name": "state", "parent": 4, "kind": "text", "x": 790, "y": 848, "w": 110, "h": 55, "alpha": 1, "text": "ON", "size": 40, "color": "ffffff", "align": "CENTER", "stroke": 3, "strokeColor": "0e6a12", "shadow": 3, "shadowColor": "0e6a12"},
+{"name": "knob", "parent": 4, "kind": "image", "x": 902, "y": 833, "w": 88, "h": 84, "alpha": 1, "sprite": "ui_knob"},
+{"name": "continue", "parent": -1, "kind": "node", "x": 214, "y": 1450, "w": 750, "h": 216, "alpha": 1},
+{"name": "btn_orange_200", "parent": 10, "kind": "image", "x": 196, "y": 1450, "w": 786, "h": 242, "alpha": 1, "sprite": "ui_btn_orange_200"},
+{"name": "CONTINUE", "parent": 10, "kind": "text", "x": 366, "y": 1490.5, "w": 446, "h": 115, "alpha": 1, "text": "CONTINUE", "size": 84, "color": "ffffff", "align": "CENTER", "stroke": 7, "strokeColor": "6e2600", "shadow": 7, "shadowColor": "6e2600"},
+{"name": "quit", "parent": -1, "kind": "node", "x": 314, "y": 1680, "w": 550, "h": 166, "alpha": 1},
+{"name": "btn_red_150", "parent": 13, "kind": "image", "x": 296, "y": 1680, "w": 586, "h": 192, "alpha": 1, "sprite": "ui_btn_red_150"},
+{"name": "QUIT TO MENU", "parent": 13, "kind": "text", "x": 394, "y": 1717.5, "w": 390, "h": 71, "alpha": 1, "text": "QUIT TO MENU", "size": 52, "color": "ffffff", "align": "CENTER", "stroke": 7, "strokeColor": "6a000c", "shadow": 4, "shadowColor": "6a000c"},
+{"name": "version", "parent": -1, "kind": "text", "x": 0, "y": 1865, "w": 1179, "h": 49, "alpha": 1, "text": "Version 1.0.0", "size": 36, "color": "c9c4d8", "align": "CENTER", "stroke": 3, "strokeColor": "0b0e1c", "shadow": 3, "shadowColor": "0b0e1c"}
+]}

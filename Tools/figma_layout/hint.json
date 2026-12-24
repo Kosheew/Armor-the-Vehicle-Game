@@ -1,0 +1,7 @@
+{"nodes":[
+{"name": "hint finger", "parent": -1, "kind": "node", "x": 230, "y": 1650, "w": 810, "h": 300, "alpha": 1},
+{"name": "ring", "parent": 0, "kind": "image", "x": 230, "y": 1650, "w": 150, "h": 150, "alpha": 1, "sprite": "ui_ring"},
+{"name": "ring_on", "parent": 0, "kind": "image", "x": 800, "y": 1650, "w": 150, "h": 150, "alpha": 1, "sprite": "ui_ring_on"},
+{"name": "art pointer", "parent": 0, "kind": "art", "x": 780, "y": 1690, "w": 260, "h": 260, "alpha": 1, "sprite": "pointer"},
+{"name": "hint text", "parent": 0, "kind": "text", "x": 0, "y": 1960, "w": 1179, "h": 82, "alpha": 1, "text": "Drag to aim the turret", "size": 60, "color": "ffffff", "align": "CENTER", "stroke": 5, "strokeColor": "0b0e1c", "shadow": 5, "shadowColor": "0b0e1c"}
+]}

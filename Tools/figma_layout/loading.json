@@ -1,0 +1,9 @@
+{"nodes":[
+{"name": "art logo", "parent": -1, "kind": "art", "x": 139, "y": 300, "w": 900, "h": 900, "alpha": 1, "sprite": "logo"},
+{"name": "art car", "parent": -1, "kind": "art", "x": 214, "y": 1150, "w": 750, "h": 750, "alpha": 1, "sprite": "car"},
+{"name": "track_90", "parent": -1, "kind": "image", "x": 140, "y": 2080, "w": 899, "h": 90, "alpha": 1, "sprite": "ui_track_90"},
+{"name": "fill_yellow_72", "parent": -1, "kind": "image", "x": 149, "y": 2089, "w": 620, "h": 72, "alpha": 1, "sprite": "ui_fill_yellow_72"},
+{"name": "percent", "parent": -1, "kind": "text", "x": 140, "y": 2096, "w": 899, "h": 63, "alpha": 1, "text": "70%", "size": 46, "color": "ffffff", "align": "CENTER", "stroke": 4, "strokeColor": "0b0e1c", "shadow": 4, "shadowColor": "0b0e1c"},
+{"name": "title", "parent": -1, "kind": "text", "x": 0, "y": 2200, "w": 1179, "h": 74, "alpha": 1, "text": "Loading...", "size": 54, "color": "ffffff", "align": "CENTER", "stroke": 5, "strokeColor": "0b0e1c", "shadow": 5, "shadowColor": "0b0e1c"},
+{"name": "tip", "parent": -1, "kind": "text", "x": 60, "y": 2300, "w": 1059, "h": 55, "alpha": 1, "text": "Tip: shoot a gate to take its perk", "size": 40, "color": "c9c4d8", "align": "CENTER", "stroke": 3, "strokeColor": "0b0e1c", "shadow": 3, "shadowColor": "0b0e1c"}
+]}

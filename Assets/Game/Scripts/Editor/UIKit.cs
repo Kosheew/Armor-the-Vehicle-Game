@@ -190,9 +190,7 @@ namespace ArmorRush.EditorTools
             float frame = pin == Pin.Top ? 0f : pin == Pin.Middle ? Height / 2f : Height;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, anchor);
             rect.sizeDelta = new Vector2(w, h);
-            // The design reserves 100 units above for the status bar; the safe area handles that here.
-            float shift = pin == Pin.Top ? -100f : pin == Pin.Bottom ? 100f : 0f;
-            rect.anchoredPosition = new Vector2(x + w / 2f - Width / 2f, frame - (y + shift + h / 2f));
+            rect.anchoredPosition = new Vector2(x + w / 2f - Width / 2f, frame - (y + h / 2f));
             return rect;
         }
 

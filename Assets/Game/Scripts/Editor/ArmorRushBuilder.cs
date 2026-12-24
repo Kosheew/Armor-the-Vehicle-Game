@@ -42,7 +42,7 @@ namespace ArmorRush.EditorTools
 
             foreach (var root in scene.GetRootGameObjects())
             {
-                if (root.name == "UI" || root.name == "Game View" || root.name == "HintCanvas" || root.GetComponent<EventSystem>() != null)
+                if (root.name == "UI" || root.name == "Game View" || root.name == "HintCanvas" || root.name == "Garage Stage" || root.GetComponent<EventSystem>() != null)
                     Object.DestroyImmediate(root);
             }
 
@@ -59,8 +59,7 @@ namespace ArmorRush.EditorTools
             foreach (var canvas in car.GetComponentsInChildren<Canvas>(true)) canvas.gameObject.SetActive(false);
 
             DressWorld();
-            var ui = BuildCanvas();
-            BuildGarageStage(car, ui.GetComponentInChildren<GarageScreen>(true));
+            var ui = BuildCanvas(car.GetComponentInChildren<CarKit>(true));
             var installer = Object.FindFirstObjectByType<GameSceneInstaller>(FindObjectsInactive.Include);
             Set(installer, "ui", ui);
             Set(installer, "cameraRig", Camera.main.GetComponent<CameraRig>());
@@ -101,68 +100,6 @@ namespace ArmorRush.EditorTools
             var camera = Camera.main;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = haze;
-        }
-
-        // A copy of the car without gameplay on it, filmed into the garage screen.
-        private static void BuildGarageStage(Car car, GarageScreen garage)
-        {
-            foreach (var root in car.gameObject.scene.GetRootGameObjects())
-            {
-                if (root.name == "Garage Stage") Object.DestroyImmediate(root);
-            }
-
-            var stage = new GameObject("Garage Stage");
-            stage.transform.position = new Vector3(600f, 0f, 0f);
-            var turntable = new GameObject("Turntable").transform;
-            turntable.SetParent(stage.transform, false);
-
-            var source = car.GetComponentInChildren<CarKit>(true).gameObject;
-            var model = Object.Instantiate(source, turntable);
-            model.name = "Preview Car";
-            model.transform.SetPositionAndRotation(
-                turntable.position + (source.transform.position - car.transform.position), source.transform.rotation);
-            model.transform.localScale = source.transform.lossyScale;
-            foreach (var behaviour in model.GetComponentsInChildren<Turret>(true)) Object.DestroyImmediate(behaviour);
-            foreach (var renderer in model.GetComponentsInChildren<ParticleSystem>(true))
-                Object.DestroyImmediate(renderer.gameObject);
-
-            var texturePath = "Assets/Game/Art/UI/GaragePreview.renderTexture";
-            var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(texturePath);
-            if (texture == null)
-            {
-                texture = new RenderTexture(1024, 768, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-                AssetDatabase.CreateAsset(texture, texturePath);
-            }
-
-            var camera = new GameObject("Preview Camera", typeof(Camera)).GetComponent<Camera>();
-            camera.transform.SetParent(stage.transform, false);
-            camera.transform.localPosition = new Vector3(-8.2f, 5.4f, 9.2f);
-            camera.transform.LookAt(stage.transform.position + new Vector3(0f, 1.35f, 0f));
-            camera.fieldOfView = 31f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Color.clear;
-            camera.farClipPlane = 60f;
-            camera.targetTexture = texture;
-
-            var screen = (RectTransform)garage.transform.Find("SafeArea");
-            var rect = At("LiveCar", screen, Pin.Middle, 90, 440, 1000, 750);
-            rect.SetSiblingIndex(screen.Find("Pedestal").GetSiblingIndex() + 1);
-            var image = rect.gameObject.AddComponent<RawImage>();
-            image.texture = texture;
-            image.raycastTarget = false;
-
-            var preview = rect.gameObject.AddComponent<GaragePreview>();
-            Set(preview, "stage", stage);
-            Set(preview, "turntable", turntable);
-            Set(preview, "kit", model.GetComponent<CarKit>());
-
-            var banner = At("NewPart", screen, Pin.Middle, 239, 560, 700, 184);
-            Sliced(banner, "ribbon_orange_hazard");
-            RibbonText(banner, "NEW PART!", 76);
-            banner.gameObject.SetActive(false);
-            Set(preview, "banner", banner);
-            Set(garage, "preview", preview);
-            stage.SetActive(false);
         }
 
         private static void BuildProjectContext()
@@ -214,7 +151,7 @@ namespace ArmorRush.EditorTools
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var canvas = CreateCanvas("LoadingCanvas", 100);
-            BuildLoading(canvas.transform);
+            ScreenBuilder.BuildLoading(canvas.transform);
             EditorSceneManager.SaveScene(scene, LoadingPath);
         }
 
@@ -237,15 +174,15 @@ namespace ArmorRush.EditorTools
             return go;
         }
 
-        private static UIRoot BuildCanvas()
+        private static UIRoot BuildCanvas(CarKit kit)
         {
             var go = CreateCanvas("UI", 0);
             var root = go.AddComponent<UIRoot>();
             var damage = BuildDamageNumbers(go.transform);
             Set(root, "damageNumbers", damage);
             Set(root, "hud", BuildHud(go.transform));
-            Set(root, "menu", BuildMenu(go.transform));
-            Set(root, "garage", BuildGarage(go.transform));
+            Set(root, "menu", ScreenBuilder.BuildMenu(go.transform));
+            Set(root, "garage", ScreenBuilder.BuildGarage(go.transform, kit));
             Set(root, "win", BuildWin(go.transform));
             Set(root, "outOfArmor", BuildOutOfArmor(go.transform));
             Set(root, "settings", BuildSettings(go.transform));
@@ -379,93 +316,6 @@ namespace ArmorRush.EditorTools
             rect.anchorMin = rect.anchorMax = Vector2.zero;
             rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, distance + rect.sizeDelta.y / 2f);
             return rect;
-        }
-
-        private static void Art(Transform parent, string name, float x, float y, float size)
-        {
-            var sprite = ArtSprite(name);
-            if (sprite != null) Picture(At(name, parent, Pin.Middle, x, y, size, size), sprite).preserveAspect = true;
-        }
-
-        private static MainMenuScreen BuildMenu(Transform canvas)
-        {
-            // No background: the road and the car behind it are the menu's picture.
-            var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe);
-            Shade(view.transform, "TopShade", true, 920f, 0.85f);
-            Shade(view.transform, "BottomShade", false, 900f, 0.8f);
-
-            var coins = CoinPlate(safe, 50, 150);
-            Set(view, "coinsText", coins);
-            Slide(coins.transform.parent, new Vector2(-500, 0), 0.05f);
-            var settings = RoundButton(safe, "Settings", 969, 130, Icon("gear"), 104);
-            Set(view, "settingsButton", settings);
-            Slide(settings.transform, new Vector2(320, 0), 0.05f);
-
-            var logo = At("Logo", safe, Pin.Top, 274, 330, 630, 630);
-            if (ArtSprite("logo") != null) Picture(Stretch("Picture", logo), ArtSprite("logo")).preserveAspect = true;
-            else
-            {
-                Caption(logo, "Armor", -150, 40, 930, 240, "ARMOR", 230, Hex("FFE14A"));
-                Caption(logo, "Rush", -150, 250, 930, 250, "RUSH", 250, Hex("FF8A1A"));
-            }
-
-            Slide(logo, new Vector2(0, 1100), 0f);
-
-            var garage = SideTile(safe, "Garage", 40, "btn_octagon", ArtSprite("car"), "GARAGE");
-            Set(view, "garageButton", garage);
-            Slide(garage.transform, new Vector2(-560, 0), 0.1f);
-            var daily = SideTile(safe, "Daily", 939, "btn_orange", Icon("calendar"), "DAILY");
-            var badge = Skin(Box("Badge", daily.transform, 96, -30, 130, 74), "pill_red");
-            Set(view, "dailyButton", daily);
-            Set(view, "dailyBadge", badge.gameObject);
-            Set(view, "dailyText", Caption(badge.transform, "Reward", 10, -2, 110, 70, "+50", 40));
-            Slide(daily.transform, new Vector2(560, 0), 0.14f);
-
-            // The steel frame is the button, the orange plate with the warning patches lies on it.
-            var frame = Sliced(At("Play", safe, Pin.Bottom, 217, 2040, 745, 250), "btn_steel");
-            var face = Sliced(Box("Face", frame.transform, 24, 20, 697, 194), "btn_orange_hazard").transform;
-            var level = Caption(face, "Label", 112, -8, 473, 194, "LEVEL 1", 104);
-            level.fontSharedMaterial = Outline("6E2600");
-            var play = Button(frame);
-            Set(view, "playButton", play);
-            Set(view, "levelText", level);
-            Slide(play.transform, new Vector2(0, -620), 0.08f);
-            play.gameObject.AddComponent<UIPulse>();
-            var difficulty = Badge(safe, 429, 1984);
-            Set(view, "difficulty", difficulty);
-            Slide(difficulty, new Vector2(0, -620), 0.08f);
-            return view;
-        }
-
-        // A side entry of the main menu: a picture on a steel or orange plate and a label strip under it.
-        private static Button SideTile(Transform safe, string name, float x, string sprite, Sprite picture, string text)
-        {
-            var image = Skin(At(name, safe, Pin.Top, x, 400, 200, 200), sprite);
-            Picture(Box("Picture", image.transform, 28, 14, 144, 144), picture).preserveAspect = true;
-            var strip = Sliced(Box("Strip", image.transform, -14, 172, 228, 74), "steel_plaque", true).transform;
-            Caption(strip, "Label", 14, -4, 200, 74, text, 42);
-            return Button(image);
-        }
-
-        private static void Shade(Transform view, string name, bool top, float height, float alpha)
-        {
-            var rect = Node(name, view);
-            rect.anchorMin = new Vector2(0f, top ? 1f : 0f);
-            rect.anchorMax = new Vector2(1f, top ? 1f : 0f);
-            rect.pivot = new Vector2(0.5f, top ? 1f : 0f);
-            rect.sizeDelta = new Vector2(0f, height);
-            rect.SetAsFirstSibling();
-
-            var image = Picture(rect, Gradient(top));
-            var color = Hex("1B1260");
-            color.a = alpha;
-            image.color = color;
-        }
-
-        // Opaque at the edge of the screen, gone towards the car.
-        private static Sprite Gradient(bool top)
-        {
-            return Generated(top ? "shade_top" : "shade_bottom", 4, 128, (x, y) => Smooth(top ? y : 1f - y));
         }
 
         // Clear in the middle, opaque in the corners.
@@ -947,84 +797,5 @@ namespace ArmorRush.EditorTools
             return view;
         }
 
-        private static GarageScreen BuildGarage(Transform canvas)
-        {
-            var view = View<GarageScreen>("garage_screen", canvas, out var safe);
-            Backdrop(view.transform, 0.35f);
-
-            Set(view, "coinsText", CoinPlate(safe, 40, 140));
-            Set(view, "closeButton", Button(Skin(At("Close", safe, Pin.Top, 999, 135, 140, 140), "btn_close_hex")));
-            var ribbon = At("Title", safe, Pin.Top, 230, 300, 720, 184);
-            Sliced(ribbon, "ribbon_orange_hazard");
-            RibbonText(ribbon, "GARAGE", 92);
-
-            // The car area gives way on short screens: it hangs from the middle, the rows from the bottom.
-            Picture(At("Pedestal", safe, Pin.Middle, 174, 850, 830, 358), Icon("pedestal")).preserveAspect = true;
-
-            var rows = new Object[]
-            {
-                UpgradeCard(safe, 0, UpgradeType.Damage, "Turret Damage", "turret"),
-                UpgradeCard(safe, 1, UpgradeType.FireRate, "Fire Rate", "bolt"),
-                UpgradeCard(safe, 2, UpgradeType.Armor, "Armor", "shield"),
-                UpgradeCard(safe, 3, UpgradeType.CoinBonus, "Coin Bonus", "coins")
-            };
-            Set(view, "rows", rows);
-            return view;
-        }
-
-        private static UpgradeRow UpgradeCard(Transform safe, int index, UpgradeType type, string name, string icon)
-        {
-            var card = Sliced(At(name, safe, Pin.Bottom, 40, 1310 + index * 262, 1099, 236), "steel_card").transform;
-            Sliced(Box("Well", card, 26, 24, 180, 180), "steel_well");
-            Picture(Box("Icon", card, 41, 39, 150, 150), Icon(icon)).preserveAspect = true;
-            Caption(card, "Name", 230, 20, 490, 70, name, 54, align: TextAlignmentOptions.Left);
-            var level = Caption(card, "Level", 230, 92, 140, 60, "LV 0", 42, Hex("FCDF3F"), TextAlignmentOptions.Left);
-            var value = Caption(card, "Value", 376, 92, 344, 60, "", 42, Hex("7CFF4A"), TextAlignmentOptions.Left);
-            var bar = Box("Bar", card, 230, 160, 490, 42);
-            Sliced(bar, "bar_track_panel");
-            var fill = Fill("Fill", bar, "bar_fill_orange", 6);
-            var buy = TextButton(Box("Buy", card, 742, 46, 330, 140), "btn_green", "0", 60, out var cost, "coin");
-
-            Slide(card, new Vector2(1250, 0), 0.5f + index * 0.07f);
-            var row = card.gameObject.AddComponent<UpgradeRow>();
-            Set(row, "type", (int)type);
-            Set(row, "levelText", level);
-            Set(row, "valueText", value);
-            Set(row, "costText", cost);
-            Set(row, "costIcon", buy.transform.Find("Content/Icon").gameObject);
-            Set(row, "progressFill", fill);
-            Set(row, "buyingFill", Sprite("bar_fill_orange"));
-            Set(row, "maxedFill", Sprite("bar_fill_green"));
-            Set(row, "lockedSprite", Sprite("btn_steel_disabled"));
-            Set(row, "maxedSprite", Sprite("btn_gold"));
-            Set(row, "buyButton", buy);
-            return row;
-        }
-
-        private static LoadingScreen BuildLoading(Transform canvas)
-        {
-            var root = Stretch("loading_screen", canvas);
-            var view = root.gameObject.AddComponent<LoadingScreen>();
-            Backdrop(root, 0.25f);
-            var safe = Stretch("SafeArea", root);
-            safe.gameObject.AddComponent<SafeArea>();
-
-            if (ArtSprite("logo") != null) Art(safe, "logo", 139, 300, 900);
-            else
-            {
-                var logo = At("Logo", safe, Pin.Middle, 89, 420, 1000, 520);
-                Caption(logo, "Armor", 0, 0, 1000, 260, "ARMOR", 240, Hex("FFE14A"));
-                Caption(logo, "Rush", 0, 240, 1000, 280, "RUSH", 270, Hex("FF8A1A"));
-            }
-
-            Art(safe, "car", 214, 1150, 750);
-            var bar = At("Bar", safe, Pin.Bottom, 140, 2080, 899, 90);
-            Sliced(bar, "bar_track_steel");
-            Set(view, "barFill", Fill("Fill", bar, "bar_fill_yellow", 9));
-            Set(view, "percentText", Label(Stretch("Percent", bar), "0%", 50));
-            Label(At("Loading", safe, Pin.Bottom, 189, 2190, 800, 80), "Loading...", 54);
-            Label(At("Tip", safe, Pin.Bottom, 89, 2290, 1001, 70), "Tip: shoot a gate to take its perk", 42, Hex("C9C4D8"));
-            return view;
-        }
     }
 }

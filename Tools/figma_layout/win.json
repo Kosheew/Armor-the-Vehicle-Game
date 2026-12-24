@@ -1,0 +1,23 @@
+{"nodes":[
+{"name": "art rays", "parent": -1, "kind": "art", "x": -31, "y": 140, "w": 1240, "h": 1240, "alpha": 1, "sprite": "rays"},
+{"name": "ribbon", "parent": -1, "kind": "image", "x": 122, "y": 330, "w": 936, "h": 210, "alpha": 1, "sprite": "ui_ribbon"},
+{"name": "title", "parent": -1, "kind": "text", "x": 269.5, "y": 339.4, "w": 640, "h": 147, "alpha": 1, "text": "YOU WIN!", "size": 108, "color": "ffffff", "align": "CENTER", "stroke": 8, "strokeColor": "6e2600", "shadow": 9, "shadowColor": "6e2600"},
+{"name": "hard", "parent": -1, "kind": "node", "x": 400, "y": 540, "w": 380, "h": 92, "alpha": 1},
+{"name": "pill_hard", "parent": 3, "kind": "image", "x": 400, "y": 540, "w": 380, "h": 92, "alpha": 1, "sprite": "ui_pill_hard"},
+{"name": "hard text", "parent": 3, "kind": "text", "x": 400, "y": 554, "w": 380, "h": 66, "alpha": 1, "text": "HARD  x2", "size": 48, "color": "ffffff", "align": "CENTER", "stroke": 4, "strokeColor": "6a000c", "shadow": 4, "shadowColor": "6a000c"},
+{"name": "art coins", "parent": -1, "kind": "art", "x": 264, "y": 660, "w": 650, "h": 650, "alpha": 1, "sprite": "coins"},
+{"name": "panel_300", "parent": -1, "kind": "image", "x": 176, "y": 1330, "w": 827, "h": 328, "alpha": 1, "sprite": "ui_panel_300"},
+{"name": "art coin", "parent": -1, "kind": "art", "x": 330, "y": 1360, "w": 130, "h": 130, "alpha": 1, "sprite": "coin"},
+{"name": "reward", "parent": -1, "kind": "text", "x": 470, "y": 1352, "w": 420, "h": 150, "alpha": 1, "text": "+450", "size": 110, "color": "7cff4a", "align": "LEFT", "stroke": 9, "strokeColor": "0b0e1c", "shadow": 9, "shadowColor": "0b0e1c"},
+{"name": "bonus", "parent": -1, "kind": "text", "x": 190, "y": 1510, "w": 799, "h": 68, "alpha": 1, "text": "BOSS BONUS +150", "size": 50, "color": "fcdf3f", "align": "CENTER", "stroke": 4, "strokeColor": "0b0e1c", "shadow": 4, "shadowColor": "0b0e1c"},
+{"name": "claim", "parent": -1, "kind": "node", "x": 214, "y": 1750, "w": 750, "h": 222, "alpha": 1},
+{"name": "btn_teal_206", "parent": 11, "kind": "image", "x": 196, "y": 1750, "w": 786, "h": 248, "alpha": 1, "sprite": "ui_btn_teal_206"},
+{"name": "CLAIM X2", "parent": 11, "kind": "text", "x": 444.3, "y": 1793.5, "w": 404, "h": 115, "alpha": 1, "text": "CLAIM X2", "size": 84, "color": "ffffff", "align": "CENTER", "stroke": 7, "strokeColor": "05535f", "shadow": 7, "shadowColor": "05535f"},
+{"name": "art playAd", "parent": 11, "kind": "art", "x": 329.7, "y": 1804.7, "w": 96.6, "h": 96.6, "alpha": 1, "sprite": "playAd"},
+{"name": "next", "parent": -1, "kind": "node", "x": 264, "y": 2040, "w": 650, "h": 206, "alpha": 1},
+{"name": "btn_orange_190", "parent": 15, "kind": "image", "x": 246, "y": 2040, "w": 686, "h": 232, "alpha": 1, "sprite": "ui_btn_orange_190"},
+{"name": "next text", "parent": 15, "kind": "text", "x": 403.5, "y": 2078.5, "w": 371, "h": 109, "alpha": 1, "text": "LEVEL 13", "size": 80, "color": "ffffff", "align": "CENTER", "stroke": 7, "strokeColor": "6e2600", "shadow": 7, "shadowColor": "6e2600"},
+{"name": "home", "parent": -1, "kind": "node", "x": 40, "y": 2300, "w": 240, "h": 146, "alpha": 1},
+{"name": "btn_steel_130", "parent": 18, "kind": "image", "x": 22, "y": 2300, "w": 276, "h": 172, "alpha": 1, "sprite": "ui_btn_steel_130"},
+{"name": "HOME", "parent": 18, "kind": "text", "x": 88.5, "y": 2331.5, "w": 143, "h": 63, "alpha": 1, "text": "HOME", "size": 46, "color": "ffffff", "align": "CENTER", "stroke": 7, "strokeColor": "1c2240", "shadow": 4, "shadowColor": "1c2240"}
+]}

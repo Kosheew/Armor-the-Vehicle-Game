@@ -19,7 +19,7 @@ namespace ArmorRush.UI
         [SerializeField] private Button garageButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button dailyButton;
-        [SerializeField] private TMP_Text dailyText;
+        [SerializeField, Tooltip("The plus on the coin plate")] private Button coinsButton;
         [SerializeField] private GameObject dailyBadge;
 
         private ProgressService _progress;
@@ -33,6 +33,8 @@ namespace ArmorRush.UI
             garageButton.onClick.AddListener(() => garage());
             settingsButton.onClick.AddListener(() => settings());
             dailyButton.onClick.AddListener(() => openDaily());
+            // shortcut: no shop yet, the daily gift is the only place that gives coins; open the shop when there is one.
+            coinsButton.onClick.AddListener(() => openDaily());
         }
 
         public void Refresh()
@@ -41,7 +43,6 @@ namespace ArmorRush.UI
             levelText.text = $"LEVEL {_progress.Level}";
             difficulty.Show(ProgressService.GetDifficulty(_progress.Level));
             dailyBadge.SetActive(_progress.CanClaimDaily);
-            dailyText.text = $"+{UIText.Number(_progress.DailyReward)}";
         }
 
         /// <summary>Slides everything away and then hides the screen.</summary>
