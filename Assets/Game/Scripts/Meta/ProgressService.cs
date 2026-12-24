@@ -71,19 +71,23 @@ namespace ArmorRush.Meta
             return Mathf.RoundToInt((kill + win * _config.bossRewardMul) * bonus) - Mathf.RoundToInt((kill + win) * bonus);
         }
 
-        /// <summary>Pays a finished run. <paramref name="share"/> is below one for a level played again.</summary>
-        public int FinishRun(int level, int kills, bool won, bool boss = false, float share = 1f)
+        /// <summary>What a run pays, without paying it. <paramref name="share"/> is below one for a level played again.</summary>
+        public int RunReward(int level, int kills, bool won, bool boss = false, float share = 1f)
         {
             float reward = kills * _config.coinsPerKill;
-
             if (won)
             {
                 float win = _config.winReward + _config.winRewardPerLevel * (level - 1);
                 reward += boss ? win * _config.bossRewardMul : win;
-                _save.Data.level = Math.Max(_save.Data.level, level + 1);
             }
 
-            int paid = Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus) * share);
+            return Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus) * share);
+        }
+
+        public int FinishRun(int level, int kills, bool won, bool boss = false, float share = 1f)
+        {
+            int paid = RunReward(level, kills, won, boss, share);
+            if (won) _save.Data.level = Math.Max(_save.Data.level, level + 1);
             _save.Data.coins += paid;
             Commit();
             return paid;
@@ -160,11 +164,12 @@ namespace ArmorRush.Meta
             _config.dailyRewards[DailyGiftRules.DayIndex(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak,
                 _config.dailyRewards.Length)];
 
-        public bool TryClaimDaily()
+        /// <summary>Takes today's gift; a watched ad gives it twice.</summary>
+        public bool TryClaimDaily(int times = 1)
         {
             if (!CanClaimDaily) return false;
 
-            int reward = DailyReward;
+            int reward = DailyReward * times;
             _save.Data.dailyStreak = DailyGiftRules.StreakAfterClaim(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak);
             _save.Data.lastDailyDay = Today;
             _save.Data.coins += reward;

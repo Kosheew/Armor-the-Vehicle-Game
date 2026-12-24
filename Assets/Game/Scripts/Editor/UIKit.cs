@@ -307,21 +307,6 @@ namespace ArmorRush.EditorTools
             return button;
         }
 
-        /// <summary>A steel button. With an icon, the icon and the text stand together in the middle.</summary>
-        public static Button TextButton(RectTransform rect, string sprite, string text, float size, out TMP_Text label,
-            string icon = null)
-        {
-            float w = rect.sizeDelta.x, h = rect.sizeDelta.y;
-            var image = Skin(rect, sprite);
-            if (w >= 420f) Rivets(image.transform, w, h);
-            if (icon == null) label = Caption(image.transform, "Label", 50, -6, w - 100, h, text, size);
-            else IconText(Box("Content", image.transform, 40, -6, w - 80, h), icon, size * 1.15f, text, size, out label);
-            label.fontSharedMaterial = Outline(OutlineFor(sprite));
-            var button = Button(image);
-            DisabledLook(button, "btn_steel_disabled");
-            return button;
-        }
-
         /// <summary>An icon and a text side by side, centred together whatever the text is.</summary>
         public static Image IconText(RectTransform row, string icon, float iconSize, string text, float size, out TMP_Text label)
         {
@@ -367,6 +352,7 @@ namespace ArmorRush.EditorTools
             }
             else if (value is int number) property.intValue = number;
             else if (value is float real) property.floatValue = real;
+            else if (value is string text) property.stringValue = text;
             else if (value is Vector2 vector) property.vector2Value = vector;
             else property.objectReferenceValue = (Object)value;
 

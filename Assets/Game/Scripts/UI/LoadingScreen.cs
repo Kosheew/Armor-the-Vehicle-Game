@@ -38,17 +38,17 @@ namespace ArmorRush.UI
         private void Update()
         {
             if (_speed > 0f) Show(Mathf.MoveTowards(_share, WaitingFill, _speed * Time.unscaledDeltaTime));
-
-            int percent = Mathf.RoundToInt(_share * 100f);
-            if (percent == _shownPercent) return;
-            _shownPercent = percent;
-            percentText.text = $"{percent}%";
         }
 
         private void Show(float share)
         {
             _share = share;
             bar.Show(share);
+
+            int percent = Mathf.RoundToInt(share * 100f);
+            if (percent == _shownPercent) return;
+            _shownPercent = percent;
+            percentText.text = $"{percent}%";
         }
 
         private async UniTask Animate(float seconds, System.Action<float> step, CancellationToken ct)

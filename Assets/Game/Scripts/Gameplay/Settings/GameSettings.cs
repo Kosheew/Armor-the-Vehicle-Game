@@ -37,6 +37,11 @@ namespace ArmorRush.Gameplay
         [Header("Spawn Settings")]
         [SerializeField, Tooltip("Not used any more: the spawn interval is set per wave in LevelWaves")]
         private float spawnIntervalEnemy = 2f;
+
+        [Header("Links")]
+        [SerializeField, Tooltip("Opened by PRIVACY POLICY in the settings")]
+        private string privacyPolicyUrl = "";
+
         public int MaxEnemies => maxEnemies;
         public int MaxBullets => maxBullets;
         public float TimeGame => timeGame;
@@ -46,5 +51,6 @@ namespace ArmorRush.Gameplay
         public float OffsetGround => offsetGround;
         public float SpawnIntervalEnemy => spawnIntervalEnemy;
         public int FrameRate => frameRate;
+        public string PrivacyPolicyUrl => privacyPolicyUrl;
     }
 }

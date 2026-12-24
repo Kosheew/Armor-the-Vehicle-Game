@@ -21,3 +21,4 @@ MonoBehaviour:
   speedGround: 30
   offsetGround: 105
   spawnIntervalEnemy: 0.95
+  privacyPolicyUrl: 

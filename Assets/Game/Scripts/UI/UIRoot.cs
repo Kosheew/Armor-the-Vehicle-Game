@@ -40,15 +40,17 @@ namespace ArmorRush.UI
         private CarKit _kit;
         private FtueService _ftue;
         private GameLaunch _launch;
+        private GameSettings _settings;
         private bool _dailyAutoShown;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
             IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
             GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss, FtueService ftue,
-            GameLaunch launch)
+            GameLaunch launch, GameSettings gameSettings)
         {
             _launch = launch;
+            _settings = gameSettings;
             _ftue = ftue;
             _boss = boss;
             _flow = flow;
@@ -73,10 +75,10 @@ namespace ArmorRush.UI
 
             menu.Bind(_progress, PlayFromMenu, OpenSettings);
             hud.Bind(_session.Pause);
-            settings.Bind(_sound, _vibration, CloseSettings, GoHome);
+            settings.Bind(_sound, _vibration, CloseSettings, GoHome, OpenPrivacy);
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
-            dailyGift.Bind(_progress, ClaimDaily, CloseDaily);
-            outOfArmor.Bind(_session.Revive, Retry, GoHome);
+            dailyGift.Bind(_progress, () => _session.AdReady, ClaimDaily, ClaimDailyDouble, CloseDaily);
+            outOfArmor.Bind(_session.ReviveForCoins, _session.ReviveForAd, Retry, GoGarage, GoHome);
             garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, PlayFromGarage, _ftue);
 
             _session.StateChanged += Show;
@@ -93,7 +95,17 @@ namespace ArmorRush.UI
             outOfArmor.Hide();
             door.gameObject.SetActive(false);
             hub.Init(this);
+
+            // GARAGE in the lost run reloads the scene and comes back here.
+            bool toGarage = _launch.Garage;
+            _launch.Garage = false;
+            if (toGarage) _dailyAutoShown = true;
             Show(_session.State);
+            if (!toGarage) return;
+
+            menu.Hide();
+            _camera.Cut(CameraShot.Garage);
+            garage.Open();
         }
 
         /// <summary>The camera flies behind the car and the run starts when it gets there.</summary>
@@ -152,8 +164,8 @@ namespace ArmorRush.UI
             if (state == GameState.OutOfArmor)
             {
                 _sound.Play(SoundId.PopupOpen);
-                outOfArmor.Open(_timer.Elapsed, _timer.Duration, _progress.Coins, _session.ReviveCost,
-                    _session.ReviveByAd, !_session.ReviveUsed, _session.CanRevive,
+                outOfArmor.Open(_timer.Elapsed, _timer.Duration, _session.Reward, _session.ReviveCost,
+                    _session.ReviveUsed, _session.CanReviveForCoins, _session.CanReviveForAd,
                     _boss.IsBossLevel ? _boss.HealthShare : -1f);
             }
             else outOfArmor.Hide();
@@ -165,8 +177,7 @@ namespace ArmorRush.UI
                 _session.CanDoubleReward, _session.DoubleReward, OpenWin);
 
         private void OpenWin() =>
-            win.Open(_session.Level + 1, _progress.Coins, _session.Reward, _session.CanDoubleReward,
-                _session.BossBonus);
+            win.Open(_session.Level, _session.Reward, _session.CanDoubleReward, _session.BossBonus);
 
         private void RefreshResult()
         {
@@ -224,13 +235,23 @@ namespace ArmorRush.UI
             dailyGift.Open();
         }
 
-        private void CloseDaily() => dailyGift.Hide();
+        private void CloseDaily()
+        {
+            if (!_session.IsShowingAd) dailyGift.Hide();
+        }
 
         private void ClaimDaily()
         {
+            if (!_session.IsShowingAd) Claim(1);
+        }
+
+        private void ClaimDailyDouble() => _session.WatchAd("daily_double", () => Claim(2));
+
+        private void Claim(int times)
+        {
             int day = _progress.DailyClaimedCount + 1;
-            int coins = _progress.DailyReward;
-            if (!_progress.TryClaimDaily()) return;
+            int coins = _progress.DailyReward * times;
+            if (!_progress.TryClaimDaily(times)) return;
 
             dailyGift.Hide();
             hub.PlayDaily(day, coins);
@@ -251,6 +272,13 @@ namespace ArmorRush.UI
         {
             settings.Hide();
             _session.Resume();
+        }
+
+        private void OpenPrivacy()
+        {
+            if (string.IsNullOrEmpty(_settings.PrivacyPolicyUrl))
+                Debug.LogWarning("[UI] No privacy policy URL in GameSettings");
+            else Application.OpenURL(_settings.PrivacyPolicyUrl);
         }
 
         public void OpenGarage()
@@ -321,6 +349,14 @@ namespace ArmorRush.UI
 
             _session.Abandon();
             _flow.ForceEnter<EnterMenuFlowState>();
+        }
+
+        private void GoGarage()
+        {
+            if (IsBusy) return;
+
+            _launch.Garage = true;
+            GoHome();
         }
 
         private void RefreshArmor() => hud.SetArmor(_car.Health, _car.MaxHealth);
