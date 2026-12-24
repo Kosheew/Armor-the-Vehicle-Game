@@ -45,6 +45,7 @@ namespace ArmorRush.UI
         private IVibrationService _vibration;
         private bool _adShown;
         private float _nextTick;
+        private bool _popUpDue;
 
         [Inject]
         public void Construct(ProgressService progress, ShopService shopService, StarterOfferService offer,
@@ -91,7 +92,14 @@ namespace ArmorRush.UI
             _offer.Refresh();
             if (_pass.IsUnlocked) _pass.Refresh();
             nav.Refresh();
-            if (!canPopUp || _open.Count > 0) return;
+            _popUpDue = canPopUp;
+        }
+
+        // Called when the way to the menu is over: before that nothing opens, and the news would be lost.
+        private void ShowNews()
+        {
+            _popUpDue = false;
+            if (_open.Count > 0 || sequence.IsShown) return;
             if (_ranks.UnseenTier >= 0) ShowRankUp();
             else if (!_pass.LastPayout.IsEmpty)
             {
@@ -124,6 +132,7 @@ namespace ArmorRush.UI
 
         public void CloseAll()
         {
+            _popUpDue = false;
             sequence.Hide();
             foreach (var view in _open) view.Hide();
             _open.Clear();
@@ -319,7 +328,9 @@ namespace ArmorRush.UI
 
         private void Update()
         {
-            if (_root == null || Time.unscaledTime < _nextTick) return;
+            if (_root == null) return;
+            if (_popUpDue && !IsBusy && !_root.IsBusy) ShowNews();
+            if (Time.unscaledTime < _nextTick) return;
             _nextTick = Time.unscaledTime + 1f;
             if (_open.Count > 0) _open[_open.Count - 1].Tick();
             else if (nav.isActiveAndEnabled) nav.Tick();
