@@ -56,7 +56,7 @@ Everything visible is made by `ArmorRushBuilder.Build` and then `RunContentBuild
 `Recordings/AutoPilot/autopilot.json` turns on `AutoPilot` (Editor only, own save file). It aims with
 an error of 3 degrees, picks random gates and always buys the cheapest upgrade.
 
-- `{"fast":true,"buy":true,"lastLevel":50,"maxAttempts":8}` — a clean save to level 50 with no drawing.
+- `{"fast":true,"buy":true,"lastLevel":70,"maxAttempts":8}` — a clean save to level 70 with no drawing.
 - `{"levels":[5,15,25],"weapons":["machine_gun","shotgun","rocket"]}` — a tour for a video.
 - `{"mode":"BossRush"}` / `{"mode":"Daily"}` — one event.
 - The result is `autopilot.csv`: level, attempt, won, seconds, health left, kills, coins, bank,
@@ -69,37 +69,55 @@ an error of 3 degrees, picks random gates and always buys the cheapest upgrade.
 
 ## Result of the final run
 
-Clean save, machine gun, first car, no weapons or cars bought. Levels 20 and 50 were played three
-times on their own after the last change (boss of 20: health 1.8 → 2.3), with the upgrades of the run.
+One clean save to level 70, machine gun, first car, no weapons or cars bought, up to 8 tries per level.
+`Run, s` is the column `seconds` of `autopilot.csv`: an ordinary level is won at 30 s, a boss level when
+the boss falls, a lost run ends earlier.
 
-| Levels | Wins / runs | Win rate | HP left, mean | HP left, least | Coins per win | Upgrades A/D/R/C |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1-5 | 5/5 | 100% | 55% | 29% | 201 | 5/4/2/0 |
-| 6-10 | 5/5 | 100% | 56% | 25% | 341 | 9/8/5/3 |
-| 11-15 | 5/5 | 100% | 70% | 51% | 627 | 12/11/9/6 |
-| 16-20 | 7/7 | 100% | 74% | 48% | 953 | 15/14/12/10 |
-| 21-25 | 5/5 | 100% | 59% | 37% | 1105 | 18/16/14/12 |
-| 26-30 | 5/5 | 100% | 59% | 46% | 1383 | 20/18/16/14 |
-| 31-35 | 5/5 | 100% | 59% | 18% | 1552 | 20/20/19/16 |
-| 36-40 | 5/5 | 100% | 52% | 25% | 1967 | 20/20/20/20 |
-| 41-45 | 5/5 | 100% | 26% | 8% | 2309 | 20/20/20/20 |
-| 46-50 | 7/12 | 58% | 28% | 4% | 2613 | 20/20/20/20 |
+| Levels | Wins / runs | Win rate | Run, s: mean of all | Won runs, s | HP left, mean | HP left, least | Coins per win | Upgrades A/D/R/C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1-5 | 5/5 | 100% | 30.9 | 30-35 | 65% | 42% | 200 | 5/4/2/0 |
+| 6-10 | 5/5 | 100% | 30.6 | 30-33 | 64% | 47% | 352 | 9/8/5/3 |
+| 11-15 | 5/5 | 100% | 31.2 | 30-36 | 70% | 44% | 649 | 12/11/9/7 |
+| 16-20 | 5/5 | 100% | 32.2 | 30-41 | 77% | 66% | 973 | 16/14/12/10 |
+| 21-25 | 5/5 | 100% | 30.6 | 30-33 | 67% | 27% | 1108 | 18/17/14/12 |
+| 26-30 | 5/5 | 100% | 30.4 | 30-32 | 51% | 23% | 1391 | 20/19/16/14 |
+| 31-35 | 5/5 | 100% | 30.6 | 30-33 | 77% | 62% | 1639 | 20/20/19/16 |
+| 36-40 | 5/5 | 100% | 30.1 | 30 | 58% | 36% | 2005 | 20/20/20/20 |
+| 41-45 | 5/5 | 100% | 30.5 | 30-33 | 40% | 13% | 2394 | 20/20/20/20 |
+| 46-50 | 5/11 | 45% | 28.4 | 30-35 | 24% | 3% | 2519 | 20/20/20/20 |
+| 51-55 | 5/5 | 100% | 29.8 | 29-30 | 65% | 37% | 2591 | 20/20/20/20 |
+| 56-60 | 5/5 | 100% | 30.8 | 30-34 | 41% | 2% | 2801 | 20/20/20/20 |
+| 61-65 | 5/9 | 56% | 29.2 | 30-32 | 68% | 53% | 3196 | 20/20/20/20 |
+| 66-70 | 3/27 | 11% | 24.3 | 30-34 | 24% | 15% | 3310 | 20/20/20/20 |
 
-| Boss level | Fight, s | HP left |
-| --- | --- | --- |
-| 5 | 13 | 71% |
-| 10 | 15 | 45% |
-| 15 | 13 | 51% |
-| 20 | 16/8/15 | 66%/91%/55% |
-| 25 | 10 | 66% |
-| 30 | 15 | 49% |
-| 35 | 10 | 88% |
-| 40 | 13 | 58% |
-| 45 | 15 | 40% |
-| 50 | 17/12/22 | 7%/43%/17% |
+HP left counts won runs only. The boss comes at 20 s, so the fight is the run without them (goal: 8-14 s).
 
-- No wall: the only losses are on 47-49 (1-2 each), where the bot has nothing more to buy for its first car
-  and 20k+ coins lie unspent. A player has a better weapon and car by then.
+| Boss level | Run, s | Fight, s | HP left |
+| --- | --- | --- | --- |
+| 5 | 34.7 | 15 | 77% |
+| 10 | 32.8 | 13 | 63% |
+| 15 | 36.0 | 16 | 44% |
+| 20 | 41.2 | 21 | 66% |
+| 25 | 33.1 | 13 | 81% |
+| 30 | 32.2 | 12 | 43% |
+| 35 | 32.9 | 13 | 67% |
+| 40 | 30.4 | 10 | 69% |
+| 45 | 32.6 | 13 | 44% |
+| 50 | 34.6 | 15 | 66% |
+| 55 | 29.0 | 9 | 97% |
+| 60 | 33.8 | 14 | 49% |
+| 65 | 32.1 | 12 | 67% |
+| 70 | 33.9 | 14 | 32% |
+
+- One run per level is little: the boss of 20 took 8-16 s in four earlier runs and 21 s here, because the
+  bot picks random gates. Change a number only after several runs of the same level.
+- **Levels 51+** take the waves of the last 20 levels in a circle (`WaveCatalog.EndlessLevels`: 51 = 31,
+  55 = 35, 70 = 50, 71 = 31), so bosses, hordes and peaks stay in their places. Enemy health goes on
+  growing by `ProgressService`; the boss multiplier is never above that of level 50 (`BossRun`).
+- Up to 50 the only losses are on 47 (5) and 48 (1), where the bot has nothing more to buy for its first
+  car and 20k+ coins lie unspent. A player has a better weapon and car by then.
+- **The first car ends at about level 66.** The bot lost all 8 tries on 67 and on 69 with 96k coins
+  unspent (it buys no weapons and no cars). How far the best car and weapon go is not measured.
 - The bot is better than a new player, so its win rate says nothing about the target of 65-80%: watch
   `HP left` here and check the win rate on real players.
 - All upgrades of the first car are full on level 40, not on 80-100 as the design says: there are
