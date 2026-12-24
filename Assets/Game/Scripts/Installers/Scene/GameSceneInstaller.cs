@@ -64,6 +64,7 @@ namespace ArmorRush.Installers
             InstallPools();
 
             Container.Bind<EnemySpawner>().AsSingle();
+            Container.BindInterfacesTo<RoadThings>().AsSingle();
             Container.Bind<GameSession>().AsSingle();
             Container.Bind<GameController>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
         }

@@ -77,8 +77,15 @@ namespace ArmorRush.Gameplay
             float step = bulletSettings.BulletSpeed * Time.deltaTime;
 
             // A piercing bullet can pass several zombies within one frame's sweep.
-            while (TryHit(step, out var target, out var gate))
+            while (TryHit(step, out var target, out var gate, out var thing, out var weak))
             {
+                if (thing != null)
+                {
+                    _pools.Despawn(this);
+                    thing.Hit(_damage);
+                    return;
+                }
+
                 // A perk gate stops every bullet and does not pass the shot on to the zombies behind it.
                 if (gate != null)
                 {
@@ -91,24 +98,26 @@ namespace ArmorRush.Gameplay
                 {
                     // Same order as before perks: back to the pool first, then the damage.
                     _pools.Despawn(this);
-                    Strike(target);
+                    Strike(target, weak);
                     return;
                 }
 
                 _pierceLeft--;
                 _struck[_struckCount++] = target;
-                Strike(target);
+                Strike(target, weak);
             }
 
             transform.position += _direction * step;
             if (_life <= 0f) _pools.Despawn(this);
         }
 
-        // The nearest zombie or perk gate on the way that this bullet has not hit yet; everything else is flown past.
-        private bool TryHit(float distance, out Enemy target, out PerkGate gate)
+        // The nearest zombie, perk gate or barrel on the way that this bullet has not hit yet; the rest is flown past.
+        private bool TryHit(float distance, out Enemy target, out PerkGate gate, out IBulletTarget thing, out WeakSpot weak)
         {
             target = null;
             gate = null;
+            thing = null;
+            weak = null;
             float nearest = float.MaxValue;
             bool gatesOpen = _gates.IsOpen;
             int count = Physics.SphereCastNonAlloc(transform.position, Radius, _direction, Hits, distance, ~0,
@@ -125,6 +134,30 @@ namespace ArmorRush.Gameplay
                     nearest = Hits[i].distance;
                     target = enemy;
                     gate = null;
+                    thing = null;
+                    weak = null;
+                    continue;
+                }
+
+                if (Hits[i].collider.TryGetComponent(out WeakSpot spot))
+                {
+                    if (WasStruck(spot.Owner)) continue;
+
+                    nearest = Hits[i].distance;
+                    target = spot.Owner;
+                    weak = spot;
+                    gate = null;
+                    thing = null;
+                    continue;
+                }
+
+                if (Hits[i].collider.TryGetComponent(out IBulletTarget other))
+                {
+                    nearest = Hits[i].distance;
+                    thing = other;
+                    target = null;
+                    weak = null;
+                    gate = null;
                     continue;
                 }
 
@@ -133,10 +166,12 @@ namespace ArmorRush.Gameplay
                     nearest = Hits[i].distance;
                     gate = struckGate;
                     target = null;
+                    weak = null;
+                    thing = null;
                 }
             }
 
-            return target != null || gate != null;
+            return target != null || gate != null || thing != null;
         }
 
         private bool WasStruck(Enemy enemy)
@@ -150,16 +185,21 @@ namespace ArmorRush.Gameplay
         }
 
         // Random rolls only happen when the perk is picked, so a run without perks plays as before.
-        private void Strike(Enemy target)
+        private void Strike(Enemy target, WeakSpot weak)
         {
             // Lit before the hit: if the hit kills, the despawn puts the fire out again.
             if (_run.BurnDps > 0f) target.Ignite(_damage * _run.BurnDps);
 
             int damage = _damage;
             if (_run.CritChance > 0f && Random.value < _run.CritChance) damage *= PerkConstants.CritMultiplier;
+            if (weak != null)
+            {
+                damage *= BossConstants.WeakSpotMultiplier;
+                weak.Punch();
+            }
 
             Vector3 point = target.transform.position;
-            target.TakeDamage(damage);
+            target.TakeShot(damage, _run.Pierce > 0);
 
             if (_run.SplashChance > 0f && Random.value < _run.SplashChance) Splash(point, target);
         }

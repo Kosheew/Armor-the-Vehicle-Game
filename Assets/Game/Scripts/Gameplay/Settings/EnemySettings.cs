@@ -83,6 +83,17 @@ namespace ArmorRush.Gameplay
 
         public Kind GetKind(int index) => kinds[index];
 
+        /// <summary>The kind with this name, or -1.</summary>
+        public int FindKind(string kindName)
+        {
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                if (kinds[i].name == kindName) return i;
+            }
+
+            return -1;
+        }
+
         /// <summary>The first kind with this behaviour, or -1.</summary>
         public int FindKind(EnemyBehavior behavior)
         {

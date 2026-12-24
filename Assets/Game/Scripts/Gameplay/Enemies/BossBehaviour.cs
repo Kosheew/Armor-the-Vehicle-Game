@@ -5,9 +5,9 @@ using Zenject;
 namespace ArmorRush.Gameplay
 {
     /// <summary>
-    /// The boss: walks up to a set distance from the car, stops for good and every few seconds winds up one slam. The
-    /// wind-up is shown by a red pulse and a growing disc under the car. Enough damage during the wind-up cancels the
-    /// slam and stuns the boss. It is not slowed by frost, does not hurt on touch and never leaves the road.
+    /// The boss: walks up to a set distance from the car, stops and every few seconds winds up one of its two attacks,
+    /// taking turns. The wind-up is shown by a red pulse, a growing disc under the car and a brighter weak spot. Enough
+    /// damage during the wind-up cancels the attack and stuns the boss. Frost does not slow it, it never leaves the road.
     /// </summary>
     public class BossBehaviour : EnemyAbility
     {
@@ -32,6 +32,14 @@ namespace ArmorRush.Gameplay
         private float _absorbed;
         private bool _enraged;
         private SlamZone _zone;
+        private BossProfile _profile;
+        private BossAttack _attack;
+        private int _turn;
+        private int _shotsLeft;
+        private float _shotTimer;
+        private float _windUp = 1f;
+        private bool _charging;
+        private bool _retreating;
 
         public override EnemyBehavior Behavior => EnemyBehavior.Boss;
         public override bool HurtsOnTouch => false;
@@ -61,6 +69,10 @@ namespace ArmorRush.Gameplay
             _stun = 0f;
             _absorbed = 0f;
             _cooldown = BossConstants.SlamCooldown;
+            _turn = 0;
+            Settle();
+            _profile = _boss.Profile;
+            Owner.WeakSpot.Show(_profile.WeakBone, _profile.WeakOffset, Owner.Size);
             _boss.Appear(this);
             Track("boss_start");
         }
@@ -68,6 +80,7 @@ namespace ArmorRush.Gameplay
         public override void End()
         {
             CancelSlam(false);
+            Owner.WeakSpot.Hide();
             _boss.Forget(this);
             base.End();
         }
@@ -83,6 +96,7 @@ namespace ArmorRush.Gameplay
             if (!_car.TargetAlive)
             {
                 CancelSlam(false);
+                Settle();
                 return;
             }
 
@@ -105,14 +119,22 @@ namespace ArmorRush.Gameplay
                 _telegraphTime += Time.deltaTime;
                 float pulse = 0.5f + 0.5f * Mathf.Sin(_telegraphTime * 18f);
                 ShowTint(Color.Lerp(Color.white, Warning, 0.35f + 0.65f * pulse), true);
-                if (_telegraphTime >= BossConstants.SlamSeconds) Land();
+                if (_attack == BossAttack.Slam) Jump(_telegraphTime / _windUp);
+                if (_telegraphTime >= _windUp) Strike();
                 return;
             }
 
-            if (!_holding) return;
+            if (_shotsLeft > 0)
+            {
+                _shotTimer -= Time.deltaTime;
+                if (_shotTimer <= 0f) Spit();
+                return;
+            }
+
+            if (!_holding || _charging || _retreating) return;
 
             _cooldown -= Time.deltaTime * (_enraged ? 2f : 1f);
-            if (_cooldown <= 0f) StartSlam();
+            if (_cooldown <= 0f) WindUp();
         }
 
         public override void Damaged(int damage)
@@ -144,6 +166,7 @@ namespace ArmorRush.Gameplay
         public void Revive()
         {
             CancelSlam(false);
+            Settle();
             _stun = BossConstants.ReviveStunSeconds;
             _cooldown = BossConstants.SlamCooldown;
             ShowTint(Stunned, true);
@@ -151,30 +174,136 @@ namespace ArmorRush.Gameplay
 
         private float Share() => Owner.HealthMax > 0 ? Mathf.Clamp01((float)Owner.Health / Owner.HealthMax) : 0f;
 
-        private void StartSlam()
+        // Forgets the rest of an attack that has already begun.
+        private void Settle()
         {
+            _shotsLeft = 0;
+            _charging = false;
+            _retreating = false;
+        }
+
+        // The charge runs up to the car, hits and falls back to the fighting distance.
+        public override bool Drives(Vector3 toCar, out Vector3 velocity)
+        {
+            velocity = Vector3.zero;
+            if (_stun > 0f) return false;
+
+            toCar.y = 0f;
+            if (!_charging && !_retreating)
+            {
+                // Runs in from the horizon: the fight must happen where the player sees it.
+                if (_holding || toCar.sqrMagnitude <= BossConstants.HoldDistance * BossConstants.HoldDistance) return false;
+
+                velocity = toCar.normalized * BossConstants.EntrySpeed;
+                return true;
+            }
+
+            if (_charging)
+            {
+                if (toCar.sqrMagnitude > BossConstants.ChargeReach * BossConstants.ChargeReach)
+                {
+                    velocity = toCar.normalized * BossConstants.ChargeSpeed;
+                    return true;
+                }
+
+                _charging = false;
+                _retreating = true;
+                HitCar(BossConstants.ChargeArmorShare, "charge");
+            }
+
+            if (toCar.sqrMagnitude < BossConstants.HoldDistance * BossConstants.HoldDistance)
+            {
+                velocity = -toCar.normalized * BossConstants.RetreatSpeed;
+                return true;
+            }
+
+            _retreating = false;
+            return false;
+        }
+
+        private void WindUp()
+        {
+            _attack = _profile.Attack(_turn++);
+            _windUp = _attack == BossAttack.Slam ? BossConstants.SlamSeconds : BossConstants.WindUpSeconds;
+            Owner.WeakSpot.Alert = true;
             _telegraph = true;
             _telegraphTime = 0f;
             _absorbed = 0f;
             _boss.StaggerProgress = 0f;
-            _zone = _pools.Spawn<SlamZone>(PoolKeys.SlamZone, _car.TargetPosition.position, Quaternion.identity);
-            _zone.Show(_car.TargetPosition.position, BossConstants.SlamZoneRadius, BossConstants.SlamSeconds);
-            _boss.ReportSlamStart(BossConstants.SlamSeconds);
+            // The disc means "the ground under you": a summon does not touch the car, so it has none.
+            if (_attack != BossAttack.Summon)
+            {
+                _zone = _pools.Spawn<SlamZone>(PoolKeys.SlamZone, _car.TargetPosition.position, Quaternion.identity);
+                _zone.Show(_car.TargetPosition.position, BossConstants.SlamZoneRadius, _windUp);
+            }
+
+            _boss.ReportSlamStart(_windUp);
         }
 
-        private void Land()
+        // Stands, goes up and comes down at the very end of the wind-up.
+        private void Jump(float share) =>
+            Owner.Lift(BossConstants.JumpHeight * Mathf.Sin(Mathf.InverseLerp(0.45f, 1f, share) * Mathf.PI));
+
+        private void Strike()
         {
-            int damage = Mathf.RoundToInt(_car.MaxHealth * BossConstants.SlamArmorShare *
-                                          Mathf.Min(_run.EnemyDamage, BossConstants.SlamDamageCap));
             CancelSlam(true);
             _cooldown = BossConstants.SlamCooldown;
-            ShowTint(Color.white, false);
+            switch (_attack)
+            {
+                case BossAttack.Slam:
+                    HitCar(BossConstants.SlamArmorShare, "slam");
+                    break;
+                case BossAttack.Throw:
+                    _pools.Spawn<ThrownBarrel>(PoolKeys.ThrownBarrel, Mouth(), Quaternion.identity).Launch(
+                        _car.TargetPosition.position + Vector3.up, BossConstants.ThrowFlight,
+                        ArmorDamage(BossConstants.ThrowArmorShare), Owner.HealthMax * BossConstants.ThrowHealthShare);
+                    break;
+                case BossAttack.Volley:
+                    _shotsLeft = BossConstants.VolleyShots;
+                    _shotTimer = 0f;
+                    break;
+                case BossAttack.Summon:
+                    Summon();
+                    break;
+                case BossAttack.Charge:
+                    _charging = true;
+                    break;
+            }
+        }
+
+        private void Spit()
+        {
+            _shotsLeft--;
+            _shotTimer = BossConstants.VolleyGap;
+            _pools.Spawn<SpitProjectile>(PoolKeys.SpitProjectile, Mouth(), Quaternion.identity).Launch(
+                _car.TargetPosition.position + Vector3.up, BossConstants.VolleyFlight,
+                ArmorDamage(BossConstants.VolleyArmorShare));
+        }
+
+        private void Summon()
+        {
+            Vector3 center = transform.position;
+            for (int i = 0; i < BossConstants.SummonCount; i++)
+            {
+                float lane = i - (BossConstants.SummonCount - 1) * 0.5f;
+                Owner.Call(_profile.Helpers, center + new Vector3(lane * 2.6f, 0f, 6f + Mathf.Abs(lane) * 2f));
+            }
+        }
+
+        private Vector3 Mouth() => transform.position + Vector3.up * (3.2f * Owner.Size) + Vector3.back * Owner.Size;
+
+        private int ArmorDamage(float share) =>
+            Mathf.RoundToInt(_car.MaxHealth * share * Mathf.Min(_run.EnemyDamage, BossConstants.SlamDamageCap));
+
+        private void HitCar(float share, string attack)
+        {
             if (_car.Invulnerable) return;
 
+            int damage = ArmorDamage(share);
             _car.TakeDamage(damage);
             _sound.Play(SoundId.Explosion);
             _vibration.Play(VibrationId.Heavy);
-            Track("boss_slam", ("damage", damage));
+            Track("boss_slam", ("damage", damage), ("attack", attack));
         }
 
         private void CancelSlam(bool landed)
@@ -188,6 +317,8 @@ namespace ArmorRush.Gameplay
             if (!_telegraph) return;
 
             _telegraph = false;
+            Owner.WeakSpot.Alert = false;
+            Owner.Lift(0f);
             _boss.ReportSlamEnd(landed);
             ShowTint(Color.white, false);
         }

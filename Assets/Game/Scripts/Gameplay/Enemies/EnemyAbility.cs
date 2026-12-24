@@ -28,6 +28,16 @@ namespace ArmorRush.Gameplay
         /// <summary>True when the zombie should stand still at this squared distance from the car.</summary>
         public virtual bool Holds(float sqrDistance) => false;
 
+        /// <summary>True when the ability moves the zombie itself, with this velocity.</summary>
+        public virtual bool Drives(Vector3 toCar, out Vector3 velocity)
+        {
+            velocity = Vector3.zero;
+            return false;
+        }
+
+        /// <summary>A bullet is about to hurt; returns the damage that gets through.</summary>
+        public virtual int Absorb(int damage, bool piercing) => damage;
+
         /// <summary>Shot dead.</summary>
         public virtual void Killed() { }
 

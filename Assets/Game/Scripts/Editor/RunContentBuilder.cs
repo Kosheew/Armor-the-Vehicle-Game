@@ -41,6 +41,7 @@ namespace ArmorRush.EditorTools
 
             ConfigBuilder.FillWaves();
             BiomeBuilder.Build(scene);
+            RunKindsBuilder.Build();
             BakeCorpses();
             AddPool(PoolKeys.Corpse, 14, BuildCorpse());
             AddRecoil();

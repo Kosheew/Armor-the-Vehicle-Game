@@ -6,6 +6,9 @@ namespace ArmorRush.Gameplay
         None,
         Exploder,
         Spitter,
-        Boss
+        Boss,
+        Armored,
+        Screamer,
+        SwarmMother
     }
 }

@@ -133,10 +133,10 @@ namespace ArmorRush.Gameplay
         {
             var position = new Vector3(0f, SpawnHeight, _target.TargetPosition.position.z + BossConstants.SpawnDistance);
             var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
-            int kind = enemy.BossKind;
+            int kind = enemy.FindKind(_boss.Profile.Kind);
             if (kind < 0)
             {
-                Debug.LogError($"[EnemySpawner] Level {_run.Level} has a boss but EnemySettings has no boss kind");
+                Debug.LogError($"[EnemySpawner] Level {_run.Level}: EnemySettings has no kind {_boss.Profile.Kind}");
                 enemy.Despawn();
                 _boss.Fail();
                 return;

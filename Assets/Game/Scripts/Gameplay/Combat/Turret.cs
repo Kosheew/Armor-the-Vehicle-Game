@@ -12,6 +12,8 @@ namespace ArmorRush.Gameplay
         // A zombie this close to the aimed direction pulls the barrel onto itself.
         private const float AssistAngle = 7f;
         private const float AssistRange = 75f;
+        private const float SlideForce = 110f;
+        private const float SlideDrag = 11f;
 
         [SerializeField] private TurretSettings turretSettings;
         [SerializeField] private Transform muzzlePoint;
@@ -23,6 +25,9 @@ namespace ArmorRush.Gameplay
         private float _aimYaw;
         private int _fanSide;
         private TurretRecoil _recoil;
+        private bool _slides;
+        private float _yaw;
+        private float _yawSpeed;
 
         private IPoolService _pools;
         private ITouchHandler _touchHandler;
@@ -35,8 +40,9 @@ namespace ArmorRush.Gameplay
         public float BaseCooldown => turretSettings.Cooldown;
 
         [Inject]
-        public void Construct(IPoolService pools, ITouchHandler touchHandler, RunModifiers run, ISoundService sound)
+        public void Construct(IPoolService pools, ITouchHandler touchHandler, RunModifiers run, ISoundService sound, BiomeConfig biome)
         {
+            _slides = biome.rule == BiomeRule.Ice;
             _pools = pools;
             _touchHandler = touchHandler;
             _run = run;
@@ -56,7 +62,8 @@ namespace ArmorRush.Gameplay
         {
             if (_touchHandler.IsTouchActive()) ReadAim(_touchHandler.GetTouchPosition());
 
-            TurnTo(Assist(_aimYaw), turretSettings.TurnSpeed);
+            if (_slides) SlideTo(Assist(_aimYaw));
+            else TurnTo(Assist(_aimYaw), turretSettings.TurnSpeed);
             Shoot();
         }
 
@@ -90,21 +97,38 @@ namespace ArmorRush.Gameplay
                 Vector3 offset = Flat(enemy.transform.position - transform.position);
                 if (offset.z <= 0f || offset.sqrMagnitude > AssistRange * AssistRange) continue;
 
-                float candidate = Yaw(offset);
-                float difference = Mathf.Abs(Mathf.DeltaAngle(yaw, candidate));
-                if (difference >= best) continue;
-
-                best = difference;
-                result = Mathf.Clamp(candidate, -MaxAimAngle, MaxAimAngle);
+                Prefer(offset, yaw, ref best, ref result);
+                var spot = ((Enemy)enemy).WeakSpot;
+                if (spot.isActiveAndEnabled) Prefer(Flat(spot.transform.position - transform.position), yaw, ref best, ref result);
             }
 
             return result;
+        }
+
+        private static void Prefer(Vector3 offset, float yaw, ref float best, ref float result)
+        {
+            float candidate = Yaw(offset);
+            float difference = Mathf.Abs(Mathf.DeltaAngle(yaw, candidate));
+            if (difference >= best) return;
+
+            best = difference;
+            result = Mathf.Clamp(candidate, -MaxAimAngle, MaxAimAngle);
         }
 
         private void TurnTo(float yaw, float speed)
         {
             Quaternion target = Quaternion.Euler(0, yaw - _muzzleYawOffset, 0);
             transform.rotation = Quaternion.Lerp(transform.rotation, target, speed * Time.deltaTime);
+        }
+
+        // On ice the barrel is a loose spring: it lags behind the finger and slides a little past the target.
+        private void SlideTo(float yaw)
+        {
+            // Even at a low frame rate the spring must not blow up.
+            float deltaTime = Mathf.Min(Time.deltaTime, 0.033f);
+            _yawSpeed += ((yaw - _yaw) * SlideForce - _yawSpeed * SlideDrag) * deltaTime;
+            _yaw += _yawSpeed * deltaTime;
+            transform.rotation = Quaternion.Euler(0f, _yaw - _muzzleYawOffset, 0f);
         }
 
         private void Shoot()

@@ -95,3 +95,80 @@ MonoBehaviour:
     maxAlive: 0
     singleUntilLevel: 0
     lookOf: 3
+  - name: Runner
+    health: 0.5
+    speed: 1.6
+    damage: 0.7
+    size: 0.9
+    fromLevel: 999
+    weight: 0
+    behavior: 0
+    maxAlive: 0
+    singleUntilLevel: 0
+    lookOf: 3
+  - name: Armored
+    health: 1.3
+    speed: 0.8
+    damage: 1.6
+    size: 1.1
+    fromLevel: 999
+    weight: 0
+    behavior: 4
+    maxAlive: 4
+    singleUntilLevel: 0
+    lookOf: 3
+  - name: Screamer
+    health: 0.6
+    speed: 0.9
+    damage: 0.6
+    size: 1
+    fromLevel: 999
+    weight: 0
+    behavior: 5
+    maxAlive: 2
+    singleUntilLevel: 0
+    lookOf: 3
+  - name: SwarmMother
+    health: 3
+    speed: 0.65
+    damage: 1.8
+    size: 1.45
+    fromLevel: 999
+    weight: 0
+    behavior: 6
+    maxAlive: 2
+    singleUntilLevel: 0
+    lookOf: 3
+  - name: Swarmling
+    health: 0.35
+    speed: 1.5
+    damage: 0.4
+    size: 0.62
+    fromLevel: 999
+    weight: 0
+    behavior: 0
+    maxAlive: 0
+    singleUntilLevel: 0
+    lookOf: 3
+  - name: Boss Plague
+    health: 36
+    speed: 0.27
+    damage: 0
+    size: 2.2
+    fromLevel: 999
+    weight: 0
+    behavior: 3
+    maxAlive: 0
+    singleUntilLevel: 0
+    lookOf: 3
+  - name: Boss Iron
+    health: 44
+    speed: 0.27
+    damage: 0
+    size: 2.4
+    fromLevel: 999
+    weight: 0
+    behavior: 3
+    maxAlive: 0
+    singleUntilLevel: 0
+    lookOf: 3

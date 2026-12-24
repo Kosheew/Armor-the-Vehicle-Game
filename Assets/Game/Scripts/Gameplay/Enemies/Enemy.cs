@@ -20,6 +20,8 @@ namespace ArmorRush.Gameplay
         [SerializeField] private HealthView healthView;
         [SerializeField] private Transform model;
         [SerializeField] private EnemySkin skin;
+        [SerializeField] private CapsuleCollider shape;
+        [SerializeField] private WeakSpot weakSpot;
 
         private float _speedChange;
         private EnemySettings.Kind _kind;
@@ -27,6 +29,11 @@ namespace ArmorRush.Gameplay
         private EnemyAbility[] _abilities;
         private EnemyAbility _ability;
         private Vector3 _modelScale;
+        private Vector3 _modelPosition;
+        private float _radius;
+        private bool _onIce;
+        private float _rush = 1f;
+        private float _rushLeft;
         private Quaternion _modelRotation;
         private BodyTint _tint;
         private Vector3 _push;
@@ -53,7 +60,11 @@ namespace ArmorRush.Gameplay
         private int MaxHealth => Mathf.RoundToInt(enemySettings.Health * _kind.health * _run.EnemyHealth *
                                                   (IsBoss ? _boss.HealthMul : 1f));
         public int KindIndex => _kindIndex;
-        public int BossKind => enemySettings.FindKind(EnemyBehavior.Boss);
+        public int FindKind(string kindName) => enemySettings.FindKind(kindName);
+        public float Size => _kind.size;
+
+        /// <summary>The glowing place of a boss; hidden on everybody else.</summary>
+        public WeakSpot WeakSpot => weakSpot;
         public bool IsBoss => _kind.behavior == EnemyBehavior.Boss;
 
         /// <summary>Health now and at most, as the health bar shows them.</summary>
@@ -63,13 +74,17 @@ namespace ArmorRush.Gameplay
         /// <summary>What this zombie deals to the car: on contact, as a blast, or as a spit.</summary>
         public int ContactDamage => Mathf.RoundToInt(enemySettings.Damage * _kind.damage * _run.EnemyDamage);
 
-        // Frost perk slows every zombie through RunModifiers.EnemySpeed (1 without the perk).
-        private float Speed => enemySettings.Speed * _kind.speed * (_ability != null && _ability.IgnoresFrost ? 1f : _run.EnemySpeed);
+        // Below 1 with the Frost perk, which bites twice on ice.
+        private float Frost => _onIce ? _run.EnemySpeed * _run.EnemySpeed : _run.EnemySpeed;
+
+        private float Speed => enemySettings.Speed * _kind.speed * _rush *
+                               (_ability != null && _ability.IgnoresFrost ? 1f : Frost);
 
         [Inject]
         public void Construct(ITargetHandler target, IAnimationHandler<float> speedAnimation, IAnimationResetHandler speedReset,
-            RunModifiers run, RunStats stats, ISoundService sound, IPoolService pools, BossRun boss)
+            RunModifiers run, RunStats stats, ISoundService sound, IPoolService pools, BossRun boss, BiomeConfig biome)
         {
+            _onIce = biome.rule == BiomeRule.Ice;
             _boss = boss;
             _target = target;
             _speedAnimationHandler = speedAnimation;
@@ -83,13 +98,45 @@ namespace ArmorRush.Gameplay
             _animator = GetComponent<Animator>();
 
             _modelScale = model.localScale;
+            _modelPosition = model.localPosition;
+            _radius = shape.radius;
             _modelRotation = model.localRotation;
             _kind = enemySettings.GetKind(0);
             _tint = new BodyTint(skin.Body);
             _abilities = GetComponents<EnemyAbility>();
             foreach (var ability in _abilities) ability.Bind(this);
+            weakSpot.Hide();
             _health = new HealthModel(MaxHealth);
             _health.Changed += RefreshHealthView;
+        }
+
+        /// <summary>Raises the body off the ground, for a jump; the collider stays.</summary>
+        public void Lift(float height) => model.localPosition = _modelPosition + Vector3.up * height;
+
+        /// <summary>Runs faster for a moment; a new call prolongs it, the boosts do not add up.</summary>
+        public void Rush(float factor, float seconds)
+        {
+            _rush = factor;
+            _rushLeft = seconds;
+        }
+
+        /// <summary>Puts another zombie of the named kind on the road. Null when there is no such kind.</summary>
+        public Enemy Call(string kindName, Vector3 position)
+        {
+            int kind = enemySettings.FindKind(kindName);
+            if (kind < 0) return null;
+
+            var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
+            enemy.ChangeKind(kind);
+            enemy.ResetEnemy();
+            return enemy;
+        }
+
+        /// <summary>A bullet: the ability may take a part of it first, a shield for one.</summary>
+        public void TakeShot(int damage, bool piercing)
+        {
+            if (_ability != null) damage = _ability.Absorb(damage, piercing);
+            if (damage > 0) TakeDamage(damage);
         }
 
         public void OnSpawned() => model.localRotation = _modelRotation;
@@ -106,6 +153,8 @@ namespace ArmorRush.Gameplay
         public void ResetEnemy()
         {
             _health.Reset(MaxHealth);
+            _rush = 1f;
+            _rushLeft = 0f;
             healthView.gameObject.SetActive(false);
             Stop();
             _tint.Clear();
@@ -139,6 +188,9 @@ namespace ArmorRush.Gameplay
             _kindIndex = index;
             _kind = enemySettings.GetKind(index);
             _ability = FindAbility(_kind.behavior);
+            // A giant must be hit where it is seen; ordinary zombies keep one easy size.
+            shape.radius = _radius * Mathf.Max(1f, _kind.size * 0.65f);
+            Lift(0f);
             _ability?.Begin();
             skin.Show(_kind.lookOf > 0 ? _kind.lookOf : index);
             model.localScale = _modelScale * _kind.size;
@@ -199,6 +251,7 @@ namespace ArmorRush.Gameplay
             _ability?.Tick();
             _speedAnimationHandler.UpdateAnimation(_animator, _speedChange);
             ShowHit(Time.deltaTime);
+            if (_rushLeft > 0f && (_rushLeft -= Time.deltaTime) <= 0f) _rush = 1f;
             if (_burnLeft > 0f) Burn(Time.deltaTime);
         }
 
@@ -275,6 +328,14 @@ namespace ArmorRush.Gameplay
             if ((toTarget.z > 30f && (_ability == null || !_ability.Persistent)) || transform.position.y < -10f)
             {
                 Despawn();
+                return;
+            }
+
+            if (_ability != null && _ability.Drives(toTarget, out var driven))
+            {
+                HoldPosition(toTarget);
+                _speedChange = driven.magnitude;
+                _rb.linearVelocity = new Vector3(driven.x, _rb.linearVelocity.y, driven.z);
                 return;
             }
 

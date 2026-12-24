@@ -51,8 +51,8 @@ namespace ArmorRush.EditorTools
             EditorUtility.SetDirty(settings);
         }
 
-        private static void Kind(SerializedProperty kinds, string name, float health, float speed, float damage, int fromLevel,
-            float weight, EnemyBehavior behavior, int maxAlive, int singleUntilLevel)
+        internal static void Kind(SerializedProperty kinds, string name, float health, float speed, float damage, int fromLevel,
+            float weight, EnemyBehavior behavior, int maxAlive, int singleUntilLevel, float size = 1f)
         {
             SerializedProperty kind = null;
             for (int i = 0; i < kinds.arraySize; i++)
@@ -71,7 +71,7 @@ namespace ArmorRush.EditorTools
             kind.FindPropertyRelative("health").floatValue = health;
             kind.FindPropertyRelative("speed").floatValue = speed;
             kind.FindPropertyRelative("damage").floatValue = damage;
-            kind.FindPropertyRelative("size").floatValue = 1f;
+            kind.FindPropertyRelative("size").floatValue = size;
             kind.FindPropertyRelative("fromLevel").intValue = fromLevel;
             kind.FindPropertyRelative("weight").floatValue = weight;
             kind.FindPropertyRelative("behavior").enumValueIndex = (int)behavior;

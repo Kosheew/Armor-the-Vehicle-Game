@@ -17,6 +17,8 @@ namespace ArmorRush.Gameplay
 
         /// <summary>Multiplier of the boss health on this level (1 when the level has no boss).</summary>
         public float HealthMul { get; }
+        /// <summary>Which boss comes on this level.</summary>
+        public BossProfile Profile { get; }
         public bool Spawned { get; private set; }
         public bool Defeated { get; private set; }
 
@@ -40,6 +42,7 @@ namespace ArmorRush.Gameplay
             _run = run;
             var waves = catalog.Get(run.Level);
             IsBossLevel = run.Level % BossConstants.EveryLevels == 0 && waves != null && waves.HasBoss;
+            Profile = BossRoster.For(run.Level);
             SpawnTime = waves != null ? waves.BossTime : 0f;
             HealthMul = waves != null ? waves.BossHpMul : 1f;
         }
