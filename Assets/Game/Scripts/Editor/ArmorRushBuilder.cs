@@ -145,7 +145,7 @@ namespace ArmorRush.EditorTools
             camera.targetTexture = texture;
 
             var screen = (RectTransform)garage.transform.Find("SafeArea");
-            var rect = At("LiveCar", screen, Pin.Middle, 90, 400, 1000, 750);
+            var rect = At("LiveCar", screen, Pin.Middle, 90, 440, 1000, 750);
             rect.SetSiblingIndex(screen.Find("Pedestal").GetSiblingIndex() + 1);
             var image = rect.gameObject.AddComponent<RawImage>();
             image.texture = texture;
@@ -156,10 +156,9 @@ namespace ArmorRush.EditorTools
             Set(preview, "turntable", turntable);
             Set(preview, "kit", model.GetComponent<CarKit>());
 
-            var banner = At("NewPart", screen, Pin.Middle, 285, 380, 610, 144);
+            var banner = At("NewPart", screen, Pin.Middle, 239, 560, 700, 184);
             Sliced(banner, "ribbon_orange_hazard");
-            var news = Caption(banner, "Text", 100, 0, 410, 144, "NEW PART!", 76, gold: true);
-            news.fontSharedMaterial = Outline("5A2410");
+            RibbonText(banner, "NEW PART!", 76);
             banner.gameObject.SetActive(false);
             Set(preview, "banner", banner);
             Set(garage, "preview", preview);
@@ -265,7 +264,8 @@ namespace ArmorRush.EditorTools
             var guide = go.AddComponent<FtueGuide>();
 
             var caption = Label(Node("Caption", go.transform), "", 64);
-            caption.rectTransform.sizeDelta = new Vector2(900, 120);
+            caption.textWrappingMode = TextWrappingModes.Normal;
+            caption.rectTransform.sizeDelta = new Vector2(1060, 180);
             caption.gameObject.SetActive(false);
 
             var fingerRect = Node("Finger", go.transform);
@@ -310,33 +310,52 @@ namespace ArmorRush.EditorTools
             return view;
         }
 
-        private static readonly Color Dim = new Color(0.02f, 0.024f, 0.059f, 0.8f);
+        private static readonly Color Dim = new Color(0.02f, 0.024f, 0.059f, 0.65f);
 
         private static TMP_Text CoinPlate(Transform safe, float x, float y)
         {
             var root = At("CoinPlate", safe, Pin.Top, x, y, 340, 130);
-            Sliced(Box("Plate", root, 50, 18, 286, 94), "bar_track_panel");
-            var text = Caption(root, "Coins", 140, 22, 180, 86, "0", 54);
-            Skin(Box("Coin", root, 0, 0, 130, 130), "coin");
+            Sliced(Box("Plate", root, 50, 16, 270, 98), "steel_plaque");
+            var text = Caption(root, "Coins", 128, 20, 180, 86, "0", 54);
+            Picture(Box("Coin", root, 0, 0, 130, 130), Icon("coin"));
             return text;
         }
 
-        private static Button RoundButton(Transform safe, string name, Pin pin, float x, float y, string icon)
+        private static Button RoundButton(Transform safe, string name, float x, float y, Sprite icon, float iconSize)
         {
-            var image = Skin(At(name, safe, pin, x, y, 170, 170), "btn_octagon");
-            Skin(Box("Icon", image.transform, 37, 37, 96, 96), icon);
+            var image = Skin(At(name, safe, Pin.Top, x, y, 170, 170), "btn_octagon");
+            float inset = (170f - iconSize) / 2f;
+            Picture(Box("Icon", image.transform, inset, inset - 6f, iconSize, iconSize), icon).preserveAspect = true;
             return Button(image);
         }
 
-        private static Button CloseButton(Transform parent, float x, float y)
+        private static Button CloseButton(Transform popup)
         {
-            return Button(Skin(Box("Close", parent, x, y, 132, 132), "btn_close_hex"));
+            return Button(Skin(Box("Close", popup, 940, -42, 140, 140), "btn_close_hex"));
         }
 
-        private static DifficultyBadge Badge(Transform parent, float x, float y, float w)
+        private static TMP_Text RibbonText(RectTransform ribbon, string text, float size)
         {
-            var image = Skin(Box("Difficulty", parent, x, y, w, 84), "pill_red");
-            var label = Caption(image.transform, "Label", 20, 0, w - 40, 84, "HARD", 44);
+            var label = Caption(ribbon, "Title", 146, -8, ribbon.sizeDelta.x - 292, ribbon.sizeDelta.y, text, size);
+            label.fontSharedMaterial = Outline("6E2600");
+            return label;
+        }
+
+        /// <summary>The road picture behind a screen without the live scene, darkened so the content stands out.</summary>
+        private static void Backdrop(Transform view, float dim)
+        {
+            var shade = Picture(Stretch("Dim", view), Sprite("white"));
+            shade.color = new Color(0.02f, 0.024f, 0.059f, dim);
+            shade.transform.SetAsFirstSibling();
+            var road = Picture(Stretch("Road", view), ArtSprite("road"), true);
+            Envelope(road);
+            road.transform.SetAsFirstSibling();
+        }
+
+        private static DifficultyBadge Badge(Transform safe, float x, float y)
+        {
+            var image = Skin(At("Difficulty", safe, Pin.Bottom, x, y, 320, 92), "pill_red");
+            var label = Caption(image.transform, "Label", 20, -2, 280, 88, "HARD", 48);
             var badge = image.gameObject.AddComponent<DifficultyBadge>();
             Set(badge, "background", image);
             Set(badge, "label", label);
@@ -345,33 +364,27 @@ namespace ArmorRush.EditorTools
             return badge;
         }
 
-        // The yellow and black warning strip that closes the steel popups.
-        private static Image Hazard(Transform parent, float x, float y, float w)
+        // The yellow and black warning strip that closes the steel popups; it follows the lower edge.
+        private static void Hazard(RectTransform popup)
         {
-            var image = Picture(Box("Hazard", parent, x, y, w, 24), Sprite("hazard_strip"));
+            var strip = Bottom(Box("Hazard", popup, 126, 0, popup.sizeDelta.x - 252, 24), 58);
+            var image = Picture(strip, Sprite("hazard_strip"));
             image.type = Image.Type.Tiled;
             image.pixelsPerUnitMultiplier = 1f;
-            return image;
         }
 
-        // A white X made of two rotated bars, centred on the parent.
-        private static void CrossIcon(Transform parent, float size)
+        // Hangs a box on the lower edge of its parent, so that the parent can change its height.
+        private static RectTransform Bottom(RectTransform rect, float distance)
         {
-            for (int i = 0; i < 2; i++)
-            {
-                var bar = Node("Cross", parent);
-                bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0.5f);
-                bar.sizeDelta = new Vector2(size * 0.18f, size);
-                bar.anchoredPosition = Vector2.zero;
-                bar.localRotation = Quaternion.Euler(0f, 0f, i == 0 ? 45f : -45f);
-                Picture(bar, Sprite("white"));
-            }
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, distance + rect.sizeDelta.y / 2f);
+            return rect;
         }
 
-        private static void Art(Transform parent, Pin pin, string name, float x, float y, float size)
+        private static void Art(Transform parent, string name, float x, float y, float size)
         {
             var sprite = ArtSprite(name);
-            if (sprite != null) Picture(At(name, parent, pin, x, y, size, size), sprite).preserveAspect = true;
+            if (sprite != null) Picture(At(name, parent, Pin.Middle, x, y, size, size), sprite).preserveAspect = true;
         }
 
         private static MainMenuScreen BuildMenu(Transform canvas)
@@ -379,42 +392,59 @@ namespace ArmorRush.EditorTools
             // No background: the road and the car behind it are the menu's picture.
             var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe);
             Shade(view.transform, "TopShade", true, 920f, 0.85f);
-            Shade(view.transform, "BottomShade", false, 1150f, 0.92f);
+            Shade(view.transform, "BottomShade", false, 900f, 0.8f);
 
-            var coins = CoinPlate(safe, 60, 170);
+            var coins = CoinPlate(safe, 50, 150);
             Set(view, "coinsText", coins);
             Slide(coins.transform.parent, new Vector2(-500, 0), 0.05f);
-            var settings = RoundButton(safe, "Settings", Pin.Top, 960, 150, "icon_gear");
+            var settings = RoundButton(safe, "Settings", 969, 130, Icon("gear"), 104);
             Set(view, "settingsButton", settings);
             Slide(settings.transform, new Vector2(320, 0), 0.05f);
 
-            var logo = At("Logo", safe, Pin.Top, 239, 330, 700, 700);
+            var logo = At("Logo", safe, Pin.Top, 274, 330, 630, 630);
             if (ArtSprite("logo") != null) Picture(Stretch("Picture", logo), ArtSprite("logo")).preserveAspect = true;
             else
             {
-                Caption(logo, "Armor", -150, 40, 1000, 240, "ARMOR", 230, Hex("FFE14A"));
-                Caption(logo, "Rush", -150, 250, 1000, 250, "RUSH", 250, Hex("FF8A1A"));
+                Caption(logo, "Armor", -150, 40, 930, 240, "ARMOR", 230, Hex("FFE14A"));
+                Caption(logo, "Rush", -150, 250, 930, 250, "RUSH", 250, Hex("FF8A1A"));
             }
 
             Slide(logo, new Vector2(0, 1100), 0f);
 
-            var garage = Card(safe, "Garage", 70, ArtSprite("car"), "steel_plaque", "GARAGE", out _);
+            var garage = SideTile(safe, "Garage", 40, "btn_octagon", ArtSprite("car"), "GARAGE");
             Set(view, "garageButton", garage);
             Slide(garage.transform, new Vector2(-560, 0), 0.1f);
-            var claim = Card(safe, "Daily", 769, Sprite("coins_pile"), "btn_orange", "+50", out var daily);
-            Set(view, "dailyButton", claim);
-            Set(view, "dailyText", daily);
-            Slide(claim.transform, new Vector2(560, 0), 0.14f);
+            var daily = SideTile(safe, "Daily", 939, "btn_orange", Icon("calendar"), "DAILY");
+            var badge = Skin(Box("Badge", daily.transform, 96, -30, 130, 74), "pill_red");
+            Set(view, "dailyButton", daily);
+            Set(view, "dailyBadge", badge.gameObject);
+            Set(view, "dailyText", Caption(badge.transform, "Reward", 10, -2, 110, 70, "+50", 40));
+            Slide(daily.transform, new Vector2(560, 0), 0.14f);
 
-            var play = TextButton(At("Play", safe, Pin.Bottom, 210, 2074, 760, 190), "btn_orange", "LEVEL 1", 108, out var level);
+            // The steel frame is the button, the orange plate with the warning patches lies on it.
+            var frame = Sliced(At("Play", safe, Pin.Bottom, 217, 2040, 745, 250), "btn_steel");
+            var face = Sliced(Box("Face", frame.transform, 24, 20, 697, 194), "btn_orange_hazard").transform;
+            var level = Caption(face, "Label", 112, -8, 473, 194, "LEVEL 1", 104);
+            level.fontSharedMaterial = Outline("6E2600");
+            var play = Button(frame);
             Set(view, "playButton", play);
+            Set(view, "levelText", level);
             Slide(play.transform, new Vector2(0, -620), 0.08f);
             play.gameObject.AddComponent<UIPulse>();
-            Set(view, "levelText", level);
-            var badge = At("BadgeSlot", safe, Pin.Bottom, 437, 2020, 304, 84);
-            Set(view, "difficulty", Badge(badge, 0, 0, 304));
-            Slide(badge, new Vector2(0, -620), 0.08f);
+            var difficulty = Badge(safe, 429, 1984);
+            Set(view, "difficulty", difficulty);
+            Slide(difficulty, new Vector2(0, -620), 0.08f);
             return view;
+        }
+
+        // A side entry of the main menu: a picture on a steel or orange plate and a label strip under it.
+        private static Button SideTile(Transform safe, string name, float x, string sprite, Sprite picture, string text)
+        {
+            var image = Skin(At(name, safe, Pin.Top, x, 400, 200, 200), sprite);
+            Picture(Box("Picture", image.transform, 28, 14, 144, 144), picture).preserveAspect = true;
+            var strip = Sliced(Box("Strip", image.transform, -14, 172, 228, 74), "steel_plaque", true).transform;
+            Caption(strip, "Label", 14, -4, 200, 74, text, 42);
+            return Button(image);
         }
 
         private static void Shade(Transform view, string name, bool top, float height, float alpha)
@@ -435,14 +465,29 @@ namespace ArmorRush.EditorTools
         // Opaque at the edge of the screen, gone towards the car.
         private static Sprite Gradient(bool top)
         {
-            string path = $"Assets/Game/Art/UI/Sprites/{(top ? "shade_top" : "shade_bottom")}.png";
+            return Generated(top ? "shade_top" : "shade_bottom", 4, 128, (x, y) => Smooth(top ? y : 1f - y));
+        }
+
+        // Clear in the middle, opaque in the corners.
+        private static Sprite DangerEdge()
+        {
+            return Generated("danger_edge", 128, 256, (x, y) =>
+                Smooth(Mathf.InverseLerp(0.75f, 1.35f, new Vector2(x * 2f - 1f, y * 2f - 1f).magnitude)));
+        }
+
+        private static float Smooth(float k) => k * k * (3f - 2f * k);
+
+        // A white picture whose alpha is given by a formula of 0..1 coordinates; drawn once.
+        private static Sprite Generated(string name, int width, int height, System.Func<float, float, float> alpha)
+        {
+            string path = $"Assets/Game/Art/UI/Sprites/{name}.png";
             if (!System.IO.File.Exists(path))
             {
-                var texture = new Texture2D(4, 128, TextureFormat.RGBA32, false);
-                for (int y = 0; y < 128; y++)
+                var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                for (int y = 0; y < height; y++)
                 {
-                    float k = top ? y / 127f : 1f - y / 127f;
-                    for (int x = 0; x < 4; x++) texture.SetPixel(x, y, new Color(1f, 1f, 1f, k * k * (3f - 2f * k)));
+                    for (int x = 0; x < width; x++)
+                        texture.SetPixel(x, y, new Color(1f, 1f, 1f, alpha(x / (width - 1f), y / (height - 1f))));
                 }
 
                 System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
@@ -450,7 +495,7 @@ namespace ArmorRush.EditorTools
                 AssetDatabase.ImportAsset(path);
             }
 
-            return UIKit.Sprite(top ? "shade_top" : "shade_bottom");
+            return UIKit.Sprite(name);
         }
 
         private static void Slide(Component element, Vector2 offset, float delay)
@@ -497,8 +542,7 @@ namespace ArmorRush.EditorTools
 
             var sign = At("Sign", door, Pin.Middle, 185, 1130, 808, 190);
             Sliced(sign, "ribbon_orange_hazard");
-            var title = Caption(sign, "Title", 100, -6, 608, 190, "GARAGE", 110, gold: true);
-            title.fontSharedMaterial = Outline("5A2410");
+            RibbonText(sign, "GARAGE", 110);
             root.gameObject.SetActive(false);
             return view;
         }
@@ -513,19 +557,6 @@ namespace ArmorRush.EditorTools
             return rect;
         }
 
-        // A side entry of the main menu: a steel card with a picture in a well and a label strip under it.
-        private static Button Card(Transform safe, string name, float x, Sprite picture, string strip, string text,
-            out TMP_Text label)
-        {
-            var image = Sliced(At(name, safe, Pin.Bottom, x, 1530, 340, 434), "steel_card");
-            Sliced(Box("Well", image.transform, 24, 24, 292, 270), "steel_well");
-            Picture(Box("Picture", image.transform, 44, 34, 252, 250), picture).preserveAspect = true;
-            var pill = Sliced(Box("Pill", image.transform, 24, 306, 292, 100), strip);
-            label = Caption(pill.transform, "Label", 14, -4, 264, 100, text, 48);
-            label.fontSharedMaterial = Outline(strip == "btn_orange" ? "5A2410" : "0B0E1C");
-            return Button(image);
-        }
-
         /// <summary>Fills the parent and keeps the picture's proportions, cropping what does not fit.</summary>
         private static void Envelope(Image image)
         {
@@ -538,53 +569,86 @@ namespace ArmorRush.EditorTools
         {
             var view = View<HudScreen>("gameplay_screen", canvas, out var safe);
 
-            var pause = RoundButton(safe, "Pause", Pin.Top, 50, 170, "icon_pause");
+            var pause = RoundButton(safe, "Pause", 40, 150, Sprite("icon_pause"), 96);
             Set(view, "pauseButton", pause);
             Slide(pause.transform, new Vector2(0, 450), 0.05f);
-            var coins = CoinPlate(safe, 800, 190);
+            var coins = CoinPlate(safe, 799, 170);
             Set(view, "coinsText", coins);
             Slide(coins.transform.parent, new Vector2(0, 450), 0.1f);
 
-            var plaque = Sliced(At("TimePlaque", safe, Pin.Top, 429, 150, 320, 260), "steel_plaque").transform;
+            // The clock makes room for the perk choice; on a boss level its two parts are hidden for good.
+            var clock = Stretch("Clock", safe);
+            var plaque = Sliced(At("TimePlaque", clock, Pin.Top, 424, 140, 331, 230), "steel_plaque").transform;
             Slide(plaque, new Vector2(0, 500), 0f);
-            Caption(plaque, "Title", 0, 22, 320, 60, "TIME", 50, Hex("9AA4C8"));
-            Set(view, "timeText", Caption(plaque, "Value", 0, 80, 320, 160, "30", 130));
+            Caption(plaque, "Title", 0, 18, 331, 56, "TIME", 42, Hex("FCDF3F"));
+            Set(view, "timeText", Caption(plaque, "Value", 20, 68, 291, 140, "30", 116));
 
-            var zone = At("SafeZone", safe, Pin.Top, 150, 470, 880, 76);
+            var zone = At("SafeZone", clock, Pin.Top, 140, 420, 899, 84);
             Sliced(zone, "bar_track_steel");
             Slide(zone, new Vector2(0, 750), 0.12f);
-            Set(view, "safeZoneFill", Fill("Fill", zone, "bar_fill_green", 10));
-            Set(view, "safeZoneText", Label(Stretch("Text", zone), "SAFE ZONE 0%", 40));
+            Set(view, "safeZoneFill", Fill("Fill", zone, "bar_fill_green", 9));
+            Set(view, "safeZoneText", Label(Stretch("Text", zone), "SAFE ZONE 0%", 50));
 
-            var hint = At("AimHint", safe, Pin.Bottom, 89, 2030, 1000, 80);
-            Label(hint, "Drag to aim the turret", 48);
+            var hint = At("AimHint", safe, Pin.Bottom, 39, 1950, 1101, 90);
+            Label(hint, "Drag to aim the turret", 60);
             Set(view, "aimHint", hint.gameObject);
 
-            var panel = Sliced(At("ArmorPanel", safe, Pin.Bottom, 90, 2130, 1000, 200), "steel_plaque").transform;
+            var panel = Sliced(At("ArmorPanel", safe, Pin.Bottom, 70, 2250, 1039, 220), "steel_plaque").transform;
             Slide(panel, new Vector2(0, -500), 0.06f);
-            Caption(panel, "Title", 50, 22, 400, 70, "ARMOR", 54, Hex("9AA4C8"), TextAlignmentOptions.Left);
-            Set(view, "armorText", Caption(panel, "Value", 450, 22, 500, 70, "150 / 150", 54, align: TextAlignmentOptions.Right));
-            var bar = Box("Bar", panel, 46, 106, 908, 62);
+            Picture(Box("Icon", panel, 28, 20, 90, 90), Icon("shield")).preserveAspect = true;
+            Caption(panel, "Title", 134, 28, 360, 74, "ARMOR", 52, align: TextAlignmentOptions.Left);
+            Set(view, "armorText", Caption(panel, "Value", 500, 28, 505, 74, "150 / 150", 54, align: TextAlignmentOptions.Right));
+            var bar = Box("Bar", panel, 30, 122, 979, 66);
             Sliced(bar, "bar_track_panel");
             Set(view, "armorFill", Fill("Fill", bar, "bar_fill_green", 8));
+            Set(view, "armorSprite", Sprite("bar_fill_green"));
+            Set(view, "lowArmorSprite", Sprite("bar_fill_red"));
             BuildBossHud(safe, plaque, zone);
-            BuildPerkHud(safe);
+            BuildPerkHud(safe, clock.gameObject);
             return view;
         }
 
-        // The toast, the row of picked perks, the time to choose and the Reroll button above the armor panel.
-        private static void BuildPerkHud(Transform safe)
+        // The toast, the row of picked perks, and the choice itself: a card per gate, the time left and Reroll.
+        private static void BuildPerkHud(Transform safe, GameObject clock)
         {
             var root = Stretch("PerkHud", safe);
             var hud = root.gameObject.AddComponent<PerkHud>();
+            Set(hud, "clockRoot", clock);
 
-            var bar = At("GateWindow", root, Pin.Top, 290, 600, 600, 50);
-            Sliced(bar, "bar_track_panel");
-            Set(hud, "windowRoot", bar.gameObject);
-            Set(hud, "windowFill", Fill("Fill", bar, "bar_fill_teal", 6));
+            var window = Stretch("GateWindow", root);
+            Set(hud, "windowRoot", window.gameObject);
+            const int count = 3;
+            var cards = new Object[count];
+            var cardFrames = new Object[count];
+            var cardIcons = new Object[count];
+            var cardNames = new Object[count];
+            var cardEffects = new Object[count];
+            for (int i = 0; i < count; i++)
+            {
+                var card = At("Card", window, Pin.Top, 409.5f, 560, 360, 300);
+                cards[i] = card;
+                Sliced(card, "slot_frame").color = Hex("D8DEF5");
+                cardFrames[i] = Sliced(Box("Plate", card, 6, 6, 348, 288), "slot_frame");
+                var icon = Picture(Box("Icon", card, 110, 14, 140, 140), null);
+                icon.preserveAspect = true;
+                cardIcons[i] = icon;
+                cardNames[i] = Caption(card, "Name", 26, 156, 308, 64, "", 46);
+                cardEffects[i] = Caption(card, "Effect", 26, 220, 308, 56, "", 40);
+            }
+
+            Set(hud, "cards", cards);
+            Set(hud, "cardFrames", cardFrames);
+            Set(hud, "cardIcons", cardIcons);
+            Set(hud, "cardNames", cardNames);
+            Set(hud, "cardEffects", cardEffects);
+
+            Label(At("Hint", window, Pin.Top, 89, 880, 1001, 70), "Shoot a gate to take its perk", 50);
+            var bar = At("Time", window, Pin.Top, 290, 960, 600, 46);
+            Sliced(bar, "bar_track_steel");
+            Set(hud, "windowFill", Fill("Fill", bar, "bar_fill_yellow", 7));
 
             const int slots = 3;
-            var row = At("PerkRow", root, Pin.Top, 90, 680, 1000, 170);
+            var row = At("PerkRow", root, Pin.Bottom, 70, 2060, 540, 164);
             var roots = new Object[slots];
             var frames = new Object[slots];
             var icons = new Object[slots];
@@ -592,15 +656,16 @@ namespace ArmorRush.EditorTools
             var stacks = new Object[slots];
             for (int i = 0; i < slots; i++)
             {
-                var slot = Box("Slot", row, i * 180, 0, 170, 170);
+                var slot = Box("Slot", row, i * 184, 0, 164, 164);
                 roots[i] = slot.gameObject;
-                frames[i] = Picture(Box("Frame", slot, 0, 0, 170, 170), Sprite("white"));
-                Sliced(Box("Inner", slot, 6, 6, 158, 158), "steel_card");
-                var icon = Picture(Box("Icon", slot, 25, 10, 120, 120), null);
+                frames[i] = Sliced(Box("Frame", slot, 0, 0, 164, 164), "slot_frame");
+                Sliced(Box("Inner", slot, 6, 6, 152, 152), "slot_plate");
+                var icon = Picture(Box("Icon", slot, 17, 12, 130, 130), null);
+                icon.preserveAspect = true;
                 icon.enabled = false;
                 icons[i] = icon;
-                names[i] = Caption(slot, "Name", 8, 40, 154, 90, "", 34);
-                stacks[i] = Caption(slot, "Stack", 90, 118, 76, 44, "", 36, Hex("FFD43A"), TextAlignmentOptions.Right);
+                names[i] = Caption(slot, "Name", 12, 37, 140, 90, "", 34);
+                stacks[i] = Caption(slot, "Stack", 54, 112, 100, 48, "", 42, align: TextAlignmentOptions.Right);
                 slot.gameObject.SetActive(false);
             }
 
@@ -610,12 +675,12 @@ namespace ArmorRush.EditorTools
             Set(hud, "slotNames", names);
             Set(hud, "slotStacks", stacks);
 
-            var toast = At("PerkToast", root, Pin.Middle, 90, 1000, 1000, 160);
-            Set(hud, "toastText", Label(toast, "", 100));
+            var toast = At("PerkToast", root, Pin.Top, 90, 540, 1000, 110);
+            Set(hud, "toastText", Label(toast, "", 76, Hex("FCDF3F")));
             toast.gameObject.SetActive(false);
 
-            var reroll = TextButton(At("RerollButton", root, Pin.Bottom, 380, 1880, 420, 128), "btn_teal", "REROLL (AD)", 52,
-                out _);
+            var reroll = TextButton(At("RerollButton", root, Pin.Bottom, 340, 1870, 500, 150), "btn_teal", "REROLL", 62,
+                out _, "playAd");
             Set(hud, "rerollButton", reroll);
             reroll.gameObject.SetActive(false);
         }
@@ -626,17 +691,25 @@ namespace ArmorRush.EditorTools
             var root = Stretch("BossHud", safe);
             var hud = root.gameObject.AddComponent<BossHud>();
 
-            var bar = At("BossBar", root, Pin.Top, 90, 300, 1000, 76);
+            // Behind the bar, and past the safe area to the edges of the screen.
+            var vignette = Picture(Stretch("Vignette", safe.parent), DangerEdge());
+            vignette.transform.SetAsFirstSibling();
+            vignette.color = Hex("E8142A");
+            Set(hud, "vignette", vignette);
+
+            var bar = At("BossBar", root, Pin.Top, 170, 400, 939, 100);
             Sliced(bar, "bar_track_panel");
             Set(hud, "barRoot", bar);
             // The boss bar is tinted by the script (calm or stunned), so its fills are the neutral white sprite.
-            var ghost = Fill("Ghost", bar, "bar_fill_white", 8);
+            var ghost = Fill("Ghost", bar, "bar_fill_white", 10);
             ghost.color = Hex("FFD43A");
             Set(hud, "ghost", ghost);
-            var bossFill = Fill("Fill", bar, "bar_fill_white", 8);
+            var bossFill = Fill("Fill", bar, "bar_fill_white", 10);
             bossFill.color = Hex("FF5A68");
             Set(hud, "fill", bossFill);
-            Label(Stretch("Name", bar), "BOSS", 44).fontSharedMaterial = Outline("6A000C");
+            var name = Sliced(Box("Name", bar, 330, -80, 280, 84), "steel_plaque").transform;
+            Caption(name, "Label", 20, 0, 240, 74, "BOSS", 54, Hex("FF5A68"));
+            Picture(Box("Skull", bar, -120, -34, 170, 170), Icon("skull")).preserveAspect = true;
 
             var meter = At("SlamMeter", root, Pin.Middle, 330, 1050, 520, 60);
             Sliced(meter, "bar_track_panel");
@@ -644,12 +717,10 @@ namespace ArmorRush.EditorTools
             Set(hud, "meterFill", Fill("Fill", meter, "bar_fill_orange", 6));
             Label(Box("Hint", meter, 0, 70, 520, 70), "SHOOT IT TO STOP THE SLAM!", 40, Hex("FFD43A"));
 
-            var banner = At("Banner", root, Pin.Middle, 90, 640, 1000, 200);
-            Set(hud, "bannerText", Label(banner, "BOSS!", 150, Hex("E53333")));
-
-            var vignette = Picture(Stretch("Vignette", root), Sprite("white"));
-            vignette.color = new Color(0.9f, 0.1f, 0.1f, 0.2f);
-            Set(hud, "vignette", vignette);
+            var banner = At("Banner", root, Pin.Top, 160, 1060, 859, 200);
+            Sliced(banner, "ribbon_orange_hazard");
+            Set(hud, "bannerRoot", banner.gameObject.AddComponent<CanvasGroup>());
+            Set(hud, "bannerText", RibbonText(banner, "BOSS!", 110));
             Set(hud, "hiddenOnBoss", new Object[] { plaque.gameObject, zone.gameObject });
         }
 
@@ -670,105 +741,138 @@ namespace ArmorRush.EditorTools
             return numbers;
         }
 
-        // The steel panel of every popup: an orange hazard ribbon over its top edge, rivets in the corners.
+        // The steel panel of every popup: a hazard ribbon over its top edge, rivets on the frame, a strip at the bottom.
         private static RectTransform Popup(Transform safe, float y, float height, string title, out TMP_Text titleText)
         {
-            var popup = At("Popup", safe, Pin.Middle, 56, y, 1067, height);
+            const float width = 1072f;
+            var popup = At("Popup", safe, Pin.Middle, 54, y, width, height);
             Sliced(popup, "steel_panel_rivets", true);
-            var ribbon = Sliced(Box("Ribbon", popup, 93, -85, 880, 170), "ribbon_orange_hazard").transform;
-            titleText = Caption(ribbon, "Title", 100, -8, 680, 170, title, 92, gold: true);
-            titleText.fontSharedMaterial = Outline("5A2410");
+            foreach (float x in new[] { 28f, width - 28f })
+            {
+                Rivet(popup, x, 1f, -110f);
+                Rivet(popup, x, 0.5f, 0f);
+                Rivet(popup, x, 0f, 110f);
+            }
+
+            Hazard(popup);
+            var ribbon = Box("Ribbon", popup, 126, -64, 820, 184);
+            Sliced(ribbon, "ribbon_orange_hazard");
+            titleText = RibbonText(ribbon, title, 84);
             return popup;
+        }
+
+        private static void Rivet(Transform popup, float x, float anchor, float y)
+        {
+            var rect = Node("Rivet", popup);
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, anchor);
+            rect.sizeDelta = new Vector2(24, 24);
+            rect.anchoredPosition = new Vector2(x, y);
+            Picture(rect, Sprite("rivet"));
         }
 
         private static SettingsPopup BuildSettings(Transform canvas)
         {
             var view = View<SettingsPopup>("setting_popup", canvas, out var safe, Dim);
-            var popup = Popup(safe, 640, 1230, "PAUSED", out var title);
+            var popup = Popup(safe, 600, 1400, "PAUSED", out var title);
             Set(view, "popPanel", popup);
+            Set(view, "panel", popup);
             Set(view, "titleText", title);
-            Set(view, "closeButton", CloseButton(popup, 930, -70));
+            Set(view, "closeButton", CloseButton(popup));
 
-            var inner = Sliced(Box("Inner", popup, 70, 150, 927, 680), "steel_well").transform;
-            Set(view, "soundToggle", Row(inner, 0, "Sound"));
-            Set(view, "musicToggle", Row(inner, 1, "Music"));
-            Set(view, "vibrationToggle", Row(inner, 2, "Haptic"));
+            Set(view, "soundToggle", Row(popup, 0, "Sound", "sound"));
+            Set(view, "musicToggle", Row(popup, 1, "Music", "music"));
+            Set(view, "vibrationToggle", Row(popup, 2, "Vibration", "vibrate"));
 
-            Set(view, "homeButton", TextButton(Box("Home", popup, 90, 880, 410, 170), "btn_orange", "HOME", 68, out _));
-            Set(view, "continueButton", TextButton(Box("Continue", popup, 567, 880, 410, 170), "btn_green", "CONTINUE", 62, out _));
-            Set(view, "versionText", Caption(popup, "Version", 233, 1075, 600, 60, "Version", 40, Hex("9AA4C8")));
-            Hazard(popup, 133, 1150, 800);
+            var resume = TextButton(Box("Continue", popup, 161, 800, 750, 200), "btn_orange", "CONTINUE", 84, out _);
+            Set(view, "continueButton", resume);
+            Set(view, "homeButton", TextButton(Box("Home", popup, 261, 1030, 550, 150), "btn_red", "QUIT TO MENU", 52, out _));
+            var version = Bottom(Box("Version", popup, 236, 0, 600, 50), 100);
+            Set(view, "versionText", Label(version, "Version", 38, Hex("C9C4D8")));
             return view;
         }
 
-        private static SettingToggle Row(Transform inner, int index, string name)
+        private static SettingToggle Row(Transform popup, int index, string name, string icon)
         {
-            var row = Sliced(Box(name, inner, 40, 60 + index * 200, 847, 160), "steel_card").transform;
-            Caption(row, "Name", 175, 30, 380, 100, name, 66, align: TextAlignmentOptions.Left);
-            Skin(Box("Icon", row, 46, 30, 96, 96), name == "Sound" ? "icon_sound" : name == "Music" ? "icon_music" : "icon_haptic");
+            var row = Sliced(Box(name, popup, 86, 170 + index * 200, 899, 170), "steel_card").transform;
+            Picture(Box("Icon", row, 36, 28, 108, 108), Icon(icon)).preserveAspect = true;
+            Caption(row, "Name", 172, 35, 440, 90, name, 58, align: TextAlignmentOptions.Left);
 
-            var track = Sliced(Box("Toggle", row, 575, 24, 234, 112), "toggle_track_on");
-            var knob = Box("Knob", track.transform, 71, 10, 92, 92);
-            knob.anchorMin = knob.anchorMax = new Vector2(0.5f, 0.5f);
-            knob.anchoredPosition = new Vector2(60, 0);
+            var track = Sliced(Box("Toggle", row, 640, 29, 220, 104), "toggle_track_on", true);
+            var word = Middle(Node("Word", track.transform), 110, 80);
+            var knob = Middle(Node("Knob", track.transform), 88, 84);
             Picture(knob, Sprite("toggle_knob"));
 
             var toggle = track.gameObject.AddComponent<SettingToggle>();
             Set(toggle, "button", Button(track));
             Set(toggle, "track", track);
             Set(toggle, "knob", knob);
+            Set(toggle, "knobOffset", 54f);
+            Set(toggle, "label", Label(word, "ON", 40));
             Set(toggle, "onSprite", Sprite("toggle_track_on"));
             Set(toggle, "offSprite", Sprite("toggle_track_off"));
             return toggle;
         }
 
+        private static RectTransform Middle(RectTransform rect, float w, float h)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(w, h);
+            rect.anchoredPosition = new Vector2(0f, 4f);
+            return rect;
+        }
+
         private static WinOverlay BuildWin(Transform canvas)
         {
             var view = View<WinOverlay>("win_overlay", canvas, out var safe, Dim);
-            Set(view, "coinsText", CoinPlate(safe, 60, 170));
-            var rays = At("Rays", safe, Pin.Middle, -133, 460, 1446, 1373);
+            var rays = At("Rays", safe, Pin.Middle, -31, 340, 1240, 1240);
             Picture(rays, Sprite("rays"));
             rays.gameObject.AddComponent<UISpin>();
             Picture(Stretch("Confetti", safe), Sprite("confetti"));
-            Picture(At("Title", safe, Pin.Middle, 69, 520, 1040, 281), Sprite("you_win"));
-            Skin(At("Coins", safe, Pin.Middle, 230, 830, 720, 620), "coins_pile");
-            Set(view, "rewardText", Label(At("Reward", safe, Pin.Middle, 189, 1480, 800, 180), "+90", 150, Hex("7CFF4A")));
-            Set(view, "bossBonusText", Label(At("BossBonus", safe, Pin.Middle, 189, 1650, 800, 90), "BOSS BONUS +0", 62, Hex("FFD43A")));
+            Set(view, "coinsText", CoinPlate(safe, 50, 150));
 
-            Set(view, "homeButton", TextButton(At("Home", safe, Pin.Top, 799, 175, 330, 130), "btn_octagon", "HOME", 52, out _));
-            var claim = TextButton(At("Claim", safe, Pin.Bottom, 264, 1730, 650, 200), "btn_teal", "AD  CLAIM X2", 68, out _);
+            var ribbon = At("Title", safe, Pin.Middle, 139, 400, 900, 200);
+            Sliced(ribbon, "ribbon_orange_hazard");
+            RibbonText(ribbon, "YOU WIN!", 108);
+            Picture(At("Coins", safe, Pin.Middle, 264, 660, 650, 650), Icon("coins")).preserveAspect = true;
+
+            var plate = Sliced(At("RewardPlate", safe, Pin.Middle, 190, 1330, 799, 240), "steel_plaque").transform;
+            IconText(Box("Reward", plate, 30, -4, 739, 240), "coin", 130, "+90", 110, out var reward);
+            reward.color = Hex("7CFF4A");
+            Set(view, "rewardText", reward);
+            var bonus = At("BossBonus", safe, Pin.Middle, 139, 1584, 901, 80);
+            Set(view, "bossBonusText", Label(bonus, "BOSS BONUS +0", 54, Hex("FCDF3F")));
+
+            var claim = TextButton(At("Claim", safe, Pin.Bottom, 214, 1710, 750, 206), "btn_teal", "CLAIM X2", 84, out _, "playAd");
             Set(view, "claimButton", claim);
-            Set(view, "nextButton", TextButton(At("Next", safe, Pin.Bottom, 330, 2040, 520, 160), "btn_green", "LEVEL 2", 86, out var next));
-            Set(view, "nextText", next);
-            view.transform.Find("SafeArea/Next").gameObject.AddComponent<UIPulse>();
-            Set(view, "difficulty", Badge(At("BadgeSlot", safe, Pin.Bottom, 390, 1975, 400, 84), 0, 0, 400));
+            var next = TextButton(At("Next", safe, Pin.Bottom, 264, 2010, 650, 190), "btn_orange", "LEVEL 2", 80, out var level);
+            Set(view, "nextButton", next);
+            Set(view, "nextText", level);
+            next.gameObject.AddComponent<UIPulse>();
+            Set(view, "difficulty", Badge(safe, 429, 1950));
+            Set(view, "homeButton", TextButton(At("Home", safe, Pin.Bottom, 419, 2250, 340, 140), "btn_steel", "HOME", 52, out _));
             return view;
         }
 
         private static DailyGiftPopup BuildDailyGift(Transform canvas)
         {
             var view = View<DailyGiftPopup>("daily_gift_popup", canvas, out var safe, Dim);
-            // The panel ends right under the claim button and the hazard strip: no empty gap.
-            var popup = Popup(safe, 683, 1190, "DAILY GIFT", out _);
+            var popup = Popup(safe, 470, 1560, "DAILY GIFT", out _);
             Set(view, "popPanel", popup);
-            Set(view, "closeButton", CloseButton(popup, 930, -70));
-
-            var inner = Sliced(Box("Inner", popup, 60, 110, 947, 990), "steel_well").transform;
-            Caption(inner, "Hint", 40, 24, 867, 56, "Come back every day - day 7 is huge!", 40, Hex("3FE0D0"));
+            Set(view, "closeButton", CloseButton(popup));
+            Caption(popup, "Hint", 86, 146, 900, 64, "Come back every day - day 7 is huge!", 44, Hex("3FE0D0"));
 
             var tiles = new Object[7];
             for (int i = 0; i < 6; i++)
             {
-                var rect = Box($"Day{i + 1}", inner, 48 + i % 3 * 290, 100 + i / 3 * 255, 270, 235);
+                var rect = Box($"Day{i + 1}", popup, 96 + i % 3 * 305, 236 + i / 3 * 325, 270, 300);
                 tiles[i] = DayTile(rect, i + 1, false);
             }
 
-            tiles[6] = DayTile(Box("Day7", inner, 48, 620, 851, 170), 7, true);
+            tiles[6] = DayTile(Box("Day7", popup, 96, 890, 880, 300), 7, true);
             Set(view, "tiles", tiles);
 
-            Set(view, "claimButton", TextButton(Box("Claim", inner, 173, 810, 600, 150), "btn_orange", "CLAIM", 80, out var claim));
+            Set(view, "claimButton", TextButton(Box("Claim", popup, 211, 1236, 650, 180), "btn_orange", "CLAIM", 80, out var claim));
             Set(view, "claimText", claim);
-            Hazard(popup, 133, 1130, 800);
             return view;
         }
 
@@ -780,40 +884,30 @@ namespace ArmorRush.EditorTools
             glow.gameObject.SetActive(false);
 
             string idle = wide ? "steel_tile_purple" : "steel_tile_teal";
-            string current = wide ? "steel_tile_purple" : "steel_tile_gold";
             var background = Sliced(Stretch("Background", rect), idle);
             var tile = rect.gameObject.AddComponent<DailyDayTile>();
             Set(tile, "background", background);
             Set(tile, "idleSprite", Sprite(idle));
-            Set(tile, "currentSprite", Sprite(current));
+            Set(tile, "currentSprite", Sprite("steel_tile_gold"));
+            Set(tile, "claimedSprite", Sprite("steel_tile_grey"));
             Set(tile, "highlight", glow.gameObject);
 
             TMP_Text value;
             if (wide)
             {
-                var title = Caption(rect, "Day", 40, 14, 460, 80, "DAY 7", 64, align: TextAlignmentOptions.Left);
-                title.fontSharedMaterial = Outline("0B0E1C");
-                value = Caption(rect, "Value", 40, 96, 460, 60, "0", 54, Hex("FFE14A"), TextAlignmentOptions.Left);
-                Picture(Box("Coin", rect, 560, 30, 110, 110), Sprite("coin"));
-                Picture(Box("Coin2", rect, 660, 30, 110, 110), Sprite("coin"));
+                Picture(Box("Coins", rect, 70, 20, 260, 250), Icon("coins")).preserveAspect = true;
+                Caption(rect, "Day", 370, 50, 440, 96, "DAY 7", 72);
+                value = Caption(rect, "Value", 370, 148, 440, 96, "0", 72, Hex("FCDF3F"));
             }
             else
             {
-                Caption(rect, "Day", 10, 10, 250, 50, $"DAY {day}", 42);
-                Picture(Box("Coin", rect, 80, 62, 110, 110), Sprite("coin"));
-                value = Caption(rect, "Value", 10, 172, 250, 56, "0", 54);
+                Caption(rect, "Day", 15, 12, 240, 56, $"DAY {day}", 44);
+                Picture(Box("Coins", rect, 60, 70, 150, 150), Icon("coins")).preserveAspect = true;
+                value = Caption(rect, "Value", 15, 220, 240, 60, "0", 52);
             }
 
-            var check = Node("Check", rect);
-            check.anchorMin = check.anchorMax = new Vector2(1, 1);
-            check.sizeDelta = new Vector2(60, 60);
-            check.anchoredPosition = new Vector2(-30, -34);
-            var circle = Picture(Stretch("Disc", check), Sprite("toggle_knob"));
-            circle.color = Hex("2FC83A");
-            var shortBar = Picture(Box("Short", check, 14, 30, 12, 24), Sprite("white"));
-            shortBar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -45f);
-            var longBar = Picture(Box("Long", check, 30, 16, 12, 40), Sprite("white"));
-            longBar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var check = Box("Check", rect, rect.sizeDelta.x - 92, wide ? 24 : 56, 80, 80);
+            Picture(check, Icon("check")).preserveAspect = true;
             check.gameObject.SetActive(false);
 
             Set(tile, "check", check.gameObject);
@@ -824,65 +918,72 @@ namespace ArmorRush.EditorTools
         private static OutOfArmorPopup BuildOutOfArmor(Transform canvas)
         {
             var view = View<OutOfArmorPopup>("out_of_armor_popup", canvas, out var safe, Dim);
-            Set(view, "coinsText", CoinPlate(safe, 60, 170));
-            var popup = Popup(safe, 620, 1370, "WRECKED!", out _);
+            Set(view, "coinsText", CoinPlate(safe, 50, 150));
+            var popup = Popup(safe, 540, 1460, "WRECKED!", out _);
             Set(view, "popPanel", popup);
 
-            var inner = Sliced(Box("Inner", popup, 70, 150, 927, 730), "steel_well").transform;
-            var zombie = ArtSprite("zombie");
-            if (zombie != null) Picture(Box("Zombie", inner, 264, 20, 400, 400), zombie).preserveAspect = true;
-            Set(view, "survivedText", Caption(inner, "Survived", 40, 440, 847, 80, "You survived 0 / 30 s", 58));
-            var bar = Box("Bar", inner, 110, 550, 707, 70);
+            Picture(Box("Skull", popup, 426, 150, 220, 220), Icon("skull")).preserveAspect = true;
+            Set(view, "survivedText", Caption(popup, "Survived", 86, 386, 900, 84, "You survived 0 / 30 s", 60));
+            var bar = Box("Bar", popup, 106, 486, 859, 80);
             Sliced(bar, "bar_track_panel");
-            Set(view, "progressFill", Fill("Fill", bar, "bar_fill_red", 10));
-            Set(view, "cheerText", Caption(inner, "Cheer", 40, 640, 847, 64, "So close to the safe zone!", 44, Hex("7CFF4A")));
+            Set(view, "progressFill", Fill("Fill", bar, "bar_fill_green", 9));
+            Set(view, "cheerText", Caption(popup, "Cheer", 86, 584, 900, 70, "So close to the safe zone!", 46, Hex("3FE0D0")));
 
-            Set(view, "reviveButton", TextButton(Box("Revive", popup, 233, 905, 600, 180), "btn_teal", "REVIVE", 68, out var revive));
-            Set(view, "reviveText", revive);
-            Set(view, "retryButton", TextButton(Box("Retry", popup, 233, 1105, 600, 170), "btn_orange", "RETRY", 72, out _));
-            Hazard(popup, 133, 1310, 800);
-            Set(view, "homeButton", TextButton(At("Home", safe, Pin.Bottom, 384, 2120, 410, 180), "btn_octagon", "HOME", 68, out _));
+            // The buttons close ranks around the middle when there is no revive to offer.
+            var buttons = Box("Buttons", popup, 86, 690, 900, 660);
+            var group = buttons.gameObject.AddComponent<VerticalLayoutGroup>();
+            group.childAlignment = TextAnchor.MiddleCenter;
+            group.childControlWidth = group.childControlHeight = false;
+            group.childForceExpandWidth = group.childForceExpandHeight = false;
+            group.spacing = 32f;
+            var revive = TextButton(Box("Revive", buttons, 0, 0, 750, 196), "btn_teal", "REVIVE", 72, out var reviveText, "playAd");
+            Set(view, "reviveButton", revive);
+            Set(view, "reviveText", reviveText);
+            Set(view, "reviveIcon", revive.transform.Find("Content/Icon").GetComponent<Image>());
+            Set(view, "adIcon", Icon("playAd"));
+            Set(view, "coinIcon", Icon("coin"));
+            Set(view, "retryButton", TextButton(Box("Retry", buttons, 0, 0, 550, 170), "btn_orange", "RETRY", 68, out _));
+            Set(view, "homeButton", TextButton(Box("Home", buttons, 0, 0, 550, 146), "btn_steel", "HOME", 54, out _));
             return view;
         }
 
         private static GarageScreen BuildGarage(Transform canvas)
         {
-            var view = View<GarageScreen>("garage_screen", canvas, out var safe, Hex("10142A"));
+            var view = View<GarageScreen>("garage_screen", canvas, out var safe);
+            Backdrop(view.transform, 0.35f);
 
-            Sliced(At("Header", safe, Pin.Top, 0, -200, 1179, 600), "steel_panel");
-            Hazard(At("HazardHolder", safe, Pin.Top, 0, 400, 1179, 24), 0, 0, 1179);
-            Caption(At("Title", safe, Pin.Top, 390, 215, 520, 110), "Text", 0, 0, 520, 110, "GARAGE", 80);
-            Set(view, "coinsText", CoinPlate(safe, 50, 210));
-            var close = Skin(At("Close", safe, Pin.Top, 980, 205, 150, 150), "btn_octagon");
-            CrossIcon(close.transform, 70);
-            Set(view, "closeButton", Button(close));
+            Set(view, "coinsText", CoinPlate(safe, 40, 140));
+            Set(view, "closeButton", Button(Skin(At("Close", safe, Pin.Top, 999, 135, 140, 140), "btn_close_hex")));
+            var ribbon = At("Title", safe, Pin.Top, 230, 300, 720, 184);
+            Sliced(ribbon, "ribbon_orange_hazard");
+            RibbonText(ribbon, "GARAGE", 92);
 
             // The car area gives way on short screens: it hangs from the middle, the rows from the bottom.
-            Picture(At("Glow", safe, Pin.Middle, 140, 520, 900, 640), Sprite("glow")).color = Hex("5C7CFF");
-            Skin(At("Pedestal", safe, Pin.Middle, 210, 930, 760, 200), "pedestal");
+            Picture(At("Pedestal", safe, Pin.Middle, 174, 850, 830, 358), Icon("pedestal")).preserveAspect = true;
 
             var rows = new Object[]
             {
-                UpgradeCard(safe, 0, UpgradeType.Damage, "Turret Damage", "steel_tile_red"),
-                UpgradeCard(safe, 1, UpgradeType.FireRate, "Fire Rate", "steel_tile_gold"),
-                UpgradeCard(safe, 2, UpgradeType.Armor, "Armor", "steel_tile_green"),
-                UpgradeCard(safe, 3, UpgradeType.CoinBonus, "Coin Bonus", "steel_tile_purple")
+                UpgradeCard(safe, 0, UpgradeType.Damage, "Turret Damage", "turret"),
+                UpgradeCard(safe, 1, UpgradeType.FireRate, "Fire Rate", "bolt"),
+                UpgradeCard(safe, 2, UpgradeType.Armor, "Armor", "shield"),
+                UpgradeCard(safe, 3, UpgradeType.CoinBonus, "Coin Bonus", "coins")
             };
             Set(view, "rows", rows);
             return view;
         }
 
-        private static UpgradeRow UpgradeCard(Transform safe, int index, UpgradeType type, string name, string tile)
+        private static UpgradeRow UpgradeCard(Transform safe, int index, UpgradeType type, string name, string icon)
         {
-            var card = Sliced(At(name, safe, Pin.Bottom, 50, 1190 + index * 292, 1079, 260), "steel_card").transform;
-            var icon = Sliced(Box("Tile", card, 36, 40, 176, 176), tile).transform;
-            var level = Caption(icon, "Level", 10, 40, 156, 96, "LV 0", 48);
-            Caption(card, "Name", 245, 20, 480, 74, name, 52, align: TextAlignmentOptions.Left);
-            var value = Caption(card, "Value", 245, 96, 480, 60, "", 38, Hex("7CFF4A"), TextAlignmentOptions.Left);
-            var bar = Box("Bar", card, 245, 170, 440, 52);
+            var card = Sliced(At(name, safe, Pin.Bottom, 40, 1310 + index * 262, 1099, 236), "steel_card").transform;
+            Sliced(Box("Well", card, 26, 24, 180, 180), "steel_well");
+            Picture(Box("Icon", card, 41, 39, 150, 150), Icon(icon)).preserveAspect = true;
+            Caption(card, "Name", 230, 20, 490, 70, name, 54, align: TextAlignmentOptions.Left);
+            var level = Caption(card, "Level", 230, 92, 140, 60, "LV 0", 42, Hex("FCDF3F"), TextAlignmentOptions.Left);
+            var value = Caption(card, "Value", 376, 92, 344, 60, "", 42, Hex("7CFF4A"), TextAlignmentOptions.Left);
+            var bar = Box("Bar", card, 230, 160, 490, 42);
             Sliced(bar, "bar_track_panel");
-            var fill = Fill("Fill", bar, "bar_fill_orange", 8);
-            var buy = TextButton(Box("Buy", card, 735, 55, 306, 140), "btn_green", "0", 60, out var cost);
+            var fill = Fill("Fill", bar, "bar_fill_orange", 6);
+            var buy = TextButton(Box("Buy", card, 742, 46, 330, 140), "btn_green", "0", 60, out var cost, "coin");
 
             Slide(card, new Vector2(1250, 0), 0.5f + index * 0.07f);
             var row = card.gameObject.AddComponent<UpgradeRow>();
@@ -890,7 +991,12 @@ namespace ArmorRush.EditorTools
             Set(row, "levelText", level);
             Set(row, "valueText", value);
             Set(row, "costText", cost);
+            Set(row, "costIcon", buy.transform.Find("Content/Icon").gameObject);
             Set(row, "progressFill", fill);
+            Set(row, "buyingFill", Sprite("bar_fill_orange"));
+            Set(row, "maxedFill", Sprite("bar_fill_green"));
+            Set(row, "lockedSprite", Sprite("btn_steel_disabled"));
+            Set(row, "maxedSprite", Sprite("btn_gold"));
             Set(row, "buyButton", buy);
             return row;
         }
@@ -899,18 +1005,11 @@ namespace ArmorRush.EditorTools
         {
             var root = Stretch("loading_screen", canvas);
             var view = root.gameObject.AddComponent<LoadingScreen>();
-            Picture(Stretch("Background", root), Sprite("white"), true).color = Hex("0B0E1C");
-            var overlay = Picture(Stretch("Gradient", root), Gradient(false));
-            overlay.color = Hex("1C2240");
+            Backdrop(root, 0.25f);
             var safe = Stretch("SafeArea", root);
             safe.gameObject.AddComponent<SafeArea>();
 
-            var places = new[] { new Vector3(-30, 300, 300), new Vector3(950, 700, 260), new Vector3(60, 1500, 200),
-                new Vector3(900, 1700, 330), new Vector3(120, 2250, 150) };
-            foreach (var place in places)
-                Picture(At("Gear", safe, Pin.Middle, place.x, place.y, place.z, place.z), Sprite("gear_bg")).color = new Color(0.56f, 0.59f, 0.72f, 0.08f);
-
-            if (ArtSprite("logo") != null) Art(safe, Pin.Middle, "logo", 139, 260, 900);
+            if (ArtSprite("logo") != null) Art(safe, "logo", 139, 300, 900);
             else
             {
                 var logo = At("Logo", safe, Pin.Middle, 89, 420, 1000, 520);
@@ -918,12 +1017,13 @@ namespace ArmorRush.EditorTools
                 Caption(logo, "Rush", 0, 240, 1000, 280, "RUSH", 270, Hex("FF8A1A"));
             }
 
-            Picture(At("Glow", safe, Pin.Middle, 190, 1300, 800, 480), Sprite("glow"));
-            Art(safe, Pin.Middle, "car", 239, 1050, 700);
-            Label(At("Loading", safe, Pin.Bottom, 189, 1850, 800, 110), "Loading..", 84);
-            var bar = At("Bar", safe, Pin.Bottom, 82, 2004, 1014, 134);
+            Art(safe, "car", 214, 1150, 750);
+            var bar = At("Bar", safe, Pin.Bottom, 140, 2080, 899, 90);
             Sliced(bar, "bar_track_steel");
-            Set(view, "barFill", Fill("Fill", bar, "bar_fill_green", 14));
+            Set(view, "barFill", Fill("Fill", bar, "bar_fill_yellow", 9));
+            Set(view, "percentText", Label(Stretch("Percent", bar), "0%", 50));
+            Label(At("Loading", safe, Pin.Bottom, 189, 2190, 800, 80), "Loading...", 54);
+            Label(At("Tip", safe, Pin.Bottom, 89, 2290, 1001, 70), "Tip: shoot a gate to take its perk", 42, Hex("C9C4D8"));
             return view;
         }
     }

@@ -8,6 +8,7 @@ namespace ArmorRush.UI
     public class HudScreen : UIView
     {
         private const float HintTime = 3f;
+        private const float LowArmor = 0.3f;
 
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text timeText;
@@ -15,6 +16,8 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text armorText;
         [SerializeField] private Image safeZoneFill;
         [SerializeField] private Image armorFill;
+        [SerializeField] private Sprite armorSprite;
+        [SerializeField] private Sprite lowArmorSprite;
         [SerializeField] private Button pauseButton;
         [SerializeField] private GameObject aimHint;
 
@@ -27,7 +30,9 @@ namespace ArmorRush.UI
 
         public void SetArmor(int current, int max)
         {
-            armorFill.fillAmount = max > 0 ? (float)current / max : 0f;
+            float share = max > 0 ? (float)current / max : 0f;
+            armorFill.fillAmount = share;
+            armorFill.sprite = share < LowArmor ? lowArmorSprite : armorSprite;
             armorText.text = $"{current} / {max}";
         }
 

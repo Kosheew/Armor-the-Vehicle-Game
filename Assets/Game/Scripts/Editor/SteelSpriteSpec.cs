@@ -24,8 +24,17 @@ namespace ArmorRush.EditorTools
         /// <summary>Rows of the top inside edge that get a white highlight line.</summary>
         public float HighlightPx = 2f;
 
-        /// <summary>The upper half is lightened a little, as on the buttons of the mockups.</summary>
+        /// <summary>Alpha of the thin white line that follows the edge from the inside.</summary>
+        public float InnerLine;
+
+        /// <summary>The upper half is lightened a little.</summary>
         public bool Gloss;
+
+        /// <summary>A pale strip under the top edge, as on the buttons of the mockups.</summary>
+        public bool GlossStrip;
+
+        /// <summary>A dark panel inside the steel frame, this many pixels from the edge. Zero means no panel.</summary>
+        public float FrameWidth;
 
         public bool BottomShade;
         public float RivetRadius;

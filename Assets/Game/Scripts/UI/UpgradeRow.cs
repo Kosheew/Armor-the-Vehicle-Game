@@ -15,8 +15,14 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text costText;
         [SerializeField] private Image progressFill;
         [SerializeField] private Button buyButton;
+        [SerializeField] private GameObject costIcon;
+        [SerializeField] private Sprite buyingFill;
+        [SerializeField] private Sprite maxedFill;
+        [SerializeField] private Sprite lockedSprite;
+        [SerializeField] private Sprite maxedSprite;
 
         private const float CelebrateTime = 0.32f;
+        private static readonly Color TooExpensive = new Color(1f, 0.353f, 0.412f, 1f);
 
         private float _celebrate = 1f;
 
@@ -52,8 +58,13 @@ namespace ArmorRush.UI
                 ? Format(progress.GetBonus(type), stats)
                 : $"{Format(progress.GetBonus(type), stats)} > {Format(progress.GetBonus(type, 1), stats)}";
             progressFill.fillAmount = progress.GetUpgradeProgress(type);
-            costText.text = maxed ? "MAX" : progress.GetUpgradeCost(type).ToString();
-            buyButton.interactable = !maxed && progress.Coins >= progress.GetUpgradeCost(type);
+            progressFill.sprite = maxed ? maxedFill : buyingFill;
+            bool affordable = !maxed && progress.Coins >= progress.GetUpgradeCost(type);
+            costText.text = maxed ? "MAX" : UIText.Number(progress.GetUpgradeCost(type));
+            costText.color = maxed || affordable ? Color.white : TooExpensive;
+            costIcon.SetActive(!maxed);
+            buyButton.interactable = affordable;
+            buyButton.spriteState = new SpriteState { disabledSprite = maxed ? maxedSprite : lockedSprite };
         }
 
         private string Format(float bonus, GarageStats stats)

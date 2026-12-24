@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,8 +14,10 @@ namespace ArmorRush.UI
         private const float FadeSeconds = 0.2f;
 
         [SerializeField] private Image barFill;
+        [SerializeField] private TMP_Text percentText;
 
         private float _speed;
+        private int _shownPercent = -1;
 
         public void Begin(float fillSeconds)
         {
@@ -36,6 +39,11 @@ namespace ArmorRush.UI
         {
             if (_speed > 0f)
                 barFill.fillAmount = Mathf.MoveTowards(barFill.fillAmount, WaitingFill, _speed * Time.unscaledDeltaTime);
+
+            int percent = Mathf.RoundToInt(barFill.fillAmount * 100f);
+            if (percent == _shownPercent) return;
+            _shownPercent = percent;
+            percentText.text = $"{percent}%";
         }
 
         private async UniTask Animate(float seconds, System.Action<float> step, CancellationToken ct)

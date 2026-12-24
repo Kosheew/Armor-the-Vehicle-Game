@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: frost
   displayName: Frost
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: dfa8a08d5c0bf4aea9a041af6c8b5ac6, type: 3}
   rarity: 2
   weight: 3
   maxStacks: 2
