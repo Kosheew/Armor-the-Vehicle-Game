@@ -170,6 +170,8 @@ namespace ArmorRush.Gameplay
         {
             CancelSlam(false);
             Settle();
+            // A charge may have been cut off right at the car; Drives ends the retreat at once when the boss is far enough.
+            _retreating = true;
             _stun = BossConstants.ReviveStunSeconds;
             _cooldown = BossConstants.SlamCooldown;
             ShowTint(Stunned, true);
@@ -189,7 +191,7 @@ namespace ArmorRush.Gameplay
         public override bool Drives(Vector3 toCar, out Vector3 velocity)
         {
             velocity = Vector3.zero;
-            if (_stun > 0f) return false;
+            if (_stun > 0f && !_retreating) return false;
 
             toCar.y = 0f;
             if (!_charging && !_retreating)
