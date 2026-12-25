@@ -1,6 +1,7 @@
 using ArmorRush.Core;
 using ArmorRush.Flow;
 using ArmorRush.Gameplay;
+using ArmorRush.Infrastructure;
 using ArmorRush.Meta;
 using ArmorRush.Services;
 using ArmorRush.UI;
@@ -36,12 +37,25 @@ namespace ArmorRush.Installers
                 .FromMethod(context =>
                 {
                     var progress = context.Container.Resolve<ProgressService>();
-                    return progress.BuildModifiers(progress.Level);
+                    var launch = context.Container.Resolve<GameLaunch>();
+                    if (launch.Mode != RunMode.Campaign)
+                        return context.Container.Resolve<RunEventsService>().Build(launch.Mode);
+
+                    int replay = launch.ReplayLevel;
+                    return context.Container.Resolve<LoadoutService>()
+                        .BuildModifiers(replay > 0 ? replay : progress.Level);
                 })
                 .AsSingle();
+            Container.Bind<BiomeConfig>()
+                .FromMethod(context =>
+                    context.Container.Resolve<BiomeCatalog>().Get(context.Container.Resolve<RunModifiers>().BiomeLevel))
+                .AsSingle();
             Container.Bind<RunStats>().AsSingle();
+            Container.Bind<KillStreak>().AsSingle();
+            Container.BindInterfacesTo<RunFeedback>().AsSingle();
             Container.Bind<PerkService>().AsSingle();
             Container.Bind<BossRun>().AsSingle();
+            Container.Bind<PerkGates>().AsSingle();
             Container.BindInstance(new TimerModel(gameSettings.TimeGame));
             Container.BindInstance(new GarageStats
             {
@@ -50,15 +64,28 @@ namespace ArmorRush.Installers
                 Armor = car.BaseHealth
             });
 
-            Container.Bind<ITouchHandler>().To<TouchInputHandler>().AsSingle();
+            InstallInput();
             Container.Bind<IAnimationHandler<bool>>().To<DamageAnimationHandler>().AsSingle();
             Container.BindInterfacesTo<SpeedAnimationHandler>().AsSingle();
 
             InstallPools();
 
             Container.Bind<EnemySpawner>().AsSingle();
+            Container.BindInterfacesTo<RoadThings>().AsSingle();
             Container.Bind<GameSession>().AsSingle();
             Container.Bind<GameController>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
+        }
+
+        private void InstallInput()
+        {
+#if UNITY_EDITOR
+            if (AutoPilotConfig.Enabled)
+            {
+                Container.BindInterfacesTo<AutoPilot>().AsSingle();
+                return;
+            }
+#endif
+            Container.Bind<ITouchHandler>().To<TouchInputHandler>().AsSingle();
         }
 
         // The pool makes its instances with this scene's container, so they see the running level.

@@ -26,7 +26,23 @@ namespace ArmorRush.Services
         DoorOpen,
         EngineLoop,
         MenuMusic,
-        GameMusic
+        GameMusic,
+        ShotgunShot,
+        RocketShot,
+        Blast,
+        ShieldHit,
+        ShieldBreak,
+        Scream,
+        Spit,
+        SwarmBurst,
+        BossRoar,
+        BossWindUp,
+        BossStagger,
+        DesertMusic,
+        SnowMusic,
+        NightMusic,
+        FireMusic,
+        BossMusic
     }
 
     public enum SoundType

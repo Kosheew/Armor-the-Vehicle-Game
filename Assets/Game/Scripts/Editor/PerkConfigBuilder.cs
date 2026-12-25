@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using ArmorRush.Gameplay;
+using ArmorRush.Meta;
 using UnityEditor;
 using UnityEngine;
 
@@ -33,7 +34,13 @@ namespace ArmorRush.EditorTools
                 Perk("multishot", "Multishot", PerkStat.ExtraBullets, 1f, 2, 4f, PerkRarity.Rare, 6),
                 Perk("explosive_rounds", "Explosive Rounds", PerkStat.SplashChance, 0.25f, 3, 4f, PerkRarity.Rare, 8),
                 Perk("incendiary", "Incendiary", PerkStat.BurnDps, 0.35f, 2, 4f, PerkRarity.Rare, 10),
-                Perk("frost", "Frost", PerkStat.EnemySpeed, 0.88f, 2, 3f, PerkRarity.Rare, 12)
+                Perk("frost", "Frost", PerkStat.EnemySpeed, 0.88f, 2, 3f, PerkRarity.Rare, 12),
+                Perk("spin_up", "Spin-Up", PerkStat.SpinUp, 0.35f, 2, 6f, PerkRarity.Uncommon, 3, WeaponKind.MachineGun, "rapid_fire"),
+                Perk("ricochet", "Ricochet", PerkStat.Ricochet, 1f, 2, 5f, PerkRarity.Rare, 4, WeaponKind.MachineGun, "pierce"),
+                Perk("point_blank", "Point Blank", PerkStat.PointBlank, 0.4f, 2, 6f, PerkRarity.Uncommon, 1, WeaponKind.Shotgun, "crit"),
+                Perk("more_pellets", "More Pellets", PerkStat.ExtraPellets, 2f, 3, 6f, PerkRarity.Uncommon, 1, WeaponKind.Shotgun, "multishot"),
+                Perk("big_blast", "Big Blast", PerkStat.BlastRadius, 1.3f, 2, 6f, PerkRarity.Uncommon, 1, WeaponKind.Rocket, "explosive_rounds"),
+                Perk("cluster", "Cluster", PerkStat.Cluster, 4f, 2, 5f, PerkRarity.Rare, 1, WeaponKind.Rocket, "heavy_rounds")
             };
 
             FillCatalog(perks);
@@ -41,13 +48,17 @@ namespace ArmorRush.EditorTools
             Debug.Log($"[ArmorRush] Perk configs ready: {perks.Count} perks in {CatalogPath}");
         }
 
-        // An existing asset is returned untouched; a new one gets the spec values.
+        // An existing asset keeps its values and only gets a missing icon; a new one gets the spec values.
         private static PerkConfig Perk(string id, string displayName, PerkStat stat, float valuePerStack, int maxStacks,
-            float weight, PerkRarity rarity, int unlockLevel)
+            float weight, PerkRarity rarity, int unlockLevel, WeaponKind weapon = WeaponKind.Any, string icon = null)
         {
             string path = $"{PerksFolder}/{id}.asset";
             var existing = AssetDatabase.LoadAssetAtPath<PerkConfig>(path);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                AddIcon(existing, icon ?? id);
+                return existing;
+            }
 
             var perk = ScriptableObject.CreateInstance<PerkConfig>();
             AssetDatabase.CreateAsset(perk, path);
@@ -60,11 +71,18 @@ namespace ArmorRush.EditorTools
             serialized.FindProperty("weight").floatValue = weight;
             serialized.FindProperty("maxStacks").intValue = maxStacks;
             serialized.FindProperty("unlockLevel").intValue = unlockLevel;
+            serialized.FindProperty("weapon").enumValueIndex = (int)weapon;
             serialized.FindProperty("stat").enumValueIndex = (int)stat;
             serialized.FindProperty("valuePerStack").floatValue = valuePerStack;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            AddIcon(perk, icon ?? id);
             EditorUtility.SetDirty(perk);
             return perk;
+        }
+
+        private static void AddIcon(PerkConfig perk, string id)
+        {
+            if (perk.Icon == null) UIKit.Set(perk, "icon", UIKit.Icon("perk_" + id));
         }
 
         // Perks already in the catalog keep their order; missing ones are appended.

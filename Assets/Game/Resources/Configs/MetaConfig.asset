@@ -13,32 +13,36 @@ MonoBehaviour:
   m_Name: MetaConfig
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.MetaConfig
   enemyHealthPerLevel: 0.06
+  enemyHealthPerLevelSquared: 0.002
+  enemyHealthSquaredSteps: 32
   enemyDamagePerLevel: 0.03
   spawnIntervalPerLevel: 0.025
   minSpawnInterval: 0.6
-  coinsPerKill: 2
-  winReward: 70
-  winRewardPerLevel: 12
+  coinsPerKill: 3
+  winReward: 80
+  winRewardPerLevel: 10
   reviveCost: 100
-  dailyRewards: 320000004b000000640000007d00000096000000c80000002c010000
+  bossRewardMul: 1.5
+  dailyRewards: 5000000078000000a0000000c80000000401000054010000f4010000
+  extraCarCost: 1.5
   upgrades:
   - type: 0
-    baseCost: 50
-    costGrowth: 1.42
+    baseCost: 40
+    costGrowth: 1.18
     maxLevel: 20
     bonusPerLevel: 0.15
   - type: 1
-    baseCost: 60
-    costGrowth: 1.42
+    baseCost: 50
+    costGrowth: 1.18
     maxLevel: 20
     bonusPerLevel: 0.15
   - type: 2
-    baseCost: 80
-    costGrowth: 1.42
+    baseCost: 70
+    costGrowth: 1.18
     maxLevel: 20
     bonusPerLevel: 0.08
   - type: 3
-    baseCost: 120
-    costGrowth: 1.42
+    baseCost: 100
+    costGrowth: 1.18
     maxLevel: 20
     bonusPerLevel: 0.1

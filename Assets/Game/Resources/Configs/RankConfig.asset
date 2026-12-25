@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b68144e55804574ac8321cf830c271, type: 3}
+  m_Name: RankConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Meta.RankConfig
+  unlockLevel: 6
+  winPoints: 10
+  bossPoints: 20
+  tiers:
+  - name: BRONZE
+    points: 0
+    coins: 0
+  - name: SILVER
+    points: 60
+    coins: 200
+  - name: GOLD
+    points: 180
+    coins: 300
+  - name: PLATINUM
+    points: 400
+    coins: 450
+  - name: DIAMOND
+    points: 750
+    coins: 650
+  - name: LEGEND
+    points: 1200
+    coins: 1000
+  botNames:
+  - Rusty
+  - Mad Mike
+  - Diesel
+  - Roxy
+  - Tank
+  - Vulture
+  - Nitro
+  - Gasket
+  - Bolt
+  botWeekMin: 40
+  botWeekMax: 420

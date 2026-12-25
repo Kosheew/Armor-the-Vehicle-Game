@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ArmorRush.Gameplay;
@@ -12,6 +13,7 @@ namespace ArmorRush.EditorTools
     internal static class ConfigBuilder
     {
         private const string Folder = "Assets/Game/Resources/Configs";
+        private const string GameSettingsPath = "Assets/Game/Configs/Gameplay/Game Settings.asset";
 
         // Batchmode entry: -executeMethod ArmorRush.EditorTools.ConfigBuilder.Build
         [MenuItem("Armor Rush/Create Configs")]
@@ -25,32 +27,57 @@ namespace ArmorRush.EditorTools
             if (!File.Exists($"{Folder}/MetaConfig.asset"))
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<MetaConfig>(), $"{Folder}/MetaConfig.asset");
 
+            FillEconomy();
             FillSoundConfig();
             PerkConfigBuilder.CreateMissing();
             FillWaves();
+            FillGameSettings();
             AssetDatabase.SaveAssets();
         }
 
-        // Levels 1-10 get the waves the game had before they became data. Existing assets are never overwritten.
-        private static void FillWaves()
+        // The economy is a design table (the defaults of MetaConfig) until Remote Config takes it over (T-032):
+        // every run writes it into the asset, so edit MetaConfig.cs, not the asset.
+        private static void FillEconomy()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<MetaConfig>($"{Folder}/MetaConfig.asset");
+            var defaults = ScriptableObject.CreateInstance<MetaConfig>();
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(defaults), config);
+            Object.DestroyImmediate(defaults);
+            EditorUtility.SetDirty(config);
+        }
+
+        // The waves are generated data (Docs/Design/waves-1-30.md, typed in WaveTables): every run OVERWRITES the
+        // LevelWaves assets, so edit WaveTables, not the assets. Assets not in the table (like the old L09) are deleted.
+        internal static void FillWaves()
         {
             string folder = $"{Folder}/Waves";
             Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
 
-            var levels = new LevelWaves[10];
-            for (int i = 0; i < levels.Length; i++)
+            var entries = WaveTables.All().OrderBy(entry => entry.Level).ToList();
+            var levels = new LevelWaves[entries.Count];
+            var wanted = new HashSet<string>();
+            for (int i = 0; i < entries.Count; i++)
             {
-                string path = $"{folder}/LevelWaves_L{i + 1:00}.asset";
+                var entry = entries[i];
+                string path = $"{folder}/LevelWaves_L{entry.Level:00}.asset";
+                wanted.Add(path);
                 var asset = AssetDatabase.LoadAssetAtPath<LevelWaves>(path);
                 if (asset == null)
                 {
                     asset = ScriptableObject.CreateInstance<LevelWaves>();
-                    asset.Setup(i + 1, DefaultWaves());
                     AssetDatabase.CreateAsset(asset, path);
                 }
 
+                asset.Setup(entry.Level, entry.Waves, entry.HasBoss, entry.HasBoss ? WaveTables.BossSeconds : 0f, entry.Gates, entry.BossHpMul);
+                EditorUtility.SetDirty(asset);
                 levels[i] = asset;
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:LevelWaves", new[] { folder }))
+            {
+                string stale = AssetDatabase.GUIDToAssetPath(guid);
+                if (!wanted.Contains(stale)) AssetDatabase.DeleteAsset(stale);
             }
 
             string catalogPath = $"{Folder}/WaveCatalog.asset";
@@ -58,23 +85,28 @@ namespace ArmorRush.EditorTools
             if (catalog == null)
             {
                 catalog = ScriptableObject.CreateInstance<WaveCatalog>();
-                catalog.Setup(levels);
                 AssetDatabase.CreateAsset(catalog, catalogPath);
             }
+
+            catalog.Setup(levels);
+            EditorUtility.SetDirty(catalog);
         }
 
-        // The old hard-coded spawner: a thin first wave of 5, then a stream that speeds up, with pairs in the second half.
-        private static WaveConfig[] DefaultWaves()
+        // Human decision 2026-12-06: a run lasts 30 s and up to 28 zombies are alive at once.
+        private static void FillGameSettings()
         {
-            return new[]
+            var settings = AssetDatabase.LoadAssetAtPath<GameSettings>(GameSettingsPath);
+            if (settings == null)
             {
-                new WaveConfig { minDistance = 62f, maxDistance = 67f, distanceStep = 13f, count = 5 },
-                new WaveConfig
-                {
-                    interval = 0.95f, paceStart = 1.45f, paceEnd = 0.68f, minDistance = 92f, maxDistance = 112f,
-                    pairChance = 0.2f, pairFromProgress = 0.5f
-                }
-            };
+                Debug.LogWarning($"[ArmorRush] No GameSettings at {GameSettingsPath}");
+                return;
+            }
+
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty("timeGame").floatValue = 30f;
+            serialized.FindProperty("maxEnemies").intValue = 28;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
         }
 
         // Only missing sounds are added, so volumes tuned by hand survive a rebuild.
@@ -109,7 +141,23 @@ namespace ArmorRush.EditorTools
                 Entry(SoundId.DoorOpen, "door_open", SoundType.Ui, 0.55f, 0.2f, 0f, 40),
                 Entry(SoundId.EngineLoop, "engine_loop", SoundType.Ambience, 0.22f, 0f, 0f, 0),
                 Entry(SoundId.MenuMusic, "menu_music", SoundType.Music, 0.4f, 0f, 0f, 0),
-                Entry(SoundId.GameMusic, "music", SoundType.Music, 0.32f, 0f, 0f, 0)
+                Entry(SoundId.GameMusic, "music", SoundType.Music, 0.32f, 0f, 0f, 0),
+                Entry(SoundId.ShotgunShot, "shotgun_shot", SoundType.Sfx, 0.5f, 0.1f, 0.05f, 190),
+                Entry(SoundId.RocketShot, "rocket_shot", SoundType.Sfx, 0.5f, 0.1f, 0.05f, 190),
+                Entry(SoundId.Blast, "blast", SoundType.Sfx, 0.65f, 0.12f, 0.08f, 100),
+                Entry(SoundId.ShieldHit, "shield_hit", SoundType.Sfx, 0.3f, 0.08f, 0.1f, 180),
+                Entry(SoundId.ShieldBreak, "shield_break", SoundType.Sfx, 0.6f, 0.1f, 0.05f, 110),
+                Entry(SoundId.Scream, "scream", SoundType.Sfx, 0.4f, 3f, 0.06f, 120),
+                Entry(SoundId.Spit, "spit", SoundType.Sfx, 0.5f, 0.1f, 0.1f, 130),
+                Entry(SoundId.SwarmBurst, "swarm_burst", SoundType.Sfx, 0.65f, 0.15f, 0.06f, 110),
+                Entry(SoundId.BossRoar, "boss_roar", SoundType.Sfx, 0.95f, 1f, 0f, 15),
+                Entry(SoundId.BossWindUp, "boss_windup", SoundType.Sfx, 0.55f, 0.3f, 0f, 25),
+                Entry(SoundId.BossStagger, "boss_stagger", SoundType.Sfx, 0.8f, 0.3f, 0f, 25),
+                Entry(SoundId.DesertMusic, "music_desert", SoundType.Music, 0.32f, 0f, 0f, 0),
+                Entry(SoundId.SnowMusic, "music_snow", SoundType.Music, 0.34f, 0f, 0f, 0),
+                Entry(SoundId.NightMusic, "music_night", SoundType.Music, 0.32f, 0f, 0f, 0),
+                Entry(SoundId.FireMusic, "music_fire", SoundType.Music, 0.3f, 0f, 0f, 0),
+                Entry(SoundId.BossMusic, "music_boss", SoundType.Music, 0.34f, 0f, 0f, 0)
             };
             config.sounds = wanted.Select(entry => config.sounds.FirstOrDefault(old => old.id == entry.id && old.clip != null) ?? entry)
                 .ToArray();

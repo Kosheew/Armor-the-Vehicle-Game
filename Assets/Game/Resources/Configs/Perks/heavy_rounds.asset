@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: heavy_rounds
   displayName: Heavy Rounds
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 38bb020a35fd6435597f8e2da513e221, type: 3}
   rarity: 0
   weight: 10
   maxStacks: 3

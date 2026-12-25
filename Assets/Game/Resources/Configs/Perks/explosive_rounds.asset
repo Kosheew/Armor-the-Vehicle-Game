@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: explosive_rounds
   displayName: Explosive Rounds
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 527ceafabfa524e39855500b261a6650, type: 3}
   rarity: 2
   weight: 4
   maxStacks: 3

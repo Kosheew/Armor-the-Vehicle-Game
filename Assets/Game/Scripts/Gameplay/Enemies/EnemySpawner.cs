@@ -18,6 +18,7 @@ namespace ArmorRush.Gameplay
         private readonly WaveCatalog _catalog;
         private readonly RunModifiers _run;
         private readonly BossRun _boss;
+        private readonly PerkGates _gates;
         private readonly int _maxEnemies;
 
         private WaveConfig[] _waves = System.Array.Empty<WaveConfig>();
@@ -26,8 +27,9 @@ namespace ArmorRush.Gameplay
         private bool[] _launched = System.Array.Empty<bool>();
 
         public EnemySpawner(IPoolService pools, ITargetHandler target, GameSettings settings, WaveCatalog catalog,
-            RunModifiers run, BossRun boss)
+            RunModifiers run, BossRun boss, PerkGates gates)
         {
+            _gates = gates;
             _boss = boss;
             _pools = pools;
             _target = target;
@@ -38,10 +40,10 @@ namespace ArmorRush.Gameplay
 
         public void InitialSpawn()
         {
-            var level = _catalog.Get(_run.Level);
+            var level = _catalog.Get(_run.WaveLevel);
             if (level == null || level.Waves == null)
             {
-                Debug.LogError($"[EnemySpawner] No waves for level {_run.Level}");
+                Debug.LogError($"[EnemySpawner] No waves for level {_run.WaveLevel}");
                 return;
             }
 
@@ -74,7 +76,8 @@ namespace ArmorRush.Gameplay
                 if (wave.duration > 0f && elapsed >= wave.startTime + wave.duration) continue;
                 if (wave.count > 0 && _spawned[i] >= wave.count) continue;
 
-                _delay[i] += Time.deltaTime;
+                // No new zombies while a perk choice is open; the ones already walking keep coming.
+                if (!_gates.IsOpen) _delay[i] += Time.deltaTime;
                 float gap = wave.interval * _run.SpawnInterval * Mathf.Lerp(wave.paceStart, wave.paceEnd, progress) /
                             _boss.Density;
                 if (_delay[i] < gap) continue;
@@ -101,7 +104,11 @@ namespace ArmorRush.Gameplay
         public void UpdateEnemies()
         {
             var active = _pools.GetActive(PoolKeys.Enemy);
-            for (int i = active.Count - 1; i >= 0; i--) ((Enemy)active[i]).UpdateObject();
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                // One update can kill several: a blast takes its neighbours along.
+                if (i < active.Count) ((Enemy)active[i]).UpdateObject();
+            }
         }
 
         public void StopAll()
@@ -126,10 +133,10 @@ namespace ArmorRush.Gameplay
         {
             var position = new Vector3(0f, SpawnHeight, _target.TargetPosition.position.z + BossConstants.SpawnDistance);
             var enemy = _pools.Spawn<Enemy>(PoolKeys.Enemy, position, Quaternion.identity);
-            int kind = enemy.BossKind;
+            int kind = enemy.FindKind(_boss.Profile.Kind);
             if (kind < 0)
             {
-                Debug.LogError($"[EnemySpawner] Level {_run.Level} has a boss but EnemySettings has no boss kind");
+                Debug.LogError($"[EnemySpawner] Level {_run.Level}: EnemySettings has no kind {_boss.Profile.Kind}");
                 enemy.Despawn();
                 _boss.Fail();
                 return;

@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace ArmorRush.Gameplay
 {
@@ -10,10 +11,17 @@ namespace ArmorRush.Gameplay
     {
         private readonly RunModifiers _run;
         private BossBehaviour _boss;
+        private int _left = 1;
+        private float _elapsed;
 
         /// <summary>False when the boss could not be spawned: the level then ends like a normal one.</summary>
         public bool IsBossLevel { get; private set; }
-        public float SpawnTime { get; }
+        public float SpawnTime { get; private set; }
+
+        /// <summary>Multiplier of the boss health on this level (1 when the level has no boss).</summary>
+        public float HealthMul { get; }
+        /// <summary>Which boss comes on this level.</summary>
+        public BossProfile Profile { get; private set; }
         public bool Spawned { get; private set; }
         public bool Defeated { get; private set; }
 
@@ -30,18 +38,36 @@ namespace ArmorRush.Gameplay
         public event Action<bool> SlamEnded;
         public event Action Staggered;
         public event Action Enraged;
+        /// <summary>A boss died; in a Boss Rush the next one may follow.</summary>
+        public event Action Fell;
+        /// <summary>The last boss of the run died.</summary>
         public event Action Beaten;
 
         public BossRun(RunModifiers run, WaveCatalog catalog)
         {
             _run = run;
-            var waves = catalog.Get(run.Level);
-            IsBossLevel = run.Level % BossConstants.EveryLevels == 0 && waves != null && waves.HasBoss;
+            var waves = catalog.Get(run.WaveLevel);
+            IsBossLevel = run.WaveLevel % BossConstants.EveryLevels == 0 && waves != null && waves.HasBoss;
+            Profile = BossRoster.For(run.WaveLevel);
             SpawnTime = waves != null ? waves.BossTime : 0f;
+            HealthMul = waves != null ? waves.BossHpMul : 1f;
+            // Enemy health keeps growing past the last level, so a boss that comes back must not bring a bigger multiplier.
+            if (run.WaveLevel > catalog.LastLevel && IsBossLevel)
+                HealthMul = Mathf.Min(HealthMul, catalog.Get(catalog.LastLevel).BossHpMul);
+            if (run.Mode != RunMode.BossRush) return;
+
+            _left = BossRoster.All.Length;
+            Profile = BossRoster.All[0];
+            SpawnTime = BossConstants.RushFirstTime;
+            HealthMul *= BossConstants.RushHealth;
         }
 
         /// <summary>The spawner calls this when it is time. Also true again when the boss vanished without being killed.</summary>
-        public bool ShouldSpawn(float elapsed) => IsBossLevel && !Defeated && _boss == null && elapsed >= SpawnTime;
+        public bool ShouldSpawn(float elapsed)
+        {
+            _elapsed = elapsed;
+            return IsBossLevel && !Defeated && _boss == null && elapsed >= SpawnTime;
+        }
 
         /// <summary>The boss cannot be spawned: the level stops being a boss level so it can still finish.</summary>
         public void Fail()
@@ -90,11 +116,20 @@ namespace ArmorRush.Gameplay
         {
             if (Defeated) return;
 
-            Defeated = true;
+            _left--;
+            Defeated = _left <= 0;
             HealthShare = 0f;
             _boss = null;
             HealthChanged?.Invoke(0f);
-            Beaten?.Invoke();
+            Fell?.Invoke();
+            if (Defeated)
+            {
+                Beaten?.Invoke();
+                return;
+            }
+
+            Profile = BossRoster.All[BossRoster.All.Length - _left];
+            SpawnTime = _elapsed + BossConstants.RushPause;
         }
     }
 }

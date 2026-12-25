@@ -16,7 +16,7 @@ namespace ArmorRush.UI
 
         public bool IsShown => gameObject.activeSelf;
 
-        public void Show()
+        public virtual void Show()
         {
             if (IsShown) return;
 
@@ -41,7 +41,7 @@ namespace ArmorRush.UI
             if (popPanel != null) popPanel.localScale = Vector3.one;
         }
 
-        private static float OutBack(float t)
+        protected static float OutBack(float t)
         {
             const float overshoot = 1.70158f;
             float x = t - 1f;

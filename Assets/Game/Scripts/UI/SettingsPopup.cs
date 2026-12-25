@@ -9,16 +9,20 @@ namespace ArmorRush.UI
     /// <summary>Settings from the menu; the same popup is the pause screen during a fight.</summary>
     public class SettingsPopup : UIView
     {
-        [SerializeField] private TMP_Text titleText;
-        [SerializeField] private TMP_Text versionText;
+        [SerializeField] private GameObject pausedPanel;
+        [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private TMP_Text pausedVersion;
+        [SerializeField] private TMP_Text settingsVersion;
         [SerializeField] private SettingToggle soundToggle;
         [SerializeField] private SettingToggle musicToggle;
         [SerializeField] private SettingToggle vibrationToggle;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button homeButton;
         [SerializeField] private Button continueButton;
+        [SerializeField] private Button privacyButton;
 
-        public void Bind(ISoundService sound, IVibrationService vibration, Action close, Action home)
+        public void Bind(ISoundService sound, IVibrationService vibration, Action close, Action home,
+            Action privacy)
         {
             soundToggle.Bind(() => sound.SoundEnabled, v => sound.SoundEnabled = v);
             musicToggle.Bind(() => sound.MusicEnabled, v => sound.MusicEnabled = v);
@@ -30,14 +34,14 @@ namespace ArmorRush.UI
             closeButton.onClick.AddListener(() => close());
             continueButton.onClick.AddListener(() => close());
             homeButton.onClick.AddListener(() => home());
-            versionText.text = $"Version {Application.version}";
+            privacyButton.onClick.AddListener(() => privacy());
+            pausedVersion.text = settingsVersion.text = $"Version {Application.version}";
         }
 
         public void Open(bool paused)
         {
-            titleText.text = paused ? "PAUSED" : "SETTINGS";
-            homeButton.gameObject.SetActive(paused);
-            continueButton.gameObject.SetActive(paused);
+            pausedPanel.SetActive(paused);
+            settingsPanel.SetActive(!paused);
             Show();
         }
     }

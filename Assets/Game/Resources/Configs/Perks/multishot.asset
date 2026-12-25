@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: multishot
   displayName: Multishot
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 246cff745070b4971b7b2158a834a60a, type: 3}
   rarity: 2
   weight: 4
   maxStacks: 2

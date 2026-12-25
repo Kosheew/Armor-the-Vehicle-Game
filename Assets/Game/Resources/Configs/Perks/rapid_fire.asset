@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: rapid_fire
   displayName: Rapid Fire
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f596d2be171e14a4683ed90954f0f4a7, type: 3}
   rarity: 0
   weight: 10
   maxStacks: 3

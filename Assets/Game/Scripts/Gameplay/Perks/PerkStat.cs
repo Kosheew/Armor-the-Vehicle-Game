@@ -14,6 +14,12 @@ namespace ArmorRush.Gameplay
         ExtraBullets,
         SplashChance,
         BurnDps,
-        EnemySpeed
+        EnemySpeed,
+        SpinUp,
+        Ricochet,
+        PointBlank,
+        ExtraPellets,
+        BlastRadius,
+        Cluster
     }
 }

@@ -32,13 +32,18 @@ namespace ArmorRush.Gameplay
         private readonly IVibrationService _vibration;
         private readonly PerkService _perks;
         private readonly BossRun _boss;
+        private readonly FtueService _ftue;
 
         private readonly IRewardedAds _ads;
         private readonly IAnalytics _analytics;
+        private readonly RunMetaService _meta;
+        private readonly RunModifiers _run;
+        private readonly RunEventsService _events;
 
         private float _deathTimer;
         private bool _rewardPaid;
         private bool _rewardDoubled;
+        private bool _slammed;
         private int _attempt;
 
         public event Action<GameState> StateChanged;
@@ -49,10 +54,27 @@ namespace ArmorRush.Gameplay
         public GameState State { get; private set; } = GameState.Menu;
         public int Level { get; private set; }
         public int Reward { get; private set; }
+
+        /// <summary>A level passed before, picked on the road map: it pays less.</summary>
+        public bool IsReplay { get; }
+
+        public RunMode Mode => _run.Mode;
+
+        private bool IsEvent => Mode != RunMode.Campaign;
+
+        /// <summary>The prize a won event paid, or null.</summary>
+        public string EventPrize { get; private set; }
+
+        private float CoinShare => IsReplay ? _meta.ReplayCoins : 1f;
+
+        /// <summary>What a won run added to the hub.</summary>
+        public RunGains Gains { get; private set; }
+
         public bool ReviveUsed { get; private set; }
         public int ReviveCost => _progress.ReviveCost;
-        public bool ReviveByAd => _ads.IsReady;
-        public bool CanRevive => !ReviveUsed && (ReviveByAd || _progress.Coins >= ReviveCost);
+        public bool AdReady => _ads.IsReady;
+        public bool CanReviveForAd => !ReviveUsed && _ads.IsReady;
+        public bool CanReviveForCoins => !ReviveUsed && _progress.Coins >= ReviveCost;
         public bool CanDoubleReward => State == GameState.Won && !_rewardDoubled && Reward > 0 && _ads.IsReady;
 
         /// <summary>True while an ad is on screen: the run must not be left until it reports back.</summary>
@@ -63,8 +85,13 @@ namespace ArmorRush.Gameplay
 
         public GameSession(TimerModel timer, EnemyManager enemies, Car car, RunStats stats, ProgressService progress,
             ISoundService sound, IVibrationService vibration, IRewardedAds ads, IAnalytics analytics, PerkService perks,
-            BossRun boss)
+            BossRun boss, FtueService ftue, RunModifiers modifiers, RunMetaService meta,
+            RunEventsService events)
         {
+            _run = modifiers;
+            _events = events;
+            _meta = meta;
+            _ftue = ftue;
             _boss = boss;
             _perks = perks;
             _analytics = analytics;
@@ -77,13 +104,21 @@ namespace ArmorRush.Gameplay
             _sound = sound;
             _vibration = vibration;
 
-            Level = _progress.Level;
+            Level = modifiers.Level;
+            IsReplay = !IsEvent && Level < _progress.Level;
             _timer.Completed += Win;
+            _stats.Changed += OnKill;
 
             // On a boss level the boss decides the end of the run, not the clock.
             _timer.Endless = _boss.IsBossLevel;
             _boss.Beaten += Win;
             _boss.Failed += () => _timer.Endless = false;
+            _boss.SlamEnded += landed => _slammed |= landed;
+            // The perk an event begins with was not picked by the player.
+            _perks.Picked += (_, _) =>
+            {
+                if (State == GameState.Playing) _meta.PerkPicked();
+            };
         }
 
         public void Play()
@@ -92,9 +127,12 @@ namespace ArmorRush.Gameplay
 
             _car.Invulnerable = false;
             _perks.StartRun();
+            for (int i = 0; i < _run.StartStacks; i++) _perks.Pick(_run.StartPerk);
             _timer.Start();
-            _attempt = _progress.RegisterAttempt(Level);
+            _attempt = IsEvent ? 1 : _progress.RegisterAttempt(Level);
             Track("level_start");
+            if (Level == 1) _ftue.Complete(FtueStep.Run1Start, Level);
+            else if (Level == 2) _ftue.Complete(FtueStep.Run2Start, Level);
             SetState(GameState.Playing);
         }
 
@@ -114,13 +152,22 @@ namespace ArmorRush.Gameplay
             SetState(GameState.Playing);
         }
 
-        /// <summary>Continues a lost run: for a rewarded ad when there is one, otherwise for coins.</summary>
-        public void Revive()
+        public void ReviveForAd()
+        {
+            if (State == GameState.OutOfArmor && CanReviveForAd) WatchAd("revive", ContinueRun);
+        }
+
+        public void ReviveForCoins()
         {
             if (State != GameState.OutOfArmor || ReviveUsed || IsShowingAd) return;
 
-            if (ReviveByAd) ShowAd("revive", ContinueRun).Forget();
-            else if (_progress.TrySpend(ReviveCost)) ContinueRun();
+            if (_progress.TrySpend(ReviveCost)) ContinueRun();
+        }
+
+        /// <summary>Shows a rewarded ad; the reward runs only when it was watched to the end.</summary>
+        public void WatchAd(string placement, Action reward)
+        {
+            if (!IsShowingAd && _ads.IsReady) ShowAd(placement, reward).Forget();
         }
 
         public void DoubleReward()
@@ -202,6 +249,8 @@ namespace ArmorRush.Gameplay
             _sound.Play(SoundId.Lose);
             _vibration.Play(VibrationId.Failure);
             Track("level_fail");
+            // Shown in the popup; it is paid when the run is left.
+            Reward = _progress.RunReward(Level, _stats.Kills, false, false, CoinShare);
             SetState(GameState.OutOfArmor);
         }
 
@@ -213,11 +262,15 @@ namespace ArmorRush.Gameplay
             _enemies.StopAll();
             PayReward(true);
             Track("level_complete");
+            if (Level == 1) _ftue.Complete(FtueStep.Run1Win, Level);
+            else if (Level == 3) _ftue.Complete(FtueStep.Run3Win, Level);
             _sound.Duck(0.15f, 3f);
             _sound.Play(SoundId.Win);
             _vibration.Play(VibrationId.Triumph);
             SetState(GameState.Won);
         }
+
+        private void OnKill() => _ftue.Complete(FtueStep.FirstKill, Level);
 
         /// <summary>Analytics must never break a run.</summary>
         private void Track(string name)
@@ -225,7 +278,7 @@ namespace ArmorRush.Gameplay
             try
             {
                 _analytics.Track(name, ("level", Level), ("attempt", _attempt), ("time", Mathf.RoundToInt(_timer.Elapsed)),
-                    ("kills", _stats.Kills));
+                    ("kills", _stats.Kills), ("mode", Mode.ToString().ToLowerInvariant()));
             }
             catch (Exception exception)
             {
@@ -239,8 +292,23 @@ namespace ArmorRush.Gameplay
 
             _rewardPaid = true;
             bool boss = won && _boss.IsBossLevel;
-            Reward = _progress.FinishRun(Level, _stats.Kills, won, boss);
-            BossBonus = boss ? _progress.BossBonus(Level, _stats.Kills) : 0;
+            // An event pays for the zombies and gives its own prize; the level stays where it was.
+            Reward = _progress.FinishRun(Level, _stats.Kills, won && !IsEvent, boss, CoinShare);
+            if (won && IsEvent) EventPrize = _events.Win(_run);
+            BossBonus = boss && !IsEvent ? Mathf.RoundToInt(_progress.BossBonus(Level, _stats.Kills) * CoinShare) : 0;
+            Gains = _meta.Finish(new RunResult
+            {
+                Level = Level,
+                Won = won,
+                Boss = boss,
+                Replay = IsReplay,
+                Event = IsEvent,
+                Revived = ReviveUsed,
+                Slammed = _slammed,
+                HealthShare = (float)_car.Health / _car.MaxHealth,
+                Kills = _stats.Kills,
+                Coins = Reward
+            });
         }
 
         private void SetState(GameState state)

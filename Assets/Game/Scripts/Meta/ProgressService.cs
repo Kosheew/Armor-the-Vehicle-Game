@@ -17,18 +17,24 @@ namespace ArmorRush.Meta
     {
         private readonly SaveService _save;
         private readonly MetaConfig _config;
+        private readonly MetaClock _clock;
 
         public event Action Changed;
+        public event Action UpgradeBought;
 
-        public ProgressService(SaveService save, MetaConfig config)
+        public ProgressService(SaveService save, MetaConfig config, MetaClock clock)
         {
             _save = save;
             _config = config;
+            _clock = clock;
         }
 
         public int Coins => _save.Data.coins;
         public int Level => _save.Data.level;
         public int ReviveCost => _config.reviveCost;
+
+        /// <summary>The number of the current run on this level (set by <see cref="RegisterAttempt"/>), for analytics.</summary>
+        public int Attempts => _save.Data.attempts;
 
         /// <summary>Counts a started run and returns its number on this level, starting from 1.</summary>
         public int RegisterAttempt(int level)
@@ -65,18 +71,23 @@ namespace ArmorRush.Meta
             return Mathf.RoundToInt((kill + win * _config.bossRewardMul) * bonus) - Mathf.RoundToInt((kill + win) * bonus);
         }
 
-        public int FinishRun(int level, int kills, bool won, bool boss = false)
+        /// <summary>What a run pays, without paying it. <paramref name="share"/> is below one for a level played again.</summary>
+        public int RunReward(int level, int kills, bool won, bool boss = false, float share = 1f)
         {
             float reward = kills * _config.coinsPerKill;
-
             if (won)
             {
                 float win = _config.winReward + _config.winRewardPerLevel * (level - 1);
                 reward += boss ? win * _config.bossRewardMul : win;
-                _save.Data.level = Math.Max(_save.Data.level, level + 1);
             }
 
-            int paid = Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus));
+            return Mathf.RoundToInt(reward * GetBonus(UpgradeType.CoinBonus) * share);
+        }
+
+        public int FinishRun(int level, int kills, bool won, bool boss = false, float share = 1f)
+        {
+            int paid = RunReward(level, kills, won, boss, share);
+            if (won) _save.Data.level = Math.Max(_save.Data.level, level + 1);
             _save.Data.coins += paid;
             Commit();
             return paid;
@@ -90,12 +101,15 @@ namespace ArmorRush.Meta
 
         public int GetUpgradeLevel(UpgradeType type)
         {
+            var data = _save.Data;
+            var car = data.FindCar(data.car);
             switch (type)
             {
-                case UpgradeType.Armor: return _save.Data.armorLevel;
-                case UpgradeType.Damage: return _save.Data.damageLevel;
-                case UpgradeType.FireRate: return _save.Data.fireRateLevel;
-                default: return _save.Data.coinBonusLevel;
+                case UpgradeType.Armor: return car?.armor ?? data.armorLevel;
+                case UpgradeType.Damage: return car?.damage ?? data.damageLevel;
+                case UpgradeType.FireRate: return car?.fireRate ?? data.fireRateLevel;
+                // The coin bonus belongs to the player: every car earns with it.
+                default: return data.coinBonusLevel;
             }
         }
 
@@ -106,7 +120,9 @@ namespace ArmorRush.Meta
         public int GetUpgradeCost(UpgradeType type)
         {
             var upgrade = Find(type);
-            return Mathf.RoundToInt(upgrade.baseCost * Mathf.Pow(upgrade.costGrowth, GetUpgradeLevel(type)));
+            float cost = upgrade.baseCost * Mathf.Pow(upgrade.costGrowth, GetUpgradeLevel(type));
+            bool extraCar = type != UpgradeType.CoinBonus && _save.Data.FindCar(_save.Data.car) != null;
+            return Mathf.RoundToInt(extraCar ? cost * _config.extraCarCost : cost);
         }
 
         public float GetBonus(UpgradeType type, int extraLevels = 0)
@@ -122,8 +138,12 @@ namespace ArmorRush.Meta
             if (Coins < cost) return false;
 
             _save.Data.coins -= cost;
+            var car = _save.Data.FindCar(_save.Data.car);
             switch (type)
             {
+                case UpgradeType.Armor when car != null: car.armor++; break;
+                case UpgradeType.Damage when car != null: car.damage++; break;
+                case UpgradeType.FireRate when car != null: car.fireRate++; break;
                 case UpgradeType.Armor: _save.Data.armorLevel++; break;
                 case UpgradeType.Damage: _save.Data.damageLevel++; break;
                 case UpgradeType.FireRate: _save.Data.fireRateLevel++; break;
@@ -131,6 +151,7 @@ namespace ArmorRush.Meta
             }
 
             Commit();
+            UpgradeBought?.Invoke();
             return true;
         }
 
@@ -142,29 +163,30 @@ namespace ArmorRush.Meta
 
         public bool CanClaimDaily => Today > _save.Data.lastDailyDay;
 
-        public int DailyReward
-        {
-            get
-            {
-                int streak = Today - _save.Data.lastDailyDay == 1 ? _save.Data.dailyStreak : 0;
-                var rewards = _config.dailyRewards;
-                return rewards[Math.Min(streak, rewards.Length - 1)];
-            }
-        }
+        public int[] DailyRewards => _config.dailyRewards;
 
-        public bool TryClaimDaily()
+        /// <summary>How many days of the strip are checked (today's too once it is claimed).</summary>
+        public int DailyClaimedCount =>
+            DailyGiftRules.ClaimedCount(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak, _config.dailyRewards.Length);
+
+        public int DailyReward =>
+            _config.dailyRewards[DailyGiftRules.DayIndex(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak,
+                _config.dailyRewards.Length)];
+
+        /// <summary>Takes today's gift; a watched ad gives it twice.</summary>
+        public bool TryClaimDaily(int times = 1)
         {
             if (!CanClaimDaily) return false;
 
-            int reward = DailyReward;
-            _save.Data.dailyStreak = Today - _save.Data.lastDailyDay == 1 ? _save.Data.dailyStreak + 1 : 1;
+            int reward = DailyReward * times;
+            _save.Data.dailyStreak = DailyGiftRules.StreakAfterClaim(Today, _save.Data.lastDailyDay, _save.Data.dailyStreak);
             _save.Data.lastDailyDay = Today;
             _save.Data.coins += reward;
             Commit();
             return true;
         }
 
-        private static int Today => (int)(DateTime.Today - new DateTime(2020, 1, 1)).TotalDays;
+        private int Today => _clock.Today;
 
         public RunModifiers BuildModifiers(int level)
         {
@@ -172,13 +194,14 @@ namespace ArmorRush.Meta
             var difficulty = GetDifficulty(level);
             if (difficulty == LevelDifficulty.Hard) step += 2;
             else if (difficulty == LevelDifficulty.SuperHard) step += 4;
+            int curve = Math.Min(step, _config.enemyHealthSquaredSteps);
             return new RunModifiers
             {
                 Level = level,
                 CarHealth = GetBonus(UpgradeType.Armor),
                 Damage = GetBonus(UpgradeType.Damage),
                 FireRate = GetBonus(UpgradeType.FireRate),
-                EnemyHealth = 1f + _config.enemyHealthPerLevel * step,
+                EnemyHealth = 1f + _config.enemyHealthPerLevel * step + _config.enemyHealthPerLevelSquared * curve * curve,
                 EnemyDamage = 1f + _config.enemyDamagePerLevel * step,
                 SpawnInterval = Mathf.Max(_config.minSpawnInterval, 1f - _config.spawnIntervalPerLevel * step)
             };

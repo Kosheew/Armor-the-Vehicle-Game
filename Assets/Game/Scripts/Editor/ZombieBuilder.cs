@@ -14,7 +14,7 @@ namespace ArmorRush.EditorTools
     /// Every part is rigidly bound to one bone. Parts are laid out in the bind pose, in units of the
     /// hips-to-head distance: x towards the character's right, y up, z forward.
     /// </summary>
-    public static class ZombieBuilder
+    public static partial class ZombieBuilder
     {
         private const string PrefabPath = "Assets/Game/Prefabs/Enemy.prefab";
         private const string Folder = "Assets/Game/Art/Models/Zombies";
@@ -25,14 +25,16 @@ namespace ArmorRush.EditorTools
         {
             SkinGreen, SkinGrey, SkinTeal, SkinViolet, ShirtBlue, ShirtRed, ShirtWhite, ShirtDark,
             PantsBrown, PantsDenim, PantsKhaki, Shoe, Hair, HairOrange, Eye, Pupil,
-            Mouth, Tooth, Helmet, Armor, Metal, Wound, Claw, Stripe
+            Mouth, Tooth, Helmet, Armor, Metal, Wound, Claw, Stripe,
+            SkinRaw, SkinPale, SkinPurple, Acid, Orange, Blood, Rust, Iron
         }
 
         private static readonly string[] Hex =
         {
             "8FC74F", "A9BA8C", "5FAE8E", "9B86BE", "3D74C9", "C9453F", "E4DFD2", "3A3F55",
             "7A5236", "3C4A78", "9A8C5A", "2C2630", "4A3020", "E8742A", "FFF27A", "16121C",
-            "4B1420", "F3EDD8", "FFC22E", "57606F", "B9C2CF", "9E2F3C", "D9D2A8", "F2F2EA"
+            "4B1420", "F3EDD8", "FFC22E", "57606F", "B9C2CF", "9E2F3C", "D9D2A8", "F2F2EA",
+            "D98873", "C9DBD6", "A86FC4", "9BFF3D", "FF8A2B", "8E1B2A", "A3532C", "2F3540"
         };
 
         private const int Columns = 8;
@@ -55,7 +57,7 @@ namespace ArmorRush.EditorTools
             {
                 var body = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "stickman");
                 var original = body.sharedMesh;
-                var meshes = Looks().Select(look => SaveMesh(Create(body, look), look.Name)).ToArray();
+                var meshes = Looks().Concat(RunLooks()).Select(look => SaveMesh(Create(body, look), look.Name)).ToArray();
 
                 // the new bodies are bulkier than the imported one; widen the culling bounds, once
                 if (!AssetDatabase.GetAssetPath(original).StartsWith(Folder))

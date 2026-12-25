@@ -8,11 +8,6 @@ namespace ArmorRush.Gameplay
     /// </summary>
     public abstract class EnemyAbility : MonoBehaviour
     {
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-
-        private SkinnedMeshRenderer _body;
-        private MaterialPropertyBlock _block;
-
         protected Enemy Owner { get; private set; }
 
         public abstract EnemyBehavior Behavior { get; }
@@ -20,8 +15,6 @@ namespace ArmorRush.Gameplay
         public void Bind(Enemy owner)
         {
             Owner = owner;
-            _body = GetComponentInChildren<SkinnedMeshRenderer>(true);
-            _block = new MaterialPropertyBlock();
         }
 
         /// <summary>The enemy has just turned into this kind.</summary>
@@ -34,6 +27,16 @@ namespace ArmorRush.Gameplay
 
         /// <summary>True when the zombie should stand still at this squared distance from the car.</summary>
         public virtual bool Holds(float sqrDistance) => false;
+
+        /// <summary>True when the ability moves the zombie itself, with this velocity.</summary>
+        public virtual bool Drives(Vector3 toCar, out Vector3 velocity)
+        {
+            velocity = Vector3.zero;
+            return false;
+        }
+
+        /// <summary>A bullet is about to hurt; returns the damage that gets through.</summary>
+        public virtual int Absorb(int damage, bool piercing) => damage;
 
         /// <summary>Shot dead.</summary>
         public virtual void Killed() { }
@@ -53,11 +56,6 @@ namespace ArmorRush.Gameplay
         /// <summary>Ran into the car; the contact damage has been dealt.</summary>
         public virtual void Touched() { }
 
-        protected void Tint(Color color)
-        {
-            _body.GetPropertyBlock(_block);
-            _block.SetColor(BaseColor, color);
-            _body.SetPropertyBlock(_block);
-        }
+        protected void Tint(Color color) => Owner.Tint(color);
     }
 }

@@ -24,8 +24,6 @@ namespace ArmorRush.Gameplay
             public int maxAlive;
             [Tooltip("Up to this level (inclusive) only one may be alive")]
             public int singleUntilLevel;
-            [Tooltip("Wears the look of this kind (its index); 0 keeps the kind's own look")]
-            public int lookOf;
 
             /// <summary>The cap on live zombies of this kind at a level, 0 for none.</summary>
             public int MaxAliveAt(int level) => maxAlive > 0 && level <= singleUntilLevel ? 1 : maxAlive;
@@ -82,6 +80,17 @@ namespace ArmorRush.Gameplay
         }
 
         public Kind GetKind(int index) => kinds[index];
+
+        /// <summary>The kind with this name, or -1.</summary>
+        public int FindKind(string kindName)
+        {
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                if (kinds[i].name == kindName) return i;
+            }
+
+            return -1;
+        }
 
         /// <summary>The first kind with this behaviour, or -1.</summary>
         public int FindKind(EnemyBehavior behavior)

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f1082d5c7b824646bc6806cfd7685c5, type: 3}
+  m_Name: FrozenPass
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.BiomeConfig
+  title: Frozen Pass
+  rule: 2
+  music: 32
+  tiles:
+  - {fileID: 4300000, guid: 0c34c20c3f70d48ee9656a8f98c180c3, type: 2}
+  - {fileID: 4300000, guid: 38ad1028731ab4c728f7cc3c265a2403, type: 2}
+  - {fileID: 4300000, guid: f732f493063fd4e809851131639457fc, type: 2}
+  - {fileID: 4300000, guid: 0a1e27770a602476ca6371c2040e518b, type: 2}
+  materials:
+  - {fileID: 2100000, guid: aa0418a76d5e84004a72cac849764e60, type: 2}
+  - {fileID: 2100000, guid: 702192d16610f4b8ca00835b52ff31a8, type: 2}
+  - {fileID: 2100000, guid: 5d459d7bbafca445687b2497c0efd9d4, type: 2}
+  haze: {r: 0.8352941, g: 0.91764706, b: 0.98039216, a: 1}
+  hazeStart: 60
+  hazeEnd: 180
+  ambientSky: {r: 0.7372549, g: 0.8392157, b: 0.9607843, a: 1}
+  ambientSide: {r: 0.64705884, g: 0.7372549, b: 0.8627451, a: 1}
+  ambientGround: {r: 0.5764706, g: 0.65882355, b: 0.8, a: 1}
+  sun: {r: 1, g: 0.9647059, b: 0.9254902, a: 1}
+  sunPower: 1.8
+  sunAngles: {x: 38, y: -50, z: 0}
+  dust: {r: 1, g: 1, b: 1, a: 1}

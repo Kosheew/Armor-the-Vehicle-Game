@@ -1,4 +1,5 @@
 using System.Threading;
+using ArmorRush.Gameplay;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
@@ -19,6 +20,8 @@ namespace ArmorRush.Infrastructure
         public override UniTask EnterAsync(CancellationToken ct = default)
         {
             _launch.Fight = false;
+            _launch.ReplayLevel = 0;
+            _launch.Mode = RunMode.Campaign;
             Time.timeScale = 1f;
             return _sceneLoader.LoadSceneWithLoadingAsync(SceneNames.Game, ct: ct);
         }

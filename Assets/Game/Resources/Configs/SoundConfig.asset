@@ -153,6 +153,118 @@ MonoBehaviour:
     minInterval: 0
     pitchSpread: 0
     priority: 0
+  - id: 20
+    clip: {fileID: 8300000, guid: 3f56008a9f1a442c58e111f735decf20, type: 3}
+    type: 1
+    volume: 0.5
+    minInterval: 0.1
+    pitchSpread: 0.05
+    priority: 190
+  - id: 21
+    clip: {fileID: 8300000, guid: c7ce333ab2af14f5c85e500f9a3deeba, type: 3}
+    type: 1
+    volume: 0.5
+    minInterval: 0.1
+    pitchSpread: 0.05
+    priority: 190
+  - id: 22
+    clip: {fileID: 8300000, guid: 42943a4380a204b06a04c815a9ad9fcd, type: 3}
+    type: 1
+    volume: 0.65
+    minInterval: 0.12
+    pitchSpread: 0.08
+    priority: 100
+  - id: 23
+    clip: {fileID: 8300000, guid: ea864aa9c60be43eea104b9a2d07acaf, type: 3}
+    type: 1
+    volume: 0.3
+    minInterval: 0.08
+    pitchSpread: 0.1
+    priority: 180
+  - id: 24
+    clip: {fileID: 8300000, guid: 58c63d3ebe42f43ae98bd0aacc08c441, type: 3}
+    type: 1
+    volume: 0.6
+    minInterval: 0.1
+    pitchSpread: 0.05
+    priority: 110
+  - id: 25
+    clip: {fileID: 8300000, guid: 1fb1009a1c35a40a0bd80b4588f45258, type: 3}
+    type: 1
+    volume: 0.4
+    minInterval: 3
+    pitchSpread: 0.06
+    priority: 120
+  - id: 26
+    clip: {fileID: 8300000, guid: ebcc65c5a27254115802300408ce49cb, type: 3}
+    type: 1
+    volume: 0.5
+    minInterval: 0.1
+    pitchSpread: 0.1
+    priority: 130
+  - id: 27
+    clip: {fileID: 8300000, guid: 9bd791639ab734c9e963118779444ffa, type: 3}
+    type: 1
+    volume: 0.65
+    minInterval: 0.15
+    pitchSpread: 0.06
+    priority: 110
+  - id: 28
+    clip: {fileID: 8300000, guid: 53428aafde001469788b2e7327e52d59, type: 3}
+    type: 1
+    volume: 0.95
+    minInterval: 1
+    pitchSpread: 0
+    priority: 15
+  - id: 29
+    clip: {fileID: 8300000, guid: 05d9e4ca3775241a0bba573345c5d37e, type: 3}
+    type: 1
+    volume: 0.55
+    minInterval: 0.3
+    pitchSpread: 0
+    priority: 25
+  - id: 30
+    clip: {fileID: 8300000, guid: 8056a1ccbdc3a49a5ba40919bdf86443, type: 3}
+    type: 1
+    volume: 0.8
+    minInterval: 0.3
+    pitchSpread: 0
+    priority: 25
+  - id: 31
+    clip: {fileID: 8300000, guid: 3db330240fc094807a099816df62a6d2, type: 3}
+    type: 0
+    volume: 0.32
+    minInterval: 0
+    pitchSpread: 0
+    priority: 0
+  - id: 32
+    clip: {fileID: 8300000, guid: d16f0d7633e0e4e4ca2ba79b20445de1, type: 3}
+    type: 0
+    volume: 0.34
+    minInterval: 0
+    pitchSpread: 0
+    priority: 0
+  - id: 33
+    clip: {fileID: 8300000, guid: 8316acd205a38439f99873aba6f731fb, type: 3}
+    type: 0
+    volume: 0.32
+    minInterval: 0
+    pitchSpread: 0
+    priority: 0
+  - id: 34
+    clip: {fileID: 8300000, guid: 885434ecbbacc48b799ece64ea78a1e4, type: 3}
+    type: 0
+    volume: 0.3
+    minInterval: 0
+    pitchSpread: 0
+    priority: 0
+  - id: 35
+    clip: {fileID: 8300000, guid: 82b992fb6194b42199ff6407113881ba, type: 3}
+    type: 0
+    volume: 0.34
+    minInterval: 0
+    pitchSpread: 0
+    priority: 0
   musicGroup: {fileID: 5526359203366645130, guid: c2da1ff80f9d553489959ba4d9c5803e,
     type: 2}
   sfxGroup: {fileID: 2139645296269121020, guid: c2da1ff80f9d553489959ba4d9c5803e,

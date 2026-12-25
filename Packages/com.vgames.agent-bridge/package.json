@@ -1,0 +1,20 @@
+{
+  "name": "com.vgames.agent-bridge",
+  "version": "1.0.0",
+  "displayName": "VGames Agent Bridge",
+  "description": "Lets Claude agents work with the open Unity Editor through the Unity Pipeline CLI (unity command eval), so nobody has to close the project: run EditMode/PlayMode tests, play the game for a few seconds collecting console errors, and record that play with Unity Recorder (when com.unity.recorder is installed). Results land in Temp/AgentBridge/<id>.json; the studio script tools/unity-agent.mjs starts a job and waits for it.",
+  "unity": "6000.0",
+  "author": {
+    "name": "VGames"
+  },
+  "keywords": [
+    "agents",
+    "claude",
+    "tests",
+    "recorder",
+    "editor"
+  ],
+  "dependencies": {
+    "com.unity.test-framework": "1.4.5"
+  }
+}

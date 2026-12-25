@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: incendiary
   displayName: Incendiary
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 97f94141fce304cceacd18402122ad3f, type: 3}
   rarity: 2
   weight: 4
   maxStacks: 2

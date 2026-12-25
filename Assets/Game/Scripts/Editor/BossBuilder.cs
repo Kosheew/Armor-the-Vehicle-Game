@@ -32,7 +32,7 @@ namespace ArmorRush.EditorTools
             Debug.Log("[ArmorRush] Boss built");
         }
 
-        // Appended at the end: other code indexes the kinds by position. It wears the Brute's look (index 3).
+        // Appended at the end: other code indexes the kinds by position.
         private static void AddKind()
         {
             var settings = AssetDatabase.LoadAssetAtPath<EnemySettings>(EnemySettingsPath);
@@ -62,7 +62,6 @@ namespace ArmorRush.EditorTools
             kind.FindPropertyRelative("behavior").enumValueIndex = (int)EnemyBehavior.Boss;
             kind.FindPropertyRelative("maxAlive").intValue = 0;
             kind.FindPropertyRelative("singleUntilLevel").intValue = 0;
-            kind.FindPropertyRelative("lookOf").intValue = 3;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(settings);
         }

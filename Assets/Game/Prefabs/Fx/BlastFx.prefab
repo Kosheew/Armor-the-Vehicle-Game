@@ -9835,3 +9835,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.PooledFx
   lifeTime: 1.2
+  sound: 22
+  loud: 1

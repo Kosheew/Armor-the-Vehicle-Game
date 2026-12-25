@@ -1,4 +1,6 @@
+using System;
 using ArmorRush.Core;
+using ArmorRush.Meta;
 using ArmorRush.Services;
 using UnityEngine;
 using Zenject;
@@ -11,6 +13,12 @@ namespace ArmorRush.Gameplay
         // A zombie this close to the aimed direction pulls the barrel onto itself.
         private const float AssistAngle = 7f;
         private const float AssistRange = 75f;
+        private const float SlideForce = 110f;
+        private const float SlideDrag = 11f;
+
+        // Spin-Up perk: how fast the barrels wind up while the aim is held, and the turn that counts as holding it.
+        private const float SpinUpSeconds = 1.5f;
+        private const float SteadyDegreesPerSecond = 60f;
 
         [SerializeField] private TurretSettings turretSettings;
         [SerializeField] private Transform muzzlePoint;
@@ -21,17 +29,27 @@ namespace ArmorRush.Gameplay
         private float _cooldownCounter;
         private float _aimYaw;
         private int _fanSide;
+        private TurretRecoil _recoil;
+        private bool _slides;
+        private float _yaw;
+        private float _yawSpeed;
+        private float _spin;
+        private float _lastYaw;
 
         private IPoolService _pools;
         private ITouchHandler _touchHandler;
         private RunModifiers _run;
         private ISoundService _sound;
 
+        /// <summary>A shot has left the barrel; 1 is the strength of one machine gun shot.</summary>
+        public event Action<float> Fired;
+
         public float BaseCooldown => turretSettings.Cooldown;
 
         [Inject]
-        public void Construct(IPoolService pools, ITouchHandler touchHandler, RunModifiers run, ISoundService sound)
+        public void Construct(IPoolService pools, ITouchHandler touchHandler, RunModifiers run, ISoundService sound, BiomeConfig biome)
         {
+            _slides = biome.rule == BiomeRule.Ice;
             _pools = pools;
             _touchHandler = touchHandler;
             _run = run;
@@ -41,6 +59,7 @@ namespace ArmorRush.Gameplay
         public void Init()
         {
             _mainCamera = Camera.main;
+            _recoil = GetComponentInChildren<TurretRecoil>(true);
             _aimPlane = new Plane(Vector3.up, new Vector3(0, muzzlePoint.position.y, 0));
             // The barrel does not point along the turret's own forward axis.
             _muzzleYawOffset = Vector3.SignedAngle(Flat(transform.forward), Flat(muzzlePoint.forward), Vector3.up);
@@ -50,7 +69,8 @@ namespace ArmorRush.Gameplay
         {
             if (_touchHandler.IsTouchActive()) ReadAim(_touchHandler.GetTouchPosition());
 
-            TurnTo(Assist(_aimYaw), turretSettings.TurnSpeed);
+            if (_slides) SlideTo(Assist(_aimYaw));
+            else TurnTo(Assist(_aimYaw), turretSettings.TurnSpeed);
             Shoot();
         }
 
@@ -79,20 +99,29 @@ namespace ArmorRush.Gameplay
             float best = AssistAngle;
             float result = yaw;
 
-            foreach (var enemy in _pools.GetActive(PoolKeys.Enemy))
+            var active = _pools.GetActive(PoolKeys.Enemy);
+            for (int i = 0; i < active.Count; i++)
             {
+                var enemy = active[i];
                 Vector3 offset = Flat(enemy.transform.position - transform.position);
                 if (offset.z <= 0f || offset.sqrMagnitude > AssistRange * AssistRange) continue;
 
-                float candidate = Yaw(offset);
-                float difference = Mathf.Abs(Mathf.DeltaAngle(yaw, candidate));
-                if (difference >= best) continue;
-
-                best = difference;
-                result = Mathf.Clamp(candidate, -MaxAimAngle, MaxAimAngle);
+                Prefer(offset, yaw, ref best, ref result);
+                var spot = ((Enemy)enemy).WeakSpot;
+                if (spot.isActiveAndEnabled) Prefer(Flat(spot.transform.position - transform.position), yaw, ref best, ref result);
             }
 
             return result;
+        }
+
+        private static void Prefer(Vector3 offset, float yaw, ref float best, ref float result)
+        {
+            float candidate = Yaw(offset);
+            float difference = Mathf.Abs(Mathf.DeltaAngle(yaw, candidate));
+            if (difference >= best) return;
+
+            best = difference;
+            result = Mathf.Clamp(candidate, -MaxAimAngle, MaxAimAngle);
         }
 
         private void TurnTo(float yaw, float speed)
@@ -101,34 +130,72 @@ namespace ArmorRush.Gameplay
             transform.rotation = Quaternion.Lerp(transform.rotation, target, speed * Time.deltaTime);
         }
 
+        // On ice the barrel is a loose spring: it lags behind the finger and slides a little past the target.
+        private void SlideTo(float yaw)
+        {
+            // Even at a low frame rate the spring must not blow up.
+            float deltaTime = Mathf.Min(Time.deltaTime, 0.033f);
+            _yawSpeed += ((yaw - _yaw) * SlideForce - _yawSpeed * SlideDrag) * deltaTime;
+            _yaw += _yawSpeed * deltaTime;
+            transform.rotation = Quaternion.Euler(0f, _yaw - _muzzleYawOffset, 0f);
+        }
+
         private void Shoot()
         {
+            var weapon = _run.Weapon;
+            if (_run.SpinUp > 0f) Spin();
             _cooldownCounter += Time.deltaTime;
-            if (_cooldownCounter < turretSettings.Cooldown / _run.FireRate) return;
+            float cooldown = turretSettings.Cooldown * weapon.cooldown / (_run.FireRate * (1f + _run.SpinUp * _spin));
+            if (_cooldownCounter < cooldown) return;
 
             Vector3 forward = Flat(muzzlePoint.forward).normalized;
             var rotation = Quaternion.LookRotation(forward);
-            _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, rotation).Launch(forward, _run.Damage);
-            if (_run.ExtraBullets > 0) ShootFan(forward);
+            float damage = _run.Damage * weapon.damage;
+            int pellets = weapon.pellets + (weapon.kind == WeaponKind.Shotgun ? _run.ExtraPellets : 0);
+            for (int i = 0; i < pellets; i++)
+            {
+                float angle = pellets > 1 ? weapon.spread * ((float)i / (pellets - 1) - 0.5f) : 0f;
+                Launch(weapon, forward, angle, damage);
+            }
+
+            if (_run.ExtraBullets > 0) ShootFan(weapon, forward, damage);
             _pools.Spawn<PooledFx>(PoolKeys.MuzzleFx, muzzlePoint.position, rotation);
-            _sound.Play(SoundId.Shot);
-            _cooldownCounter = 0;
+            _sound.Play(weapon.sound);
+            // The rest is kept, so the fire rate does not depend on the frame rate.
+            _cooldownCounter = Mathf.Min(_cooldownCounter - cooldown, cooldown);
+            if (_recoil != null) _recoil.Kick(forward, weapon.kick);
+            Fired?.Invoke(weapon.kick);
+        }
+
+        private void Spin()
+        {
+            float yaw = transform.eulerAngles.y;
+            bool steady = Mathf.Abs(Mathf.DeltaAngle(yaw, _lastYaw)) <= SteadyDegreesPerSecond * Time.deltaTime;
+            _lastYaw = yaw;
+            // Losing the aim costs the speed three times faster than it was won.
+            _spin = Mathf.Clamp01(_spin + Time.deltaTime / SpinUpSeconds * (steady ? 1f : -3f));
+        }
+
+        private void Launch(WeaponItem weapon, Vector3 forward, float angle, float damage)
+        {
+            Vector3 direction = Quaternion.Euler(0f, angle, 0f) * forward;
+            _pools.Spawn<Bullet>(weapon.bullet, muzzlePoint.position, Quaternion.LookRotation(direction))
+                .Launch(direction, damage, weapon);
         }
 
         // Multishot perk: extra bullets at reduced damage, 7°, 14°... off the aim, taking turns left and right.
         // With a single extra bullet the side swaps every shot, so the fan stays even over time.
-        private void ShootFan(Vector3 forward)
+        private void ShootFan(WeaponItem weapon, Vector3 forward, float shotDamage)
         {
             int count = _run.ExtraBullets;
-            float damage = _run.Damage * PerkConstants.ExtraBulletDamage;
+            float damage = shotDamage * PerkConstants.ExtraBulletDamage;
 
             for (int i = 0; i < count; i++)
             {
                 float side = (i + _fanSide) % 2 == 0 ? 1f : -1f;
-                float angle = side * PerkConstants.FanStepAngle * (i / 2 + 1);
-                Vector3 direction = Quaternion.Euler(0, angle, 0) * forward;
-                _pools.Spawn<Bullet>(PoolKeys.Bullet, muzzlePoint.position, Quaternion.LookRotation(direction))
-                    .Launch(direction, damage);
+                // Outside the shotgun's own cone.
+                float angle = side * (weapon.spread * 0.5f + PerkConstants.FanStepAngle * (i / 2 + 1));
+                Launch(weapon, forward, angle, damage);
             }
 
             _fanSide ^= 1;

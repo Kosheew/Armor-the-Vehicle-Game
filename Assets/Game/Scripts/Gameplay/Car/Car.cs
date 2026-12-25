@@ -95,7 +95,8 @@ namespace ArmorRush.Gameplay
         {
             if (Invulnerable || !TargetAlive) return;
 
-            _health.TakeDamage(damage);
+            // The first levels cannot be lost: the armor stops at a floor.
+            _health.TakeDamage(FtueRules.AllowedDamage(_run.Level, _health.Current, _health.Max, damage));
             _damageAnimationHandler.UpdateAnimation(_animator, true);
             _sound.Play(SoundId.CarHit);
             _vibration.Play(VibrationId.CarHit);

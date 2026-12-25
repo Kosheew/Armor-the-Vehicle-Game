@@ -1,0 +1,21 @@
+{"nodes":[
+{"id":"118:7907","name":"background","parent":-1,"kind":"image","x":0,"y":0,"w":1179,"h":2556,"alpha":1,"sprite":"shop_backdrop"},
+{"id":"118:7908","name":"dim","parent":-1,"kind":"color","x":0,"y":0,"w":1179,"h":2556,"alpha":0.6,"color":"0d0f26"},
+{"id":"118:7909","name":"rays","parent":-1,"kind":"image","x":0,"y":400,"w":1179,"h":1700,"alpha":1,"sprite":"chest_burst_rays"},
+{"id":"118:7910","name":"back glow","parent":-1,"kind":"image","x":0,"y":500,"w":1179,"h":1500,"alpha":1,"sprite":"chest_burst_back_glow"},
+{"id":"118:7911","name":"title","parent":-1,"kind":"node","x":0,"y":0,"w":1179,"h":2556,"alpha":1},
+{"id":"118:7912","name":"letter_01_B","parent":4,"kind":"text","x":173,"y":300,"w":90,"h":175,"alpha":1,"text":"B","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7913","name":"letter_02_O","parent":4,"kind":"text","x":263,"y":300,"w":104,"h":175,"alpha":1,"text":"O","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7914","name":"letter_03_S","parent":4,"kind":"text","x":367,"y":300,"w":84,"h":175,"alpha":1,"text":"S","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7915","name":"letter_04_S","parent":4,"kind":"text","x":451,"y":300,"w":84,"h":175,"alpha":1,"text":"S","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7916","name":"letter_05_ ","parent":4,"kind":"text","x":535,"y":300,"w":35,"h":175,"alpha":0,"text":".","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7917","name":"letter_06_C","parent":4,"kind":"text","x":570,"y":300,"w":89,"h":175,"alpha":1,"text":"C","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7918","name":"letter_07_H","parent":4,"kind":"text","x":659,"y":300,"w":101,"h":175,"alpha":1,"text":"H","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7919","name":"letter_08_E","parent":4,"kind":"text","x":760,"y":300,"w":79,"h":175,"alpha":1,"text":"E","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7920","name":"letter_09_S","parent":4,"kind":"text","x":839,"y":300,"w":84,"h":175,"alpha":1,"text":"S","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7921","name":"letter_10_T","parent":4,"kind":"text","x":923,"y":300,"w":83,"h":175,"alpha":1,"text":"T","size":128,"color":"fcdf3f","align":"CENTER","stroke":10,"strokeColor":"6e2600","shadow":11,"shadowColor":"6e2600","angle":0},
+{"id":"118:7922","name":"chest","parent":-1,"kind":"image","x":0,"y":0,"w":1179,"h":2556,"alpha":1,"sprite":"chest_burst_chest"},
+{"id":"118:7927","name":"flash","parent":-1,"kind":"image","x":139,"y":720,"w":900,"h":900,"alpha":1,"sprite":"chest_burst_flash"},
+{"id":"118:7928","name":"coins","parent":-1,"kind":"image","x":0,"y":0,"w":1179,"h":2556,"alpha":1,"sprite":"chest_burst_coins"},
+{"id":"118:7945","name":"confetti","parent":-1,"kind":"image","x":0,"y":0,"w":1179,"h":2556,"alpha":1,"sprite":"chest_burst_confetti"}
+]}

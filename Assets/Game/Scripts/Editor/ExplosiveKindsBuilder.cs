@@ -51,8 +51,8 @@ namespace ArmorRush.EditorTools
             EditorUtility.SetDirty(settings);
         }
 
-        private static void Kind(SerializedProperty kinds, string name, float health, float speed, float damage, int fromLevel,
-            float weight, EnemyBehavior behavior, int maxAlive, int singleUntilLevel)
+        internal static void Kind(SerializedProperty kinds, string name, float health, float speed, float damage, int fromLevel,
+            float weight, EnemyBehavior behavior, int maxAlive, int singleUntilLevel, float size = 1f)
         {
             SerializedProperty kind = null;
             for (int i = 0; i < kinds.arraySize; i++)
@@ -71,7 +71,7 @@ namespace ArmorRush.EditorTools
             kind.FindPropertyRelative("health").floatValue = health;
             kind.FindPropertyRelative("speed").floatValue = speed;
             kind.FindPropertyRelative("damage").floatValue = damage;
-            kind.FindPropertyRelative("size").floatValue = 1f;
+            kind.FindPropertyRelative("size").floatValue = size;
             kind.FindPropertyRelative("fromLevel").intValue = fromLevel;
             kind.FindPropertyRelative("weight").floatValue = weight;
             kind.FindPropertyRelative("behavior").enumValueIndex = (int)behavior;
@@ -115,7 +115,7 @@ namespace ArmorRush.EditorTools
         // Orange fireworks: bigger and hotter than the death splash.
         private static PooledFx BuildBlast()
         {
-            var glow = FxBuilder.Material("FxGlow", Color.white);
+            var glow = FxBuilder.Glow();
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             return FxBuilder.Effect("BlastFx", 1.2f, root =>
             {
@@ -123,7 +123,7 @@ namespace ArmorRush.EditorTools
                     UIKit.Hex("FFB02E"), UIKit.Hex("E8431F"));
                 FxBuilder.Burst(root, "Sparks", glow, cube, 12, 0.8f, new Vector2(6f, 14f), new Vector2(0.14f, 0.3f), 2.4f,
                     UIKit.Hex("FFF6B0"), UIKit.Hex("FFD84A"));
-            });
+            }, SoundId.Blast);
         }
 
         private static void AddPools(SpitProjectile spit, PooledFx blast)

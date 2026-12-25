@@ -35,11 +35,20 @@ namespace ArmorRush.Services
     {
         public const string Enemy = "Enemy";
         public const string Bullet = "Bullet";
+        public const string Pellet = "Pellet";
+        public const string Rocket = "Rocket";
         public const string HitFx = "HitFx";
         public const string DeathFx = "DeathFx";
         public const string MuzzleFx = "MuzzleFx";
         public const string BlastFx = "BlastFx";
         public const string SpitProjectile = "SpitProjectile";
         public const string SlamZone = "SlamZone";
+        public const string ThrownBarrel = "ThrownBarrel";
+        public const string ShieldFx = "ShieldFx";
+        public const string RoadBarrel = "RoadBarrel";
+        public const string RoadFire = "RoadFire";
+        public const string SteamFx = "SteamFx";
+        public const string PerkGate = "PerkGate";
+        public const string Corpse = "Corpse";
     }
 }
