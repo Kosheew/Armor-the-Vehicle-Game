@@ -216,7 +216,12 @@ namespace ArmorRush.UI
         private void Update()
         {
             bool open = _gates.Live && _gates.IsOpen;
-            if (windowRoot.activeSelf != open) windowRoot.SetActive(open);
+            if (windowRoot.activeSelf != open)
+            {
+                windowRoot.SetActive(open);
+                // A perk given later without gates must not fly out of an old card.
+                if (!open) System.Array.Clear(_offered, 0, _offered.Length);
+            }
 
             if (open)
             {

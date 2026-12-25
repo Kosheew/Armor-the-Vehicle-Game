@@ -36,6 +36,13 @@ namespace ArmorRush.UI
             difficulty.Show(ProgressService.GetDifficulty(_progress.Level));
         }
 
+        public override void Show()
+        {
+            // Called back on its way out: switched off first, so OnDisable resets it and its parts slide in again.
+            if (IsLeaving) gameObject.SetActive(false);
+            base.Show();
+        }
+
         /// <summary>Slides everything away and then hides the screen.</summary>
         public void Leave()
         {

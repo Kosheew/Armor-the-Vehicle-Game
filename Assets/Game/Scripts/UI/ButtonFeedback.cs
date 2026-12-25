@@ -15,7 +15,7 @@ namespace ArmorRush.UI
         private const float ReleaseTime = 0.22f;
 
         private Button _button;
-        private bool _pulses;
+        private UIPulse _pulse;
         private bool _pressed;
         private float _scale = 1f;
         private float _release = ReleaseTime;
@@ -28,7 +28,7 @@ namespace ArmorRush.UI
             _sound = sound;
             _vibration = vibration;
             _button = GetComponent<Button>();
-            _pulses = GetComponent<UIPulse>() != null;
+            _pulse = GetComponent<UIPulse>();
             _button.onClick.AddListener(Click);
         }
 
@@ -50,7 +50,8 @@ namespace ArmorRush.UI
             transform.localScale = Vector3.one;
         }
 
-        // Down quickly, back with one small swing. A button that breathes (UIPulse) is written every frame, so it is multiplied.
+        // Down quickly, back with one small swing. An enabled UIPulse writes the scale anew every frame, so it is multiplied;
+        // without it the press would multiply its own result and shrink the button to nothing.
         private void LateUpdate()
         {
             if (_pressed) _scale = Mathf.MoveTowards(_scale, PressedScale, Time.unscaledDeltaTime * PressSpeed);
@@ -62,7 +63,8 @@ namespace ArmorRush.UI
             }
             else return;
 
-            transform.localScale = (_pulses ? transform.localScale : Vector3.one) * _scale;
+            bool breathes = _pulse != null && _pulse.enabled;
+            transform.localScale = (breathes ? transform.localScale : Vector3.one) * _scale;
         }
 
         private void Click()

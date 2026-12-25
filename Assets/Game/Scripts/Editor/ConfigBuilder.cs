@@ -109,7 +109,7 @@ namespace ArmorRush.EditorTools
             EditorUtility.SetDirty(settings);
         }
 
-        // Only missing sounds are added, so volumes tuned by hand survive a rebuild.
+        // This table is the source: a rebuild overwrites the asset, so tune the volumes here.
         private static void FillSoundConfig()
         {
             string path = $"{Folder}/SoundConfig.asset";
@@ -161,8 +161,7 @@ namespace ArmorRush.EditorTools
                 Entry(SoundId.FireMusic, "music_fire", SoundType.Music, 0.25f, 0f, 0f, 0),
                 Entry(SoundId.BossMusic, "music_boss", SoundType.Music, 0.27f, 0f, 0f, 0)
             };
-            config.sounds = wanted.Select(entry => config.sounds.FirstOrDefault(old => old.id == entry.id && old.clip != null) ?? entry)
-                .ToArray();
+            config.sounds = wanted;
 
             var groups = AssetDatabase.LoadAllAssetsAtPath("Assets/Game/Audio/Main.mixer").OfType<AudioMixerGroup>().ToList();
             config.musicGroup = groups.FirstOrDefault(g => g.name == "Music");

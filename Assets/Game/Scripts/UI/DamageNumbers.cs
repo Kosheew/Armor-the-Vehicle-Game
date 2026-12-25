@@ -53,10 +53,11 @@ namespace ArmorRush.UI
                 ClearSide(i, position);
                 _age[i] = 0f;
                 _sum[i] = 0;
-                _target[i] = position;
                 labels[i].gameObject.SetActive(true);
             }
 
+            // The number goes along with a moving target, so its next hits still join.
+            _target[i] = position;
             _sum[i] += damage;
             _pop[i] = PopSeconds;
             labels[i].SetText("-{0}", _sum[i]);

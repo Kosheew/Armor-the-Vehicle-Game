@@ -66,7 +66,6 @@ namespace ArmorRush.Flow
             _turret.Init();
             _enemies.Init();
             _camera.Cut(CameraShot.Menu);
-            _car.Damaged += ShakeOnDamage;
             _session.StateChanged += OnStateChanged;
             _ui.Init();
 
@@ -75,7 +74,6 @@ namespace ArmorRush.Flow
 
         private void OnDestroy()
         {
-            if (_car != null) _car.Damaged -= ShakeOnDamage;
             if (_session != null) _session.StateChanged -= OnStateChanged;
         }
 
@@ -161,8 +159,6 @@ namespace ArmorRush.Flow
         {
             if (state == GameState.Won) _gates.Abort();
         }
-
-        private void ShakeOnDamage() => _camera.Shake(_car.TargetAlive ? 0.28f : 0.9f);
 
         private void OnApplicationPause(bool paused)
         {
