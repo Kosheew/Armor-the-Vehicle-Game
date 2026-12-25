@@ -17,7 +17,7 @@ namespace ArmorRush.Gameplay
 
         // Shootable only this far to the side of the line between the boss and the car: the fire that goes into the body
         // of the boss must not shoot it down by accident.
-        public const float ClearOfFire = 2.6f;
+        public const float ClearOfFire = 2.4f;
 
         // The mark must not sink into the model.
         private const float MarkCloser = 1.6f;

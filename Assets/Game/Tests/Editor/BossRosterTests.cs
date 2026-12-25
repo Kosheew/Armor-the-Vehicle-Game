@@ -66,6 +66,8 @@ namespace ArmorRush.Tests
         {
             float narrowest = BossConstants.FanInner * Mathf.Min(BossConstants.ThrowSide, BossConstants.VolleySide);
             Assert.Greater(narrowest, BossProjectile.ClearOfFire);
+            // The boss at the edge of its walk: what goes to the same side is held back by the edge of the screen.
+            Assert.Greater(BossConstants.ShotReach - BossConstants.StrafeReach * 0.5f, BossProjectile.ClearOfFire);
         }
 
         [Test, Category("ShippedData")]

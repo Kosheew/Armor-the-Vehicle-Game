@@ -482,6 +482,9 @@ namespace ArmorRush.Gameplay
                 ? Mathf.Lerp(-1f, 1f, (float)(_shotsLeft - 1) / (_shotCount - 1))
                 : _turn % 2 == 0 ? 1f : -1f;
             fan = Mathf.Sign(fan) * Mathf.Lerp(BossConstants.FanInner, 1f, Mathf.Abs(fan));
+            float middle = (transform.position.x + _car.TargetPosition.position.x) * 0.5f;
+            float side = Mathf.Clamp(fan * (barrel ? BossConstants.ThrowSide : BossConstants.VolleySide),
+                -BossConstants.ShotReach - middle, BossConstants.ShotReach - middle);
             _shotsLeft--;
             _shotTimer = barrel ? BossConstants.ThrowGap : BossConstants.VolleyGap;
 
@@ -489,10 +492,10 @@ namespace ArmorRush.Gameplay
             var shot = _pools.Spawn<BossProjectile>(barrel ? PoolKeys.ThrownBarrel : PoolKeys.BossSpit, mouth, Quaternion.identity);
             _shots.Add(shot);
             if (barrel)
-                shot.Launch(this, fan * BossConstants.ThrowSide, BossConstants.ThrowFlight,
+                shot.Launch(this, side, BossConstants.ThrowFlight,
                     ArmorDamage(BossConstants.ThrowArmorShare), Owner.HealthMax * BossConstants.ThrowHealthShare);
             else
-                shot.Launch(this, fan * BossConstants.VolleySide, BossConstants.VolleyFlight,
+                shot.Launch(this, side, BossConstants.VolleyFlight,
                     ArmorDamage(BossConstants.VolleyArmorShare), Owner.HealthMax * BossConstants.VolleyHealthShare);
         }
 

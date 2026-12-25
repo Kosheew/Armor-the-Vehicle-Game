@@ -31,7 +31,7 @@ namespace ArmorRush.Gameplay
         public static readonly float[] StrafeSpeeds = { 2.4f, 3.4f, 4.6f };
 
         /// <summary>The first attack comes soon after the boss takes its place, or a strong car never sees one.</summary>
-        public const float FirstAttackDelay = 0.6f;
+        public const float FirstAttackDelay = 0.2f;
 
         /// <summary>The share of damage it takes while still running in: the fight belongs to the fighting distance.</summary>
         public const float EntryDamageShare = 0.35f;
@@ -73,8 +73,11 @@ namespace ArmorRush.Gameplay
         /// <summary>The narrowest arc of a fan of projectiles, as a share of the widest.</summary>
         public const float FanInner = 0.7f;
 
+        /// <summary>Projectiles stay this close to the middle of the road: a tall phone shows no more of it.</summary>
+        public const float ShotReach = 5f;
+
         public static readonly int[] VolleyShots = { 3, 4, 5 };
-        public const float VolleyGap = 0.3f;
+        public const float VolleyGap = 0.22f;
         public const float VolleyFlight = 1.9f;
         public const float VolleySide = 5.5f;
         public const float VolleyHealthShare = 0.008f;
