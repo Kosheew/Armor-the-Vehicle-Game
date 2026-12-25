@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Pellet
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.PoolEntry
   poolName: Pellet
-  initialSize: 40
+  initialSize: 60
   prefab: {fileID: 1140279703585849829, guid: a02dd25d4b87347908f9be98043e4c14, type: 3}

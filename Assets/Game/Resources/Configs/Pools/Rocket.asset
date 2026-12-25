@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Rocket
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.PoolEntry
   poolName: Rocket
-  initialSize: 8
+  initialSize: 14
   prefab: {fileID: 7771450939813653790, guid: 9c64ba8b657a944ed961bb423a2e6931, type: 3}

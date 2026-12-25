@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: MuzzleFx
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.PoolEntry
   poolName: MuzzleFx
-  initialSize: 5
+  initialSize: 8
   prefab: {fileID: 6184535673546746590, guid: 02a0a64abe57dba4bb363cf3ae8788b6, type: 3}

@@ -55,9 +55,9 @@ namespace ArmorRush.EditorTools
             {
                 Entry(PoolKeys.Enemy, 28, AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPath).GetComponent<Enemy>()),
                 Entry(PoolKeys.Bullet, 24, AssetDatabase.LoadAssetAtPath<GameObject>(BulletPath).GetComponent<Bullet>()),
-                Entry(PoolKeys.HitFx, 16, hit),
+                Entry(PoolKeys.HitFx, 32, hit),
                 Entry(PoolKeys.DeathFx, 14, death),
-                Entry(PoolKeys.MuzzleFx, 5, muzzle)
+                Entry(PoolKeys.MuzzleFx, 8, muzzle)
             };
 
             var config = AssetDatabase.LoadAssetAtPath<PoolsConfiguration>(ConfigPath);

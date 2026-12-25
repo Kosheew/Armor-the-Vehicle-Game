@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: HitFx
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.PoolEntry
   poolName: HitFx
-  initialSize: 16
+  initialSize: 32
   prefab: {fileID: 1661872977008702982, guid: 127ae86194ecda04e92465138a08263c, type: 3}

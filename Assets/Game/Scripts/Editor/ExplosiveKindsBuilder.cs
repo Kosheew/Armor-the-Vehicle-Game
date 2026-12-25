@@ -134,7 +134,7 @@ namespace ArmorRush.EditorTools
             var entries = serialized.FindProperty("entries");
 
             Add(entries, Entry(PoolKeys.SpitProjectile, 6, spit));
-            Add(entries, Entry(PoolKeys.BlastFx, 4, blast));
+            Add(entries, Entry(PoolKeys.BlastFx, 10, blast));
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(config);
         }
