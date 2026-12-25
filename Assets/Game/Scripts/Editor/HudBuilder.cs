@@ -215,7 +215,7 @@ namespace ArmorRush.EditorTools
         }
 
         /// <summary>The tutorial hand and its words live on their own canvas above the screens.</summary>
-        public static void BuildHint(Transform canvas, GarageScreen garage, PerkHud perks)
+        public static void BuildHint(Transform canvas, GarageScreen garage, PerkHud perks, GarageDoor door)
         {
             var guide = canvas.gameObject.AddComponent<FtueGuide>();
             var aim = Stretch("Aim", canvas);
@@ -264,6 +264,7 @@ namespace ArmorRush.EditorTools
             Set(guide, "caption", caption);
             Set(guide, "garage", garage);
             Set(guide, "perks", perks);
+            Set(guide, "door", door);
             Set(guide, "aimRoot", aim.gameObject);
             Set(guide, "aimFrom", from);
             Set(guide, "aimTo", to);

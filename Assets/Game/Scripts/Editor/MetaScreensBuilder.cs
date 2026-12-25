@@ -87,6 +87,7 @@ namespace ArmorRush.EditorTools
             });
 
             UIKit.Set(view, "freeButton", s.Button("free coins > button WATCH"));
+            s.Rect("free coins > button WATCH > play video").anchoredPosition += new Vector2(-14f, 0f);
             UIKit.Set(view, "freeText", s.Text("free coins > FREE +100", 460f));
             s.Rect("free coins > FREE +100").anchoredPosition += new Vector2(0f, 14f);
             // The count of videos left is not in the frame: the sub line of the No Ads card in its place.

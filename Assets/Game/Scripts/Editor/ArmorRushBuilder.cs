@@ -192,11 +192,12 @@ namespace ArmorRush.EditorTools
             Set(root, "dailyGift", PopupBuilder.BuildDailyGift(go.transform));
             Set(root, "hub", MetaScreensBuilder.Build(go.transform, menu.GetComponentInChildren<HubNav>(true)));
             // Last, so the door covers every screen.
-            Set(root, "door", BuildDoor(go.transform));
+            var door = BuildDoor(go.transform);
+            Set(root, "door", door);
             // The tutorial hand stands above the screens, below the loading canvas.
             var hint = CreateCanvas("HintCanvas", 50);
             hint.GetComponent<GraphicRaycaster>().enabled = false;
-            HudBuilder.BuildHint(hint.transform, go.GetComponentInChildren<GarageScreen>(true), perks);
+            HudBuilder.BuildHint(hint.transform, go.GetComponentInChildren<GarageScreen>(true), perks, door);
             return root;
         }
 

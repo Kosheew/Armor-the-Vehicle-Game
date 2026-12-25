@@ -99,6 +99,8 @@ namespace ArmorRush.EditorTools
 
             UIKit.Set(view, "title", s.Text("header > WEEKLY LEAGUE", 900f));
             UIKit.Set(view, "endsText", MetaKit.Room(MetaKit.Large(s.Text("tag ENDS IN 2d 14h > ENDS IN 2d 14h"), 42f), 364f));
+            // The line changes its width in the game and would cover the arrow.
+            s.Rect("promotion line > icon arrowDown").gameObject.SetActive(false);
             MetaKit.Large(s.Text("promotion line > Top 10 move to Gold League"), 44f);
             UIKit.Set(view, "nextText", s.Text("promotion line > Top 10 move to Gold League", 780f));
             UIKit.Set(view, "podium", new Object[]

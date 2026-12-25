@@ -32,6 +32,7 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text caption;
         [SerializeField] private GarageScreen garage;
         [SerializeField] private PerkHud perks;
+        [SerializeField] private GarageDoor door;
         [SerializeField, Tooltip("The dim, the words and the two circles of the aim hint")]
         private GameObject aimRoot;
         [SerializeField] private RectTransform aimFrom;
@@ -86,7 +87,7 @@ namespace ArmorRush.UI
             _wasPlaying = playing;
 
             var mode = Mode.None;
-            if (garage.IsShown) mode = WantsGarage() ? Mode.Garage : Mode.None;
+            if (garage.IsShown) mode = !door.IsBusy && WantsGarage() ? Mode.Garage : Mode.None;
             else if (playing && _run.Level == 1 && !_aimDone) mode = Mode.Aim;
             else if (playing && _run.Level == 2 && WantsGate()) mode = Mode.Gate;
 
@@ -175,7 +176,14 @@ namespace ArmorRush.UI
             var buy = garage.BuyButtonOf(UpgradeType.Damage);
             if (buy == null) return;
 
+            // The cards drive in from the side: the hand waits for its button.
             Vector2 point = buy.position;
+            if (point.x < 0f || point.x > Screen.width)
+            {
+                HideAll();
+                return;
+            }
+
             finger.ShowTap(point);
             _ftue.Complete(FtueStep.GarageHintShown, _progress.Level);
             ShowCaption("Upgrade your car!", point.y);

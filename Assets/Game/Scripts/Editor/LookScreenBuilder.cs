@@ -23,9 +23,9 @@ namespace ArmorRush.EditorTools
             Set(view, "closeButton", ui.Button("close"));
             ui.Text("title", 390f).text = "LOADOUT";
 
-            var band = At("Band", panel, Pin.Bottom, -300, PanelTop, Width + 600f, Height - PanelTop + 400f);
+            var band = At("Band", panel, Pin.Bottom, -500, PanelTop, Width + 1000f, Height - PanelTop + 400f);
             Picture(band, Sprite("white"), true).color = Hex("171B30");
-            var edge = At("Edge", panel, Pin.Bottom, -300, PanelTop - 14f, Width + 600f, 14f);
+            var edge = At("Edge", panel, Pin.Bottom, -500, PanelTop - 14f, Width + 1000f, 14f);
             Picture(edge, Sprite("white")).color = Hex("F2A81D");
 
             Set(view, "tabs", Tabs.Select((name, i) => (Object)Tab(panel, name, i)).ToArray());
