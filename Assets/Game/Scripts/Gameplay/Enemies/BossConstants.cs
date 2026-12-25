@@ -54,7 +54,7 @@ namespace ArmorRush.Gameplay
         public const float WeakSpotSeconds = 1.7f;
 
         /// <summary>The share of a bullet's damage that gets into the body, past a shield, and past a living brood.</summary>
-        public const float BodyDamage = 0.7f;
+        public const float BodyDamage = 0.5f;
         public const float ShieldDamage = 0.35f;
         public const float GuardDamage = 0.25f;
 
@@ -68,7 +68,10 @@ namespace ArmorRush.Gameplay
         public const float ThrowArmorShare = 0.12f;
 
         /// <summary>What a barrel shot back takes from the boss, before <see cref="BodyDamage"/>.</summary>
-        public const float ReturnShare = 0.1f;
+        public const float ReturnShare = 0.14f;
+
+        /// <summary>The narrowest arc of a fan of projectiles, as a share of the widest.</summary>
+        public const float FanInner = 0.7f;
 
         public static readonly int[] VolleyShots = { 3, 4, 5 };
         public const float VolleyGap = 0.3f;

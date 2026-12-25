@@ -474,12 +474,14 @@ namespace ArmorRush.Gameplay
         }
 
         // One after another in a fan, so the player sweeps across the road; a lone one goes left and right by turns.
+        // Never down the middle, where the fire into the body would meet it.
         private void Shoot()
         {
             bool barrel = _attack == BossAttack.Throw;
             float fan = _shotCount > 1
                 ? Mathf.Lerp(-1f, 1f, (float)(_shotsLeft - 1) / (_shotCount - 1))
                 : _turn % 2 == 0 ? 1f : -1f;
+            fan = Mathf.Sign(fan) * Mathf.Lerp(BossConstants.FanInner, 1f, Mathf.Abs(fan));
             _shotsLeft--;
             _shotTimer = barrel ? BossConstants.ThrowGap : BossConstants.VolleyGap;
 

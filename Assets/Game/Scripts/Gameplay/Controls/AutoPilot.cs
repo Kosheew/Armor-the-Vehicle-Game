@@ -158,11 +158,10 @@ namespace ArmorRush.Gameplay
             if (_config.upgrades.Length > 0)
             {
                 var steps = _config.upgrades[_listIndex % _config.upgrades.Length].Split('/');
-                data.armorLevel = int.Parse(steps[0]);
-                data.damageLevel = int.Parse(steps[1]);
-                data.fireRateLevel = int.Parse(steps[2]);
-                data.coinBonusLevel = int.Parse(steps[3]);
-                same = false;
+                same &= Upgrade(steps[0], ref data.armorLevel);
+                same &= Upgrade(steps[1], ref data.damageLevel);
+                same &= Upgrade(steps[2], ref data.fireRateLevel);
+                same &= Upgrade(steps[3], ref data.coinBonusLevel);
             }
 
             same &= PutOn(_config.weapons, ref data.weapon);
@@ -173,6 +172,15 @@ namespace ArmorRush.Gameplay
 
             _save.Save();
             return true;
+        }
+
+        // True when nothing had to change.
+        private static bool Upgrade(string text, ref int current)
+        {
+            int level = int.Parse(text);
+            bool same = current == level;
+            current = level;
+            return same;
         }
 
         // True when nothing had to change.

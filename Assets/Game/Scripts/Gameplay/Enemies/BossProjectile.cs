@@ -8,12 +8,16 @@ namespace ArmorRush.Gameplay
     /// What a boss throws at the car, a barrel or a lump of poison. It flies in a side arc, so shooting it means turning
     /// away from the boss. Shot down, a barrel flies back into the boss and poison bursts; both tell the boss.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody))]
+    [RequireComponent(typeof(Rigidbody), typeof(Collider))]
     public class BossProjectile : MonoBehaviour, IPooledObject, IBulletTarget
     {
         private const float ArcHeight = 3f;
         private const float SpinSpeed = 420f;
         private const float ReturnSpeed = 48f;
+
+        // Shootable only this far to the side of the line between the boss and the car: the fire that goes into the body
+        // of the boss must not shoot it down by accident.
+        public const float ClearOfFire = 2.6f;
 
         // The mark must not sink into the model.
         private const float MarkCloser = 1.6f;
@@ -25,6 +29,7 @@ namespace ArmorRush.Gameplay
         private IPoolService _pools;
         private Car _car;
         private BossBehaviour _boss;
+        private Collider _shape;
         private Transform _camera;
         private Vector3 _from;
         private Vector3 _to;
@@ -43,6 +48,7 @@ namespace ArmorRush.Gameplay
         {
             _pools = pools;
             _car = car;
+            _shape = GetComponent<Collider>();
         }
 
         /// <param name="side">How far to the side of the straight line it goes at the middle of the flight.</param>
@@ -59,7 +65,6 @@ namespace ArmorRush.Gameplay
             _elapsed = 0f;
             _flying = true;
             Returning = false;
-            mark.gameObject.SetActive(true);
             Place(0f);
         }
 
@@ -77,7 +82,7 @@ namespace ArmorRush.Gameplay
             if (returns)
             {
                 Returning = true;
-                mark.gameObject.SetActive(false);
+                Target(false);
                 return;
             }
 
@@ -119,7 +124,15 @@ namespace ArmorRush.Gameplay
         {
             float arc = 4f * t * (1f - t);
             transform.position = Vector3.Lerp(_from, _to, t) + new Vector3(_side, ArcHeight, 0f) * arc;
+            Target(Mathf.Abs(_side) * arc >= ClearOfFire);
             mark.SetPositionAndRotation(Vector3.MoveTowards(transform.position, _camera.position, MarkCloser), _camera.rotation);
+        }
+
+        // The mark is on it exactly while it can be shot.
+        private void Target(bool on)
+        {
+            _shape.enabled = on;
+            mark.gameObject.SetActive(on);
         }
 
         private void FlyBack()

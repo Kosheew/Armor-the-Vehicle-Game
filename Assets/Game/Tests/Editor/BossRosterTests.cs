@@ -2,6 +2,7 @@ using System.Linq;
 using ArmorRush.Gameplay;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace ArmorRush.Tests
 {
@@ -58,6 +59,13 @@ namespace ArmorRush.Tests
                 Assert.AreEqual(EnemyBehavior.Boss, settings.GetKind(kind).behavior);
                 Assert.GreaterOrEqual(settings.FindKind(boss.Helpers), 0, boss.Helpers);
             }
+        }
+
+        [Test]
+        public void EveryProjectile_LeavesTheLineOfFireAtTheBoss()
+        {
+            float narrowest = BossConstants.FanInner * Mathf.Min(BossConstants.ThrowSide, BossConstants.VolleySide);
+            Assert.Greater(narrowest, BossProjectile.ClearOfFire);
         }
 
         [Test, Category("ShippedData")]
