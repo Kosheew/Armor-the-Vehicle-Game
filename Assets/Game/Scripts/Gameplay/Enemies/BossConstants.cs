@@ -64,7 +64,7 @@ namespace ArmorRush.Gameplay
         public const float ThrowGap = 0.55f;
         public const float ThrowFlight = 2f;
         public const float ThrowSide = 5f;
-        public const float ThrowHealthShare = 0.03f;
+        public const float ThrowHealthShare = 0.016f;
         public const float ThrowArmorShare = 0.12f;
 
         /// <summary>What a barrel shot back takes from the boss, before <see cref="BodyDamage"/>.</summary>
