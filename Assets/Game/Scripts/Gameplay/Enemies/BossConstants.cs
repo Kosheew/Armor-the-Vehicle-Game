@@ -80,8 +80,8 @@ namespace ArmorRush.Gameplay
         public const float VolleyGap = 0.6f;
         public const float VolleyFlight = 2.2f;
         public const float VolleySide = 5.5f;
-        public const float VolleyHealthShare = 0.008f;
-        public const float VolleyArmorShare = 0.08f;
+        public const float VolleyHealthShare = 0.003f;
+        public const float VolleyArmorShare = 0.1f;
 
         /// <summary>The brood guards the boss until it is dead or this time is over.</summary>
         public const int SummonCount = 4;
