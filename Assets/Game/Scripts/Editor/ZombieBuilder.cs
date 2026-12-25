@@ -5,6 +5,7 @@ using System.Linq;
 using ArmorRush.Gameplay;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace ArmorRush.EditorTools
@@ -81,6 +82,7 @@ namespace ArmorRush.EditorTools
                 UIKit.Set(skin, "body", body);
                 UIKit.Set(skin, "variants", meshes.Cast<Object>().ToArray());
                 UIKit.Set(enemy, "skin", skin);
+                LightenHealthBar(root.GetComponentInChildren<HealthView>(true));
 
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             }
@@ -88,6 +90,16 @@ namespace ArmorRush.EditorTools
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        // The bar is only looked at: no touches, no screen scaling, and the slider moves its fill while disabled too.
+        // Enabled, each of these registers itself anew (and allocates) for every zombie that is hit or put away.
+        private static void LightenHealthBar(HealthView bar)
+        {
+            var canvas = bar.GetComponentInParent<Canvas>(true);
+            if (canvas.TryGetComponent(out GraphicRaycaster raycaster)) Object.DestroyImmediate(raycaster);
+            if (canvas.TryGetComponent(out CanvasScaler scaler)) Object.DestroyImmediate(scaler);
+            bar.GetComponentInChildren<Slider>(true).enabled = false;
         }
 
         private static IEnumerable<Look> Looks()
