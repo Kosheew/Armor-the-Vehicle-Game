@@ -9,7 +9,9 @@ namespace ArmorRush.Gameplay
         Chase,
         Garage,
         Arrival,
-        Look
+        Look,
+        BossEntry,
+        BossFall
     }
 
     /// <summary>
@@ -121,6 +123,12 @@ namespace ArmorRush.Gameplay
                     return new Orbit { Azimuth = 128f, Elevation = 14f, Distance = 27f, Fov = 40f, Look = new Vector3(0f, -2.4f, 0f) };
                 case CameraShot.Arrival:
                     return new Orbit { Azimuth = 14f, Elevation = 27f, Distance = 44f, Fov = 40f, Look = new Vector3(0f, 1.2f, 3f) };
+                // Lower than the chase and down the road: the boss comes in against the horizon.
+                case CameraShot.BossEntry:
+                    return new Orbit { Azimuth = 0f, Elevation = 25f, Distance = 25f, Fov = 52f, Look = new Vector3(0f, 3.8f, 8f) };
+                // The place where a boss stands and falls.
+                case CameraShot.BossFall:
+                    return new Orbit { Azimuth = 12f, Elevation = 27f, Distance = 23f, Fov = 50f, Look = new Vector3(0f, 2.5f, 12f) };
                 // A three quarter hero view between the logo and the menu cards.
                 default:
                     return new Orbit { Azimuth = 44f, Elevation = 21f, Distance = 29f, Fov = 40f, Look = new Vector3(0f, 0.9f, 0f) };

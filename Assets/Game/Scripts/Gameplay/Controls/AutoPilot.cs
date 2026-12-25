@@ -41,6 +41,7 @@ namespace ArmorRush.Gameplay
 
         private Camera _camera;
         private Enemy _target;
+        private BossProjectile _shot;
         private float _retarget;
         private float _error;
         private int _gate = -1;
@@ -258,6 +259,21 @@ namespace ArmorRush.Gameplay
             }
 
             _target = FindTarget();
+            _shot = _config.precise ? FindShot(PoolKeys.ThrownBarrel) ?? FindShot(PoolKeys.BossSpit) : null;
+        }
+
+        // The one that lands first.
+        private BossProjectile FindShot(string key)
+        {
+            BossProjectile best = null;
+            foreach (var item in _pools.GetActive(key))
+            {
+                var shot = (BossProjectile)item;
+                if (shot.Returning || shot.transform.position.z < 4f) continue;
+                if (best == null || shot.transform.position.z < best.transform.position.z) best = shot;
+            }
+
+            return best;
         }
 
         private Enemy FindTarget()
@@ -285,7 +301,9 @@ namespace ArmorRush.Gameplay
                 best = enemy;
             }
 
-            return boss != null && nearest > BossFocusDistance ? boss : best;
+            // The brood covers the weak spot of its queen.
+            bool brood = _config.precise && boss != null && best != null && !boss.WeakSpot.gameObject.activeSelf;
+            return boss != null && nearest > BossFocusDistance && !brood ? boss : best;
         }
 
         private bool TryFindAim(out Vector3 point)
@@ -297,8 +315,12 @@ namespace ArmorRush.Gameplay
             var gates = _gates.Value;
             if (gates.IsOpen && _gate >= 0 && _gate < gates.Count && gates.GateAt(_gate) != null)
                 point = gates.GateAt(_gate).transform.position;
+            else if (_shot != null && _shot.gameObject.activeSelf && !_shot.Returning)
+                point = _shot.transform.position;
             else if (_target != null && _target.gameObject.activeSelf)
-                point = _target.transform.position;
+                point = _config.precise && _target.IsBoss && _target.WeakSpot.gameObject.activeSelf
+                    ? _target.WeakSpot.transform.position
+                    : _target.transform.position;
             else return false;
 
             point.x += Mathf.Tan(_error * Mathf.Deg2Rad) * (point.z - car.z);

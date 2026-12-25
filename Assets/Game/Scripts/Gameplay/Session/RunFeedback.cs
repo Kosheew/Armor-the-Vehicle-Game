@@ -14,6 +14,9 @@ namespace ArmorRush.Gameplay
         private const float HitShake = 0.16f;
         private const float HeavyShake = 0.45f;
 
+        private const float EntryCameraIn = 0.6f;
+        private const float EntryCameraOut = 0.6f;
+
         // The kill sound climbs with the streak and stops before it gets shrill.
         private const float PitchPerKill = 0.025f;
         private const int PitchKills = 14;
@@ -49,7 +52,9 @@ namespace ArmorRush.Gameplay
             _stats.Changed += OnKill;
             _streak.MilestoneReached += OnMilestone;
             _turret.Fired += OnShot;
-            _boss.Appeared += OnBossRoar;
+            _boss.Appeared += OnBossAppeared;
+            _boss.Landed += OnBossLanded;
+            _boss.PhaseChanged += OnBossPhase;
             _boss.Enraged += OnBossRoar;
             _boss.SlamStarted += OnBossWindUp;
             _boss.Staggered += OnBossStaggered;
@@ -64,7 +69,9 @@ namespace ArmorRush.Gameplay
             _stats.Changed -= OnKill;
             _streak.MilestoneReached -= OnMilestone;
             _turret.Fired -= OnShot;
-            _boss.Appeared -= OnBossRoar;
+            _boss.Appeared -= OnBossAppeared;
+            _boss.Landed -= OnBossLanded;
+            _boss.PhaseChanged -= OnBossPhase;
             _boss.Enraged -= OnBossRoar;
             _boss.SlamStarted -= OnBossWindUp;
             _boss.Staggered -= OnBossStaggered;
@@ -72,6 +79,26 @@ namespace ArmorRush.Gameplay
             _car.HealthChanged -= OnArmor;
             _car.Damaged -= OnCarHit;
             _perks.Picked -= OnPerk;
+        }
+
+        private void OnBossAppeared()
+        {
+            OnBossRoar();
+            _camera.MoveTo(CameraShot.BossEntry, EntryCameraIn);
+        }
+
+        private void OnBossLanded()
+        {
+            _sound.Play(SoundId.Explosion);
+            _vibration.Play(VibrationId.Heavy);
+            _camera.Shake(HeavyShake);
+            _camera.MoveTo(CameraShot.Chase, EntryCameraOut);
+        }
+
+        private void OnBossPhase(int phase)
+        {
+            OnBossRoar();
+            _vibration.Play(VibrationId.Heavy);
         }
 
         private void OnBossRoar()

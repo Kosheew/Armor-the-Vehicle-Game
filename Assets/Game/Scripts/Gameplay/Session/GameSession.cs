@@ -20,7 +20,7 @@ namespace ArmorRush.Gameplay
     public class GameSession : IUpdatable
     {
         private const float DeathDelay = 1.2f;
-        private const float BossFallDelay = 1.1f;
+        private const float BossFallDelay = 1.8f;
         private const float ReviveClearRadius = 35f;
         private const float ReviveHealth = 0.5f;
 
@@ -115,7 +115,7 @@ namespace ArmorRush.Gameplay
             _timer.Endless = _boss.IsBossLevel;
             _boss.Beaten += Win;
             _boss.Failed += () => _timer.Endless = false;
-            _boss.SlamEnded += landed => _slammed |= landed;
+            _boss.Hit += () => _slammed = true;
             // The perk an event begins with was not picked by the player.
             _perks.Picked += (_, _) =>
             {
@@ -238,7 +238,8 @@ namespace ArmorRush.Gameplay
 
             if (_rewardPaid)
             {
-                _winTimer -= Time.deltaTime;
+                // A boss falls in slow motion; the wait for the win screen is in real seconds.
+                _winTimer -= Time.deltaTime / Time.timeScale;
                 if (_winTimer <= 0f) ShowWin();
                 return;
             }

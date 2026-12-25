@@ -18,13 +18,33 @@ namespace ArmorRush.Tests
         }
 
         [Test]
-        public void EveryBoss_HasTwoAttacks_AndTheyTakeTurns()
+        public void EveryBoss_OpensWithItsOwnAttack()
+        {
+            Assert.AreEqual(3, BossRoster.All.Select(boss => boss.Attack(0, 0)).Distinct().Count());
+        }
+
+        [Test]
+        public void EveryBoss_GetsANewAttackAfterTheFirstPhase_AndAttacksTakeTurns()
         {
             foreach (var boss in BossRoster.All)
             {
-                Assert.AreNotEqual(boss.Attack(0), boss.Attack(1), boss.Kind);
-                Assert.AreEqual(boss.Attack(0), boss.Attack(2), boss.Kind);
+                var first = Attacks(boss, 0);
+                for (int phase = 1; phase < BossPhases.Count; phase++)
+                {
+                    var attacks = Attacks(boss, phase);
+                    Assert.Greater(attacks.Except(first).Count(), 0, $"{boss.Kind}, phase {phase}");
+                    CollectionAssert.IsSubsetOf(first, attacks, $"{boss.Kind}, phase {phase} keeps its main attack");
+                }
             }
+        }
+
+        private static BossAttack[] Attacks(BossProfile boss, int phase) =>
+            Enumerable.Range(0, 6).Select(turn => boss.Attack(phase, turn)).Distinct().ToArray();
+
+        [Test]
+        public void EveryBoss_HasAWeakSpotThatMoves()
+        {
+            foreach (var boss in BossRoster.All) Assert.Greater(boss.WeakPoints.Length, 1, boss.Kind);
         }
 
         [Test, Category("ShippedData")]

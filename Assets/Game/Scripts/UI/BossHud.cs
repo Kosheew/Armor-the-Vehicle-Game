@@ -7,7 +7,8 @@ using Zenject;
 namespace ArmorRush.UI
 {
     /// <summary>
-    /// The boss part of the HUD: the health bar, the banner, the red edge and the stagger meter during a slam.
+    /// The boss part of the HUD: the health bar with its phases, the banner, the red edge, and what to
+    /// shoot during an attack, with a meter when the attack can be broken.
     /// Everything moves on unscaled time and nothing is allocated while it runs.
     /// </summary>
     public class BossHud : MonoBehaviour
@@ -30,6 +31,7 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private Image vignette;
         [SerializeField] private ProgressBar meter;
+        [SerializeField, Tooltip("What to shoot now")] private TMP_Text hint;
         [SerializeField, Tooltip("The time plaque and the safe zone bar: there is no clock on a boss level")]
         private GameObject[] hiddenOnBoss;
 
@@ -52,6 +54,7 @@ namespace ArmorRush.UI
 
             boss.Appeared += OnAppeared;
             boss.HealthChanged += OnHealth;
+            boss.PhaseChanged += OnPhase;
             boss.SlamStarted += OnSlamStarted;
             boss.SlamEnded += OnSlamEnded;
             boss.Staggered += OnStaggered;
@@ -66,6 +69,7 @@ namespace ArmorRush.UI
 
             _boss.Appeared -= OnAppeared;
             _boss.HealthChanged -= OnHealth;
+            _boss.PhaseChanged -= OnPhase;
             _boss.SlamStarted -= OnSlamStarted;
             _boss.SlamEnded -= OnSlamEnded;
             _boss.Staggered -= OnStaggered;
@@ -77,6 +81,7 @@ namespace ArmorRush.UI
         {
             barRoot.gameObject.SetActive(false);
             meter.gameObject.SetActive(false);
+            hint.gameObject.SetActive(false);
             vignette.gameObject.SetActive(false);
             bannerRoot.gameObject.SetActive(false);
         }
@@ -89,27 +94,43 @@ namespace ArmorRush.UI
             barRoot.gameObject.SetActive(true);
             _alarm = BannerTime;
             nameText.text = _boss.Profile.Title;
-            Banner("BOSS!");
+            Banner(_boss.Profile.Title);
         }
 
         private void OnHealth(float share) => _target = share;
 
+        private void OnPhase(int phase) => Banner(phase == BossPhases.Count - 1 ? "LAST STAND!" : "FURIOUS!");
+
         private void OnSlamStarted(float seconds)
         {
-            _slam = true;
-            meter.gameObject.SetActive(true);
+            _slam = _boss.Attack == BossAttack.Slam || _boss.Attack == BossAttack.Charge;
+            meter.gameObject.SetActive(_slam);
+            hint.text = Answer(_boss.Attack);
+            hint.gameObject.SetActive(true);
         }
 
-        private void OnSlamEnded(bool landed)
+        private static string Answer(BossAttack attack)
+        {
+            switch (attack)
+            {
+                case BossAttack.Throw: return "SHOOT THE BARRELS BACK!";
+                case BossAttack.Volley: return "SHOOT DOWN THE POISON!";
+                case BossAttack.Summon: return "KILL THE BROOD!";
+                default: return "HIT THE TARGET!";
+            }
+        }
+
+        private void OnSlamEnded()
         {
             _slam = false;
             meter.gameObject.SetActive(false);
+            hint.gameObject.SetActive(false);
         }
 
         private void OnStaggered()
         {
-            _stun = BossConstants.StaggerSeconds;
-            Banner("STAGGERED!");
+            _stun = BossConstants.OpenSeconds;
+            Banner("STUNNED! FIRE!");
         }
 
         private void OnEnraged() => Banner("ENRAGED!");
@@ -118,7 +139,7 @@ namespace ArmorRush.UI
         {
             _bar = false;
             barRoot.gameObject.SetActive(false);
-            OnSlamEnded(false);
+            OnSlamEnded();
             Banner("BOSS DOWN!");
         }
 

@@ -40,6 +40,9 @@ namespace ArmorRush.Gameplay
         public float reaction = 0.25f;
         public float aimError = 3f;
 
+        /// <summary>Shoot at what matters in a boss fight: the projectiles, the brood, the weak spot. Off: just at the body.</summary>
+        public bool precise;
+
         /// <summary>Spend coins on upgrades between runs, the cheapest first.</summary>
         public bool buy = true;
 

@@ -1,3 +1,4 @@
+using ArmorRush.Gameplay;
 using ArmorRush.UI;
 using TMPro;
 using UnityEngine;
@@ -9,7 +10,6 @@ namespace ArmorRush.EditorTools
     /// <summary>The run screen from the Figma layouts: the HUD, the perk gates, the boss parts and the tutorial hand.</summary>
     internal static class HudBuilder
     {
-        internal const string BossHint = "SHOOT TO STOP THE ATTACK!";
 
         private const string Ink = "0b0e1c";
         private const int Slots = 4;
@@ -205,7 +205,19 @@ namespace ArmorRush.EditorTools
             var charge = Box("Fill", meter, 7, 7, 585, 30);
             Picture(charge, FigmaScreen.Skin("ui_fill_yellow_30")).type = Image.Type.Sliced;
             Set(hud, "meter", FigmaScreen.Bar(meter, charge, 585f));
-            Words(Box("Hint", meter, -60, 60, 719, 70), BossHint, 40f, "ffd43a", 4f);
+            Set(hud, "hint", Words(At("BossHint", root, Pin.Middle, 230, 1110, 719, 70), "HIT THE TARGET!", 40f, "ffd43a", 4f));
+
+            // Where a phase ends: a dark notch across the bar.
+            float inset = ui.Node("fill_red_86").x - ui.Node("track_100").x;
+            foreach (float floor in BossPhases.Floors)
+            {
+                var notch = Box("Phase", ui.Rect("track_100"), 0f, 0f, 8f, 100f);
+                notch.anchorMin = new Vector2(0f, 0f);
+                notch.anchorMax = new Vector2(0f, 1f);
+                notch.sizeDelta = new Vector2(8f, -24f);
+                notch.anchoredPosition = new Vector2(inset + (BossTrack - 2f * inset) * floor, 0f);
+                Picture(notch, null).color = UIKit.Hex(Ink);
+            }
         }
 
         private static void Shift(RectTransform rect, float x, float y, float width)

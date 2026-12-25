@@ -35,8 +35,11 @@ namespace ArmorRush.Gameplay
             return false;
         }
 
-        /// <summary>A bullet is about to hurt; returns the damage that gets through.</summary>
-        public virtual int Absorb(int damage, bool piercing) => damage;
+        /// <summary>A bullet is about to hurt, maybe at the weak spot; returns the damage that gets through.</summary>
+        public virtual int Absorb(int damage, bool piercing, bool weak) => damage;
+
+        /// <summary>The last word on any damage, fire and blasts too: returns how much of it the zombie can lose now.</summary>
+        public virtual int Limit(int damage) => damage;
 
         /// <summary>Shot dead.</summary>
         public virtual void Killed() { }

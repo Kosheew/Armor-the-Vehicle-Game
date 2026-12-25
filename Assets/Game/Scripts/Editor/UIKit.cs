@@ -352,6 +352,7 @@ namespace ArmorRush.EditorTools
             }
             else if (value is int number) property.intValue = number;
             else if (value is float real) property.floatValue = real;
+            else if (value is bool flag) property.boolValue = flag;
             else if (value is string text) property.stringValue = text;
             else if (value is Vector2 vector) property.vector2Value = vector;
             else property.objectReferenceValue = (Object)value;

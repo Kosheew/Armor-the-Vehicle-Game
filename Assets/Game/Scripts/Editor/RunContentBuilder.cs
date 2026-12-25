@@ -52,7 +52,6 @@ namespace ArmorRush.EditorTools
             foreach (var text in hud.GetComponentsInChildren<TMPro.TMP_Text>(true))
             {
                 if (text.name == "boss name") UIKit.Set(hud, "nameText", text);
-                if (text.text.StartsWith("SHOOT IT")) text.text = HudBuilder.BossHint;
             }
 
             EditorSceneManager.MarkSceneDirty(scene);

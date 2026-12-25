@@ -295,7 +295,7 @@ namespace ArmorRush.Gameplay
             }
 
             Vector3 point = target.transform.position;
-            target.TakeShot(damage, _run.Pierce > 0);
+            target.TakeShot(damage, _run.Pierce > 0, weak != null);
 
             if (_run.SplashChance > 0f && Random.value < _run.SplashChance) Hurt(point, target, PerkConstants.SplashRadius,
                 Mathf.RoundToInt(_damage * PerkConstants.SplashDamage));
