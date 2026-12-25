@@ -19,6 +19,8 @@ namespace ArmorRush.UI
 
         private const float Height = 3.5f;
         private const float Side = 95f;
+        // Half of the widest number: at the edge of the road it stays whole on the screen.
+        private const float Edge = 120f;
 
         [SerializeField] private TMP_Text[] labels;
 
@@ -114,7 +116,8 @@ namespace ArmorRush.UI
             Vector3 screen = _camera.WorldToScreenPoint(_target[i] + Vector3.up * Height);
             // Left and right in turn: the next number of a boss under fire does not cover the one still rising.
             float side = (i % 2 == 0 ? -Side : Side) * unit;
-            labels[i].transform.position = new Vector3(screen.x + side, Mathf.Min(screen.y + Rise * t * unit, ceiling), 0f);
+            float x = Mathf.Clamp(screen.x + side, Edge * unit, Screen.width - Edge * unit);
+            labels[i].transform.position = new Vector3(x, Mathf.Min(screen.y + Rise * t * unit, ceiling), 0f);
             labels[i].transform.localScale = Vector3.one * (1f + PopSize * _pop[i] / PopSeconds);
             // Solid for most of its life: a half faded number on a tracer cannot be read.
             labels[i].alpha = 1f - t * t * t * t;
