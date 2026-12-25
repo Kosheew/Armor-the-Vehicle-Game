@@ -336,7 +336,9 @@ namespace ArmorRush.Gameplay
             float speed = BossConstants.StrafeSpeeds[_phase];
             _sway += Time.deltaTime * speed / BossConstants.StrafeReach;
             float gap = Mathf.Sin(_sway) * BossConstants.StrafeReach + toCar.x;
-            velocity = Vector3.right * Mathf.Clamp(gap * 4f, -speed, speed);
+            // Back to its distance too: the crowd behind pushes it at the car.
+            float push = (BossConstants.HoldDistance + toCar.z) * 4f;
+            velocity = new Vector3(Mathf.Clamp(gap * 4f, -speed, speed), 0f, Mathf.Clamp(push, -speed, speed));
             return true;
         }
 
@@ -509,7 +511,7 @@ namespace ArmorRush.Gameplay
             for (int i = 0; i < BossConstants.SummonCount; i++)
             {
                 float lane = i - (BossConstants.SummonCount - 1) * 0.5f;
-                var helper = Owner.Call(_profile.Helpers, center + new Vector3(lane * 3.4f, 0f, 3f + Mathf.Abs(lane) * 2f));
+                var helper = Owner.Call(_profile.Helpers, center + new Vector3(lane * 4f, 0f, -3f));
                 if (helper != null) _brood.Add(helper);
             }
         }

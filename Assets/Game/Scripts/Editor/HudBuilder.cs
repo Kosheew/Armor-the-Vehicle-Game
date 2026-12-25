@@ -205,18 +205,18 @@ namespace ArmorRush.EditorTools
             var charge = Box("Fill", meter, 7, 7, 585, 30);
             Picture(charge, FigmaScreen.Skin("ui_fill_yellow_30")).type = Image.Type.Sliced;
             Set(hud, "meter", FigmaScreen.Bar(meter, charge, 585f));
-            Set(hud, "hint", Words(At("BossHint", root, Pin.Middle, 230, 1110, 719, 70), "HIT THE TARGET!", 40f, "ffd43a", 4f));
+            Set(hud, "hint", Words(At("BossHint", root, Pin.Middle, 140, 1105, 899, 90), "HIT THE TARGET!", 56f, "ffd43a", 4f));
 
-            // Where a phase ends: a dark notch across the bar.
+            // Where a phase ends: a light notch across the bar, above the fill.
             float inset = ui.Node("fill_red_86").x - ui.Node("track_100").x;
             foreach (float floor in BossPhases.Floors)
             {
-                var notch = Box("Phase", ui.Rect("track_100"), 0f, 0f, 8f, 100f);
-                notch.anchorMin = new Vector2(0f, 0f);
-                notch.anchorMax = new Vector2(0f, 1f);
-                notch.sizeDelta = new Vector2(8f, -24f);
+                var notch = Box("Phase", ui.Rect("track_100"), 0f, 0f, 8f, 76f);
+                notch.anchorMin = notch.anchorMax = new Vector2(0f, 0.5f);
+                notch.pivot = new Vector2(0.5f, 0.5f);
                 notch.anchoredPosition = new Vector2(inset + (BossTrack - 2f * inset) * floor, 0f);
-                Picture(notch, null).color = UIKit.Hex(Ink);
+                Picture(notch, null).color = Color.white;
+                notch.SetParent(fill.parent, true);
             }
         }
 

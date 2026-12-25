@@ -11,8 +11,8 @@ rule, new enemies, three bosses, perk gates, weapons, cars, looks, two events, e
 | Biomes | `Editor/BiomeBuilder.cs` → `Configs/Biomes/*.asset`, read by `BiomeCatalog.Get(level)` | 10 levels each, then a mix that changes every 5 |
 | Biome rule | `BiomeRule` + small components of `Gameplay/World` and `Car/CarInBiome.cs` | One new thing per biome: barrels, ice drift, darkness, fires |
 | Enemies | `EnemyAbility` subclasses in `Gameplay/Enemies`, built by `RunKindsBuilder`, `ExplosiveKindsBuilder` | A new kind is one ability, one prefab step and one row in the waves |
-| Bosses | `BossBehaviour` (moves), `BossProfile`/`BossRoster` (who has which), `BossConstants` (numbers) | Bosses differ by data; the health per level is `WaveTables.BossHealth` |
-| Boss news | `BossRun` events (`Appeared`, `SlamStarted`, `Staggered`, `Enraged`, `Fell`, `Beaten`) | HUD, camera, sound and haptics only listen |
+| Bosses | `BossBehaviour` (moves), `BossPhases` (where a phase ends), `BossProfile`/`BossRoster` (who has which attack in which phase, where the weak spots are), `BossProjectile` (what can be shot down), `BossConstants` (numbers) | Bosses differ by data; the health per level is `WaveTables.BossHealth` |
+| Boss news | `BossRun` events (`Appeared`, `Landed`, `PhaseChanged`, `SlamStarted`/`SlamEnded` for every attack, `Hit`, `Staggered`, `Enraged`, `Fell`, `Beaten`) | HUD, camera (`RunFeedback`, `BossFinale`), sound and haptics only listen |
 | Weapons, cars, paints, trails | `Meta/Loadout/*Item`, `LoadoutConfig`, `LoadoutService`; `Gameplay/Combat/Turret`, `Gameplay/Car/CarKit` | Numbers in the config, `LoadoutBuilder` makes models and assets |
 | Perks | `PerkConfig`, `PerkService`, `PerkGates` | Gates never offer what the weapon cannot use |
 | Events | `Meta/Events/RunEventsService`, `RunMode`, `GameLaunch.Mode`, `UI/Hub/RunEventPopup` | Same Game scene, other waves and rewards |
@@ -29,6 +29,18 @@ Everything visible is made by `ArmorRushBuilder.Build` and then `RunContentBuild
   come from +Z, so all the pacing is in the spawner.
 - **A boss is tuned by the length of the fight, not by health.** The goal is 8-14 s with the upgrades
   a player has on that level; `WaveTables.BossHealth` is changed until the automatic run shows it.
+- **A boss fight is a choice of where to shoot.** The aim is the only control, so every attack has an answer:
+
+  | Boss | Main attack → answer | Added in phases 2-3 |
+  | --- | --- | --- |
+  | Butcher | throws barrels in side arcs → shoot one, it flies back into him | Slam → the target while he winds up |
+  | Plague Queen | a fan of poison → shoot down every lump | Brood that guards her → kill all of it before it bites |
+  | Iron Jaw | charges behind a shield → the target beside the shield stops him | Slam; in the last phase the shield breaks |
+
+  A good answer opens the boss for `OpenSeconds`: it stands still and every bullet hurts it more. The body
+  takes only `BodyDamage` of a bullet, so passive fire wins slower and lets attacks through.
+- **A phase cannot be skipped.** `BossPhases.Limit` stops any damage at the floor of the phase, and nothing hurts
+  the boss while it roars. All damage must go through `Enemy.Hurt`, or the rule is broken.
 - **`Fell` is not `Beaten`.** In Boss Rush every boss falls, only the last one ends the run. The win
   listens to `Beaten`, perks and coins to `Fell`.
 - **A weapon is a different way to shoot, not more damage.** Shotgun: near and wide. Rocket: slow and
@@ -58,13 +70,17 @@ an error of 3 degrees, picks random gates and always buys the cheapest upgrade.
 
 - `{"fast":true,"buy":true,"lastLevel":70,"maxAttempts":8}` — a clean save to level 70 with no drawing.
 - `{"levels":[5,15,25],"weapons":["machine_gun","shotgun","rocket"]}` — a tour for a video.
+- `{"fast":true,"levels":[5,10],"upgrades":["5/4/2/0","9/8/6/3"]}` — only the bosses, each with the upgrades
+  (armor/damage/fire rate/coins) a player has there. It stops after the list and is the quick way to tune them.
 - `{"mode":"BossRush"}` / `{"mode":"Daily"}` — one event.
 - The result is `autopilot.csv`: level, attempt, won, seconds, health left, kills, coins, bank,
   upgrades, perks. Delete the csv and the save before a clean run.
 - An Editor behind other windows on macOS ticks about 15 times a second whatever the frame limit is.
   Calling the internal `EditorApplication.SignalTick` from `EditorApplication.update` made the run
   about six times faster.
-- The bot does not aim at a weak spot and does not choose gates, so a person does better. Tune for
+- `"precise":true` makes it shoot at the projectiles, the brood and the weak spot of a boss; without it the bot
+  fires at the body, like a passive player. Compare both after every change of a boss.
+- The bot does not choose gates and has no idea what an attack is, so a person does better. Tune for
   the bot to lose sometimes from level 25 on, and never on levels 1-3.
 
 ## Result of the final run
@@ -124,15 +140,16 @@ HP left counts won runs only. The boss comes at 20 s, so the fight is the run wi
   three times more kills than it counted on. Weapons (16k) and cars (30k and their upgrades) are the sinks
   that are left. If soft launch shows a lack of goals, lower `coinsPerKill` (3).
 - Two things made the difference: `enemyHealthPerLevelSquared` (0.002, stops at step
-  `enemyHealthSquaredSteps` = 32, or level 48 becomes a wall) and `BossConstants.StaggerShare`
-  (0.08 → 0.13: with 8% every slam was cancelled by ordinary fire and bosses did no harm).
+  `enemyHealthSquaredSteps` = 32, or level 48 becomes a wall) and that ordinary fire does not break an attack:
+  only damage to the weak spot counts for `BossConstants.BreakShare`.
 
 ## Adding more
 
 - **Enemy:** an `EnemyAbility`, a step in `RunKindsBuilder`, a pool size, a row in `WaveTables`.
 - **Biome:** an asset in `BiomeBuilder` (road, props, sky, dust, music), a `BiomeRule` if it has a
   rule, and its place in `BiomeCatalog`.
-- **Boss:** a `BossProfile` in `BossRoster` with moves from the list, a model step, a name in the HUD.
+- **Boss:** a `BossProfile` in `BossRoster` (attacks per phase, at least two weak points), a model step. A new
+  `BossAttack` also needs its answer in `BossBehaviour` and its hint in `BossHud.Answer`.
 - **Weapon or car:** an item in `LoadoutBuilder`; `LoadoutService` and the Look screen take it from the config.
 - **Sound:** a function in `Tools/make_run_sounds.py`, a `SoundId` at the END of the enum, a line in
   `ConfigBuilder.FillSoundConfig`, a line in `Docs/Audio/CREDITS.md`.

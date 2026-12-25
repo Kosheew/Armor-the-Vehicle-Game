@@ -155,6 +155,16 @@ namespace ArmorRush.Gameplay
             int level = _config.levels[_listIndex % _config.levels.Length];
             bool same = data.level == level;
             data.level = level;
+            if (_config.upgrades.Length > 0)
+            {
+                var steps = _config.upgrades[_listIndex % _config.upgrades.Length].Split('/');
+                data.armorLevel = int.Parse(steps[0]);
+                data.damageLevel = int.Parse(steps[1]);
+                data.fireRateLevel = int.Parse(steps[2]);
+                data.coinBonusLevel = int.Parse(steps[3]);
+                same = false;
+            }
+
             same &= PutOn(_config.weapons, ref data.weapon);
             same &= PutOn(_config.cars, ref data.car);
             same &= PutOn(_config.paints, ref data.paint);

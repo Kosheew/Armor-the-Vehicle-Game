@@ -67,8 +67,9 @@ namespace ArmorRush.Gameplay
         public const float ThrowHealthShare = 0.03f;
         public const float ThrowArmorShare = 0.12f;
 
-        /// <summary>What a barrel shot back takes from the boss.</summary>
-        public const float ReturnShare = 0.05f;
+        /// <summary>What a barrel shot back takes from the boss, before <see cref="BodyDamage"/>.</summary>
+        public const float ReturnShare = 0.1f;
+
         public static readonly int[] VolleyShots = { 3, 4, 5 };
         public const float VolleyGap = 0.3f;
         public const float VolleyFlight = 1.9f;

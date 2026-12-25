@@ -187,7 +187,7 @@ namespace ArmorRush.EditorTools
 
         private static PooledFx BuildLootFx() => FxBuilder.Effect("LootFx", 1.6f, root =>
             FxBuilder.Burst(root, "Coins", FxBuilder.Glow(), Resources.GetBuiltinResource<Mesh>("Cube.fbx"), 26, 1.4f,
-                new Vector2(9f, 19f), new Vector2(0.35f, 0.6f), 2.4f, UIKit.Hex("FFD43A"), UIKit.Hex("FF9F1C")), SoundId.Coin);
+                new Vector2(9f, 19f), new Vector2(0.18f, 0.32f), 2.4f, UIKit.Hex("FFD43A"), UIKit.Hex("FF9F1C")), SoundId.Coin);
 
         private static PooledFx BuildShieldFx() => FxBuilder.Effect("ShieldFx", 1f, root =>
             FxBuilder.Burst(root, "Shards", FxBuilder.Glow(), Resources.GetBuiltinResource<Mesh>("Cube.fbx"), 14, 0.7f,

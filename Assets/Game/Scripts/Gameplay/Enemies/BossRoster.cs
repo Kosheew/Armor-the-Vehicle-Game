@@ -22,7 +22,7 @@ namespace ArmorRush.Gameplay
                 new[] { BossAttack.Summon, BossAttack.Volley },
                 new[] { BossAttack.Volley, BossAttack.Summon }),
             new BossProfile("Boss Iron", "IRON JAW", true, "Walker",
-                new[] { new WeakPoint("LeftArm", -0.4f, 0.3f, -0.05f), new WeakPoint("RightArm", 0.4f, 0.3f, -0.05f) },
+                new[] { new WeakPoint("LeftArm", -0.7f, 0.35f, 0.1f), new WeakPoint("RightArm", 0.7f, 0.35f, 0.1f) },
                 new[] { BossAttack.Charge },
                 new[] { BossAttack.Slam, BossAttack.Charge },
                 new[] { BossAttack.Charge, BossAttack.Charge, BossAttack.Slam })
