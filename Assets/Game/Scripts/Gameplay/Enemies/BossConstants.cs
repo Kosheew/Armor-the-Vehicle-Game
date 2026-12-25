@@ -34,7 +34,7 @@ namespace ArmorRush.Gameplay
         public const float FirstAttackDelay = 0.2f;
 
         /// <summary>The share of damage it takes while still running in: the fight belongs to the fighting distance.</summary>
-        public const float EntryDamageShare = 0.35f;
+        public const float EntryDamageShare = 0.2f;
 
         public const float SlamZoneRadius = 9f;
 
@@ -76,12 +76,12 @@ namespace ArmorRush.Gameplay
         /// <summary>Projectiles stay this close to the middle of the road: a tall phone shows no more of it.</summary>
         public const float ShotReach = 5f;
 
-        public static readonly int[] VolleyShots = { 3, 4, 5 };
-        public const float VolleyGap = 0.22f;
+        public static readonly int[] VolleyShots = { 2, 3, 4 };
+        public const float VolleyGap = 0.5f;
         public const float VolleyFlight = 1.9f;
         public const float VolleySide = 5.5f;
         public const float VolleyHealthShare = 0.008f;
-        public const float VolleyArmorShare = 0.05f;
+        public const float VolleyArmorShare = 0.06f;
 
         /// <summary>The brood guards the boss until it is dead or this time is over.</summary>
         public const int SummonCount = 4;
