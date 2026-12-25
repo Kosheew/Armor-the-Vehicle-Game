@@ -268,7 +268,7 @@ namespace ArmorRush.EditorTools
             {
                 var rect = Node("Damage", root);
                 rect.sizeDelta = new Vector2(220, 90);
-                labels[i] = Label(rect, "-20", 72, Hex("FFD43A"));
+                labels[i] = HudBuilder.Words(rect, "-20", 76f, "ffe45c", 9f);
                 rect.gameObject.SetActive(false);
             }
 

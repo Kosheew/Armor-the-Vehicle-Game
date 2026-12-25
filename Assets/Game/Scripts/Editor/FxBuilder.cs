@@ -15,7 +15,6 @@ namespace ArmorRush.EditorTools
         private const string ConfigPath = "Assets/Game/Resources/Configs/PoolsConfiguration.asset";
         private const string BulletPath = "Assets/Game/Prefabs/Bullet.prefab";
         private const string EnemyPath = "Assets/Game/Prefabs/Enemy.prefab";
-        private const string EnemySettingsPath = "Assets/Game/Configs/Gameplay/Enemy Settings.asset";
 
         public static void Build()
         {
@@ -28,7 +27,9 @@ namespace ArmorRush.EditorTools
             var tracer = Material("FxTracer", UIKit.Hex("FFE070") * 2f);
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
 
-            var hit = HitFx();
+            var ball = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+
+            var hit = HitFx(chunk, ball);
             var death = Effect("DeathFx", 1.1f,
                 root =>
                 {
@@ -39,13 +40,12 @@ namespace ArmorRush.EditorTools
                     Burst(root, "Coins", glow, cube, 3, 0.85f, new Vector2(7f, 10f), new Vector2(0.28f, 0.36f), 2.6f,
                         UIKit.Hex("FFE14A"), UIKit.Hex("FFB300"));
                 });
-            var ball = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
             var muzzle = Effect("MuzzleFx", 0.35f,
                 root =>
                 {
-                    Burst(root, "Core", glow, ball, 1, 0.06f, Vector2.zero, new Vector2(1.2f, 1.6f), 0f,
+                    Burst(root, "Core", glow, ball, 1, 0.05f, Vector2.zero, new Vector2(0.55f, 0.75f), 0f,
                         UIKit.Hex("FFF3B0"), UIKit.Hex("FFD75A"));
-                    Burst(root, "Flash", glow, cube, 9, 0.1f, new Vector2(10f, 26f), new Vector2(0.3f, 0.75f), 0f,
+                    Burst(root, "Flash", glow, cube, 5, 0.08f, new Vector2(10f, 24f), new Vector2(0.14f, 0.34f), 0f,
                         UIKit.Hex("FFF6B0"), UIKit.Hex("FF9A1F"));
                 });
 
@@ -95,17 +95,12 @@ namespace ArmorRush.EditorTools
             return entry;
         }
 
-        // The splash picked in the enemy settings, wrapped so it can go back to a pool.
-        private static PooledFx HitFx()
+        // Small drops: the big flat petals of the old splash hid the enemy and did not read as blood.
+        private static PooledFx HitFx(Material chunk, Mesh drop)
         {
-            var settings = AssetDatabase.LoadAssetAtPath<EnemySettings>(EnemySettingsPath);
-            var source = settings.ParticleHit.gameObject;
-            return Effect("HitFx", 0.9f, root =>
-            {
-                var splash = (GameObject)PrefabUtility.InstantiatePrefab(source, root.scene);
-                splash.transform.SetParent(root.transform, false);
-                splash.transform.localPosition = Vector3.zero;
-            });
+            return Effect("HitFx", 0.45f,
+                root => Burst(root, "Drops", chunk, drop, 7, 0.4f, new Vector2(5f, 11f), new Vector2(0.16f, 0.36f), 2.6f,
+                    UIKit.Hex("D8283C"), UIKit.Hex("8E1526")));
         }
 
         internal static PooledFx Effect(string name, float lifeTime, System.Action<GameObject> fill, SoundId? sound = null)
@@ -200,9 +195,9 @@ namespace ArmorRush.EditorTools
             try
             {
                 var trail = root.TryGetComponent(out TrailRenderer old) ? old : root.AddComponent<TrailRenderer>();
-                trail.time = 0.1f;
+                trail.time = 0.05f;
                 trail.minVertexDistance = 0.2f;
-                trail.widthCurve = AnimationCurve.Linear(0f, 0.75f, 1f, 0f);
+                trail.widthCurve = AnimationCurve.Linear(0f, 0.36f, 1f, 0f);
                 trail.startColor = UIKit.Hex("FFFFF0");
                 trail.endColor = UIKit.Hex("FF8A1F");
                 trail.sharedMaterial = material;

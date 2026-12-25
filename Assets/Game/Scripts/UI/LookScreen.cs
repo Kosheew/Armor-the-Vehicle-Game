@@ -125,7 +125,7 @@ namespace ArmorRush.UI
 
         private void Refresh()
         {
-            coinsText.text = UIText.Number(_progress.Coins);
+            CoinCount.Show(coinsText, _progress.Coins);
 
             var current = _loadout.Current(_kind);
             var items = _loadout.Config.Items(_kind);

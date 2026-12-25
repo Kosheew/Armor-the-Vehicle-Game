@@ -9,9 +9,9 @@ namespace ArmorRush.Gameplay
     public class BodyTint
     {
         private const float FlashSeconds = 0.12f;
-        private const float FlashPower = 3.5f;
+        private const float FlashPower = 2f;
         // A boss is under fire all the time: a full flash would hide its look.
-        private const float SoftFlashPower = 1.5f;
+        private const float SoftFlashPower = 1.35f;
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 

@@ -35,11 +35,11 @@ namespace ArmorRush.EditorTools
                 Perk("explosive_rounds", "Explosive Rounds", PerkStat.SplashChance, 0.25f, 3, 4f, PerkRarity.Rare, 8),
                 Perk("incendiary", "Incendiary", PerkStat.BurnDps, 0.35f, 2, 4f, PerkRarity.Rare, 10),
                 Perk("frost", "Frost", PerkStat.EnemySpeed, 0.88f, 2, 3f, PerkRarity.Rare, 12),
-                Perk("spin_up", "Spin-Up", PerkStat.SpinUp, 0.35f, 2, 6f, PerkRarity.Uncommon, 3, WeaponKind.MachineGun, "rapid_fire"),
-                Perk("ricochet", "Ricochet", PerkStat.Ricochet, 1f, 2, 5f, PerkRarity.Rare, 4, WeaponKind.MachineGun, "pierce"),
-                Perk("point_blank", "Point Blank", PerkStat.PointBlank, 0.4f, 2, 6f, PerkRarity.Uncommon, 1, WeaponKind.Shotgun, "crit"),
+                Perk("spin_up", "Spin-Up", PerkStat.SpinUp, 0.35f, 2, 6f, PerkRarity.Uncommon, 3, WeaponKind.MachineGun, "weapon_machine_gun"),
+                Perk("ricochet", "Ricochet", PerkStat.Ricochet, 1f, 2, 5f, PerkRarity.Rare, 4, WeaponKind.MachineGun, "bolt"),
+                Perk("point_blank", "Point Blank", PerkStat.PointBlank, 0.4f, 2, 6f, PerkRarity.Uncommon, 1, WeaponKind.Shotgun, "weapon_shotgun"),
                 Perk("more_pellets", "More Pellets", PerkStat.ExtraPellets, 2f, 3, 6f, PerkRarity.Uncommon, 1, WeaponKind.Shotgun, "multishot"),
-                Perk("big_blast", "Big Blast", PerkStat.BlastRadius, 1.3f, 2, 6f, PerkRarity.Uncommon, 1, WeaponKind.Rocket, "explosive_rounds"),
+                Perk("big_blast", "Big Blast", PerkStat.BlastRadius, 1.3f, 2, 6f, PerkRarity.Uncommon, 1, WeaponKind.Rocket, "weapon_rocket"),
                 Perk("cluster", "Cluster", PerkStat.Cluster, 4f, 2, 5f, PerkRarity.Rare, 1, WeaponKind.Rocket, "heavy_rounds")
             };
 
@@ -82,7 +82,10 @@ namespace ArmorRush.EditorTools
 
         private static void AddIcon(PerkConfig perk, string id)
         {
-            if (perk.Icon == null) UIKit.Set(perk, "icon", UIKit.Icon("perk_" + id));
+            // The picture of the weapon itself always wins: these perks used to share an icon with a common one.
+            if (id.StartsWith("weapon_")) UIKit.Set(perk, "icon", UIKit.ArtSprite(id));
+            else if (id == "bolt") UIKit.Set(perk, "icon", UIKit.Icon(id));
+            else if (perk.Icon == null) UIKit.Set(perk, "icon", UIKit.Icon("perk_" + id));
         }
 
         // Perks already in the catalog keep their order; missing ones are appended.

@@ -173,7 +173,6 @@ namespace ArmorRush.EditorTools
                     k.At(V(14.5f, 0f, 8f), 22f, m => RoadProps.Billboard(m, "7A4FD0", "FFB52E", "*FFF1B8"));
                     break;
                 default:
-                    k.At(V(0f, 0f, 20f), 0f, m => RoadProps.Gantry(m, 10.4f, "8A8FA0", "2F7D5B", "FFFFFF"));
                     k.At(V(-12.8f, 0f, -4f), 172f, m => RoadProps.Van(m, "F2C230", "4A4E5C", 8.4f));
                     k.At(V(12.2f, 0f, 3f), -30f, m => RoadProps.Wreck(m, "E2574C", "8F2F2B"));
                     k.At(V(8.7f, 0f, 0f), 0f, RoadProps.Cone);
@@ -221,7 +220,6 @@ namespace ArmorRush.EditorTools
                     k.At(V(14.5f, 0f, -8f), 24f, m => RoadProps.Billboard(m, "2FA3A0", "E23D35", "*FFF1B8"));
                     break;
                 default:
-                    k.At(V(0f, 0f, 14f), 0f, m => RoadProps.Gantry(m, 10.4f, "9C6B45", "B5452E", "FFF0CF"));
                     k.At(V(12f, 0f, -4f), 150f, m => RoadProps.Wreck(m, "D98A3D", "7D4A22"));
                     k.At(V(-11.4f, 0f, 2f), 96f, m => RoadProps.Barricade(m, "E23D35"));
                     break;
@@ -260,7 +258,6 @@ namespace ArmorRush.EditorTools
                     Both(k, 10.9f, 14f, m => RoadProps.Lamp(m, "5A6A88", "*BFF4FF"));
                     break;
                 default:
-                    k.At(V(0f, 0f, 16f), 0f, m => RoadProps.Gantry(m, 10.8f, "6A7D99", "2F6FC0", "FFFFFF"));
                     k.At(V(-12.4f, 0f, -4f), 70f, m => RoadProps.Barricade(m, "3F8FE0"));
                     k.At(V(12.6f, 0f, 3f), 200f, m => RoadProps.Wreck(m, "5C7FE0", "33488A"));
                     break;
@@ -339,7 +336,6 @@ namespace ArmorRush.EditorTools
                     Both(k, 10.6f, 14f, m => RoadProps.Lamp(m, "54404A", "*FF7A1F"));
                     break;
                 default:
-                    k.At(V(0f, 0f, 16f), 0f, m => RoadProps.Gantry(m, 10.4f, "54404A", "A8352E", "FFE07A"));
                     k.At(V(11.8f, 0f, 2f), 205f, m => RoadProps.Wreck(m, "5A4048", "2A2228", true));
                     break;
             }

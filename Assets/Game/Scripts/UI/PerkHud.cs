@@ -13,6 +13,7 @@ namespace ArmorRush.UI
     public class PerkHud : MonoBehaviour
     {
         private const float ToastTime = 1.6f;
+        private const float FlyTime = 0.4f;
         private const float ToastPop = 0.2f;
         private const float TwoCardStep = 539f;
         private const float ThreeCardStep = 384f;
@@ -44,6 +45,11 @@ namespace ArmorRush.UI
         private PerkConfig[] _slotPerks;
         private ITargetHandler _car;
         private Camera _camera;
+        private readonly PerkConfig[] _offered = new PerkConfig[PerkGateConstants.MaxGates];
+        private Vector3[] _slotHome;
+        private Vector3 _flyFrom;
+        private int _flySlot = -1;
+        private float _fly;
         private float _toast = ToastTime;
 
         /// <summary>Where the tutorial finger points.</summary>
@@ -56,6 +62,7 @@ namespace ArmorRush.UI
             _perks = perks;
             _gates = gates;
             _slotPerks = new PerkConfig[slotFrames.Length];
+            _slotHome = new Vector3[slotFrames.Length];
 
             perks.Picked += OnPicked;
             gates.Skipped += OnSkipped;
@@ -68,6 +75,7 @@ namespace ArmorRush.UI
             {
                 slotFrames[i].sprite = emptySlot;
                 slotIcons[i].enabled = false;
+                _slotHome[i] = slotIcons[i].transform.localPosition;
                 slotStacks[i].text = "";
             }
         }
@@ -115,6 +123,45 @@ namespace ArmorRush.UI
             slotIcons[slot].enabled = perk.Icon != null;
             slotIcons[slot].sprite = perk.Icon;
             slotStacks[slot].text = stacks >= perk.MaxStacks ? "MAX" : stacks > 1 ? $"x{stacks}" : "";
+            FlyFromGate(perk, slot);
+        }
+
+        // The perk the player shot leaves its gate for the row. One given by an event had no gate and just stands there.
+        private void FlyFromGate(PerkConfig perk, int slot)
+        {
+            LandIcon();
+            int card = System.Array.IndexOf(_offered, perk);
+            if (card < 0) return;
+
+            _flyFrom = cards[card].Panel.position;
+            _flySlot = slot;
+            _fly = 0f;
+        }
+
+        private void LandIcon()
+        {
+            if (_flySlot < 0) return;
+
+            slotIcons[_flySlot].transform.localPosition = _slotHome[_flySlot];
+            slotIcons[_flySlot].transform.localScale = Vector3.one;
+            _flySlot = -1;
+        }
+
+        private void MoveIcon()
+        {
+            if (_flySlot < 0) return;
+
+            _fly += Time.unscaledDeltaTime / FlyTime;
+            if (_fly >= 1f)
+            {
+                LandIcon();
+                return;
+            }
+
+            var icon = slotIcons[_flySlot].transform;
+            float t = _fly * _fly * (3f - 2f * _fly);
+            icon.localPosition = Vector3.Lerp(icon.parent.InverseTransformPoint(_flyFrom), _slotHome[_flySlot], t);
+            icon.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, t);
         }
 
         private void ShowGates()
@@ -128,6 +175,7 @@ namespace ArmorRush.UI
                 if (!on) continue;
 
                 var gate = _gates.GateAt(i);
+                _offered[i] = gate.Perk;
                 cards[i].Place((i - (count - 1) * 0.5f) * step, count > 2 ? ThreeCardScale : 1f);
                 cards[i].Show(gate.Perk, Tints[i], gate.Hits, gate.MaxHits);
             }
@@ -179,6 +227,7 @@ namespace ArmorRush.UI
             bool canReroll = _gates.CanReroll;
             if (rerollButton.gameObject.activeSelf != canReroll) rerollButton.gameObject.SetActive(canReroll);
 
+            MoveIcon();
             if (_toast >= ToastTime) return;
 
             _toast += Time.unscaledDeltaTime;

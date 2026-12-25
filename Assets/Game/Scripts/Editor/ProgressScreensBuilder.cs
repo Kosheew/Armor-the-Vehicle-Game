@@ -28,7 +28,7 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "ruleText", s.Text("1 free spin every day", 900f));
             UIKit.Set(view, "spinButton", s.Button("button SPIN FREE"));
             UIKit.Set(view, "againButton", s.Button("button SPIN AGAIN"));
-            UIKit.Set(view, "leftText", MetaKit.Room(s.Text("button SPIN AGAIN > 3 left today"), 300f));
+            UIKit.Set(view, "leftText", MetaKit.Room(MetaKit.Large(s.Text("button SPIN AGAIN > 3 left today"), 42f), 360f));
             UIKit.Set(view, "nextText", s.Text("Next free spin in 08:12:40"));
             return view;
         }
@@ -98,8 +98,9 @@ namespace ArmorRush.EditorTools
             s.Rect("art rays").gameObject.AddComponent<UISpin>();
 
             UIKit.Set(view, "title", s.Text("header > WEEKLY LEAGUE", 900f));
-            UIKit.Set(view, "endsText", MetaKit.Room(s.Text("tag ENDS IN 2d 14h > ENDS IN 2d 14h"), 360f));
-            UIKit.Set(view, "nextText", s.Text("promotion line > Top 10 move to Gold League", 560f));
+            UIKit.Set(view, "endsText", MetaKit.Room(MetaKit.Large(s.Text("tag ENDS IN 2d 14h > ENDS IN 2d 14h"), 42f), 364f));
+            MetaKit.Large(s.Text("promotion line > Top 10 move to Gold League"), 44f);
+            UIKit.Set(view, "nextText", s.Text("promotion line > Top 10 move to Gold League", 780f));
             UIKit.Set(view, "podium", new Object[]
             {
                 Podium(s, "podium 1", "art avatar3", "Max_UA"),
@@ -163,8 +164,8 @@ namespace ArmorRush.EditorTools
 
             UIKit.Set(view, "tierText", s.Text("TIER 5", 420f));
             UIKit.Set(view, "bar", s.Bar("progress > plate shape", "progress > plate shape#1"));
-            UIKit.Set(view, "barText", MetaKit.Room(s.Text("progress > 70 / 200"), 320f));
-            UIKit.Set(view, "daysText", MetaKit.Room(s.Text("tag 18 DAYS LEFT > 18 DAYS LEFT"), 440f));
+            UIKit.Set(view, "barText", MetaKit.Room(MetaKit.Large(s.Text("progress > 70 / 200"), 44f), 340f));
+            UIKit.Set(view, "daysText", MetaKit.Room(MetaKit.Large(s.Text("tag 18 DAYS LEFT > 18 DAYS LEFT"), 46f), 440f));
             UIKit.Set(view, "buyButton", s.Button("button $ 5.99"));
             UIKit.Set(view, "buyText", MetaKit.Room(s.Text("button $ 5.99 > $ 5.99"), 250f));
 
@@ -172,6 +173,7 @@ namespace ArmorRush.EditorTools
             var wheel = FigmaScreen.Build("wheel", panel, node => node.name == "button SPIN AGAIN" ? UIKit.Pin.Bottom : (UIKit.Pin?)null);
             var video = wheel.Rect("button SPIN AGAIN");
             MetaKit.Place(video, 264f, 2290f);
+            MetaKit.Large(MetaKit.Room(wheel.Text("button SPIN AGAIN > 3 left today"), 400f), 42f).enableAutoSizing = false;
             wheel.Text("button SPIN AGAIN > 3 left today").text = "watch a video";
             UIKit.Set(view, "adText", MetaKit.Room(wheel.Text("button SPIN AGAIN > SPIN AGAIN"), 400f));
             UIKit.Set(view, "adButton", FigmaScreen.Button(video));

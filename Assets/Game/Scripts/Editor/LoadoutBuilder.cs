@@ -133,8 +133,8 @@ namespace ArmorRush.EditorTools
         /// <summary>Pellets and rockets: the bullet with another body and trail.</summary>
         public static void AddShots()
         {
-            RunContentBuilder.AddPool(PoolKeys.Pellet, 40, Shot("Pellet", null, 0.3f, 0.6f, 0.07f));
-            RunContentBuilder.AddPool(PoolKeys.Rocket, 8, Shot("Rocket", LoadoutModels.Build("RocketShell"), 1f, 2.2f, 0.28f));
+            RunContentBuilder.AddPool(PoolKeys.Pellet, 40, Shot("Pellet", null, 0.3f, 0.35f, 0.018f));
+            RunContentBuilder.AddPool(PoolKeys.Rocket, 8, Shot("Rocket", LoadoutModels.Build("RocketShell"), 1f, 1.3f, 0.12f));
         }
 
         private static Bullet Shot(string name, Mesh body, float scale, float trailWidth, float trailTime)

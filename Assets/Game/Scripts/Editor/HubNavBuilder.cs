@@ -55,6 +55,8 @@ namespace ArmorRush.EditorTools
             UIKit.Set(nav, "bossRush", Entry(bossRush, "art calendar", "DAILY"));
             UIKit.Set(nav, "oddsButton", FigmaScreen.Button(info));
 
+            MetaKit.Tile(s.Rect("entry NO ADS > art noAds"), 146f);
+
             BuildChest(s, nav);
             BuildPlay(s, menu);
             BuildBar(s, nav);
@@ -63,7 +65,7 @@ namespace ArmorRush.EditorTools
 
         private static HubButton Entry(RectTransform rect, string art, string label)
         {
-            var text = MetaKit.Room(rect.Find(label).GetComponent<TMP_Text>(), 200f);
+            var text = MetaKit.Room(MetaKit.Large(rect.Find(label).GetComponent<TMP_Text>(), 38f), 206f);
             var badge = rect.Find("badge");
             var icon = rect.Find(art).GetComponent<Image>();
             var entry = Make(rect, text, icon, 64f);
@@ -99,7 +101,7 @@ namespace ArmorRush.EditorTools
             Slide(chest, new Vector2(0f, -1100f), 0.04f);
             UIKit.Set(nav, "chestButton", s.Button("win chest"));
             UIKit.Set(nav, "chestBar", s.Bar("win chest > progress > plate shape", "win chest > progress > plate shape#1"));
-            UIKit.Set(nav, "chestText", MetaKit.Room(s.Text("win chest > progress > 3 / 5"), 420f));
+            UIKit.Set(nav, "chestText", MetaKit.Room(MetaKit.Large(s.Text("win chest > progress > 3 / 5"), 44f), 440f));
 
             var pulse = s.Rect("win chest > art chestGold").gameObject.AddComponent<UIPulse>();
             UIKit.Set(pulse, "amount", 0.08f);
@@ -115,7 +117,7 @@ namespace ArmorRush.EditorTools
             var play = s.Rect("play");
             Slide(play, new Vector2(0f, -900f), 0.08f);
             play.gameObject.AddComponent<UIPulse>();
-            UIKit.Set(menu, "levelText", s.Text("play > LEVEL 12", 463f));
+            UIKit.Set(menu, "levelText", s.Text("play > LEVEL 12", 400f));
 
             var tag = s.Rect("play > tag HARD");
             var badge = tag.gameObject.AddComponent<DifficultyBadge>();

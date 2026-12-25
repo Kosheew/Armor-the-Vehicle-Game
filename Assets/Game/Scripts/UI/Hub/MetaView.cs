@@ -34,7 +34,7 @@ namespace ArmorRush.UI
         public void Refresh()
         {
             if (HoldsBack) return;
-            if (coinsText != null) coinsText.text = UIText.Number(_progress.Coins);
+            if (coinsText != null) CoinCount.Show(coinsText, _progress.Coins);
             OnRefresh();
         }
 

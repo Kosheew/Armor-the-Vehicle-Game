@@ -195,13 +195,13 @@ namespace ArmorRush.EditorTools
             // Below the HUD canvas: a popup that opens on the same kill covers it.
             var canvas = ArmorRushBuilder.CreateCanvas(StreakRoot, -1);
             Object.DestroyImmediate(canvas.GetComponent<GraphicRaycaster>());
-            // Between the HUD and the perk gates.
-            var panel = UIKit.At("Streak", canvas.transform, UIKit.Pin.Top, 0f, 640f, 1100f, 170f);
+            // On the empty roadside right of the car: over the road it covered the gates, the numbers and the zombies.
+            var panel = UIKit.At("Streak", canvas.transform, UIKit.Pin.Middle, 775f, 1560f, 384f, 250f);
             panel.pivot = new Vector2(0.5f, 0.5f);
             var group = panel.gameObject.AddComponent<CanvasGroup>();
             group.interactable = group.blocksRaycasts = false;
 
-            var title = UIKit.Label(UIKit.Box("Title", panel, 0f, 0f, 1100f, 170f), "RAMPAGE! x10", 105f, Color.white);
+            var title = UIKit.Label(UIKit.Box("Title", panel, 32f, 0f, 320f, 250f), "RAMPAGE!", 60f, Color.white);
 
             var view = canvas.AddComponent<StreakView>();
             UIKit.Set(view, "panel", panel);

@@ -9,7 +9,7 @@ namespace ArmorRush.UI
     /// <summary>The road map. One page is one chapter; passed levels can be played again for missing stars.</summary>
     public class RoadMapScreen : MetaView
     {
-        private const float NodeHeight = 1150f;
+        private const float NodeHeight = 620f;
 
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text progressText;

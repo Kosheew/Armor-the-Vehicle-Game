@@ -26,7 +26,7 @@ namespace ArmorRush.UI
         private const float AimIdleSeconds = 4f;
         private const float AimGiveUpSeconds = 25f;
         private const float AimDragDistance = 120f;
-        private const float CaptionRise = 0.1f;
+        private const float CaptionRise = 0.06f;
 
         [SerializeField] private HintFinger finger;
         [SerializeField] private TMP_Text caption;

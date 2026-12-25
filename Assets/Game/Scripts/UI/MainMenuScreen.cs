@@ -31,7 +31,7 @@ namespace ArmorRush.UI
 
         public void Refresh()
         {
-            coinsText.text = UIText.Number(_progress.Coins);
+            CoinCount.Show(coinsText, _progress.Coins);
             levelText.text = $"LEVEL {_progress.Level}";
             difficulty.Show(ProgressService.GetDifficulty(_progress.Level));
         }

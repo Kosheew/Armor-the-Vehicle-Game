@@ -25,8 +25,9 @@ namespace ArmorRush.EditorTools
             ZombieBuilder.Build();
             var shield = ShieldMesh().Save($"{ModelFolder}/Shield.asset");
             var barrel = BarrelMesh().Save($"{ModelFolder}/ThrownBarrel.asset");
+            var target = TargetMesh().Save($"{ModelFolder}/WeakSpot.asset");
             var props = KitPalette.Save();
-            BuildParts(shield, props);
+            BuildParts(shield, target, props);
             RunContentBuilder.AddPool(PoolKeys.ThrownBarrel, 2, BuildBarrel(barrel, props));
             RunContentBuilder.AddPool(PoolKeys.ShieldFx, 3, BuildShieldFx());
         }
@@ -52,7 +53,7 @@ namespace ArmorRush.EditorTools
             EnemyBehavior behavior, int maxAlive, float size) =>
             ExplosiveKindsBuilder.Kind(kinds, name, health, speed, damage, 999, 0f, behavior, maxAlive, 0, size);
 
-        private static void BuildParts(Mesh shieldMesh, Material props)
+        private static void BuildParts(Mesh shieldMesh, Mesh targetMesh, Material props)
         {
             var root = PrefabUtility.LoadPrefabContents(EnemyPath);
             try
@@ -68,15 +69,17 @@ namespace ArmorRush.EditorTools
                 column.isTrigger = true;
                 column.radius = 1.3f;
                 column.height = 14f;
-                var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                glow.name = "Glow";
-                Object.DestroyImmediate(glow.GetComponent<Collider>());
-                glow.transform.SetParent(spot.transform, false);
-                Dress(glow.GetComponent<MeshRenderer>(), FxBuilder.Material("FxWeakSpot", UIKit.Hex("FFD23A") * 1.6f));
+                // Unlit and in the colours of the kit, so it reads the same in the dark tunnel.
+                var paint = FxBuilder.Material("FxWeakSpot", Color.white * 1.25f);
+                paint.SetTexture("_BaseMap", props.GetTexture("_BaseMap"));
+                var target = new GameObject("Target", typeof(MeshFilter), typeof(MeshRenderer));
+                target.GetComponent<MeshFilter>().sharedMesh = targetMesh;
+                target.transform.SetParent(spot.transform, false);
+                Dress(target.GetComponent<MeshRenderer>(), paint);
                 var weak = spot.GetComponent<WeakSpot>();
                 UIKit.Set(weak, "owner", enemy);
                 UIKit.Set(weak, "model", model);
-                UIKit.Set(weak, "glow", glow.transform);
+                UIKit.Set(weak, "target", target.transform);
                 UIKit.Set(enemy, "weakSpot", weak);
                 UIKit.Set(enemy, "shape", root.GetComponent<CapsuleCollider>());
 
@@ -120,6 +123,19 @@ namespace ArmorRush.EditorTools
             .Box(new Vector3(-0.98f, 1.75f, 0.03f), new Vector3(0.16f, 2.8f, 0.24f), "B9C2CF")
             .Box(new Vector3(0.98f, 1.75f, 0.03f), new Vector3(0.16f, 2.8f, 0.24f), "B9C2CF")
             .Box(new Vector3(0f, 0.42f, 0.03f), new Vector3(2.1f, 0.16f, 0.24f), "B9C2CF");
+
+        // A shooting target one unit wide with four sight marks. It lies face up and is stood up to look back along z.
+        private static KitMesh TargetMesh() => new KitMesh().At(Vector3.zero, new Vector3(-90f, 0f, 0f), k =>
+        {
+            k.Disc(0f, 0f, 0.5f, "1A1D2E", 20, 0f).Disc(0f, 0f, 0.46f, "E8202A", 20, 0.01f)
+                .Disc(0f, 0f, 0.33f, "FFFFFF", 20, 0.02f).Disc(0f, 0f, 0.2f, "E8202A", 20, 0.03f)
+                .Disc(0f, 0f, 0.08f, "FFFFFF", 12, 0.04f);
+            for (int i = 0; i < 4; i++)
+            {
+                var side = Quaternion.Euler(0f, i * 90f, 0f) * Vector3.forward * 0.55f;
+                k.Flat(side.x, side.z, 0.1f, 0.3f, "1A1D2E", i * 90f, 0.05f).Flat(side.x, side.z, 0.05f, 0.24f, "FFFFFF", i * 90f, 0.06f);
+            }
+        });
 
         private static KitMesh BarrelMesh() => new KitMesh()
             .At(new Vector3(0f, -1.3f, 0f), 0f, k => RoadProps.Barrel(k, "D9382E", "*FFB52E"), 2f);

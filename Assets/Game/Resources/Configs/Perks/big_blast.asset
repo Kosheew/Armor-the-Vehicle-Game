@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: big_blast
   displayName: Big Blast
-  icon: {fileID: 21300000, guid: 527ceafabfa524e39855500b261a6650, type: 3}
+  icon: {fileID: 21300000, guid: cd15b5c457d76410096971aca223b2aa, type: 3}
   rarity: 1
   weight: 6
   maxStacks: 2

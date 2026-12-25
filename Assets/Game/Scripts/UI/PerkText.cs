@@ -14,7 +14,7 @@ namespace ArmorRush.UI
                 case PerkStat.Damage: return $"+{Percent(value - 1f)}% damage";
                 case PerkStat.CarHealth: return $"+{Percent(value - 1f)}% armor";
                 case PerkStat.EnemySpeed: return $"Zombies {Percent(1f - value)}% slower";
-                case PerkStat.RegenPerSecond: return $"+{Percent(value)}% HP per sec";
+                case PerkStat.RegenPerSecond: return $"+{Percent(value)}% HP/sec";
                 case PerkStat.CritChance: return $"+{Percent(value)}% crit";
                 case PerkStat.SplashChance: return $"+{Percent(value)}% blast";
                 case PerkStat.BurnDps: return $"+{Percent(value)}% burn";

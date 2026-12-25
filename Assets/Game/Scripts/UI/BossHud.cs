@@ -18,6 +18,7 @@ namespace ArmorRush.UI
         private const float GhostSpeed = 0.35f;
         private const float BannerTime = 1.6f;
         private const float BannerPop = 0.2f;
+        private const float BannerSize = 0.75f;
         private const float EdgeAlpha = 0.4f;
 
         [SerializeField] private RectTransform barRoot;
@@ -165,7 +166,7 @@ namespace ArmorRush.UI
             {
                 _banner += dt;
                 float pop = Mathf.Clamp01(_banner / BannerPop);
-                bannerRoot.transform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, pop);
+                bannerRoot.transform.localScale = Vector3.one * Mathf.Lerp(1.15f, BannerSize, pop);
                 bannerRoot.alpha = Mathf.Clamp01((BannerTime - _banner) / 0.4f);
                 if (_banner >= BannerTime) bannerRoot.gameObject.SetActive(false);
             }

@@ -14,6 +14,9 @@ namespace ArmorRush.Gameplay
         private const float ShrinkFrom = 0.5f;
         private const float Gravity = 46f;
         private const float RestHeight = 0.45f;
+        private const float Bounce = 0.32f;
+        private const float BounceFrom = 6f;
+        private const float Friction = 9f;
 
         [SerializeField] private MeshFilter body;
 
@@ -65,10 +68,13 @@ namespace ArmorRush.Gameplay
             position += _velocity * deltaTime;
             if (position.y <= _floor && _velocity.y < 0f)
             {
-                // On the ground it lies still and leaves with the road.
+                // One low bounce, then it rolls to a stop and leaves with the road.
                 position.y = _floor;
-                _velocity = Vector3.back * _settings.SpeedGround;
-                _spin = 0f;
+                _velocity.y = _velocity.y < -BounceFrom ? -_velocity.y * Bounce : 0f;
+                float stop = 1f - Mathf.Exp(-Friction * deltaTime);
+                _velocity.x = Mathf.Lerp(_velocity.x, 0f, stop);
+                _velocity.z = Mathf.Lerp(_velocity.z, -_settings.SpeedGround, stop);
+                _spin = Mathf.Lerp(_spin, 0f, stop);
             }
 
             transform.position = position;

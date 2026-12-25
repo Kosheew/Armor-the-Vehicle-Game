@@ -50,7 +50,13 @@ namespace ArmorRush.EditorTools
         public static void Build()
         {
             Directory.CreateDirectory(Folder);
-            var material = ModelBuilder.LitMaterial(MaterialPath, ModelBuilder.ImportPalette(WritePalette()));
+            var palette = ModelBuilder.ImportPalette(WritePalette());
+            var material = ModelBuilder.LitMaterial(MaterialPath, palette);
+            // A little light of their own: in the tunnel and the burning city they would melt into the road.
+            material.SetTexture("_EmissionMap", palette);
+            material.SetColor("_EmissionColor", Color.white * 0.4f);
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // URP drops _EMISSION without an emissive flag
 
             var root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try

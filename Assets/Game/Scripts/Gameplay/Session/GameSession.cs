@@ -20,6 +20,7 @@ namespace ArmorRush.Gameplay
     public class GameSession : IUpdatable
     {
         private const float DeathDelay = 1.2f;
+        private const float BossFallDelay = 1.1f;
         private const float ReviveClearRadius = 35f;
         private const float ReviveHealth = 0.5f;
 
@@ -41,6 +42,7 @@ namespace ArmorRush.Gameplay
         private readonly RunEventsService _events;
 
         private float _deathTimer;
+        private float _winTimer;
         private bool _rewardPaid;
         private bool _rewardDoubled;
         private bool _slammed;
@@ -138,7 +140,8 @@ namespace ArmorRush.Gameplay
 
         public void Pause()
         {
-            if (State != GameState.Playing || !_car.TargetAlive) return;
+            // A won run only waits for the boss to fall.
+            if (State != GameState.Playing || !_car.TargetAlive || _rewardPaid) return;
 
             Time.timeScale = 0f;
             SetState(GameState.Paused);
@@ -222,6 +225,7 @@ namespace ArmorRush.Gameplay
         public void Abandon()
         {
             if (State != GameState.Playing && State != GameState.Paused && State != GameState.OutOfArmor) return;
+            if (_rewardPaid) return;
 
             // A lost run was already reported as failed.
             if (State != GameState.OutOfArmor) Track("level_abandon");
@@ -231,6 +235,13 @@ namespace ArmorRush.Gameplay
         public void UpdateObject()
         {
             if (State != GameState.Playing) return;
+
+            if (_rewardPaid)
+            {
+                _winTimer -= Time.deltaTime;
+                if (_winTimer <= 0f) ShowWin();
+                return;
+            }
 
             if (_car.TargetAlive)
             {
@@ -254,16 +265,23 @@ namespace ArmorRush.Gameplay
             SetState(GameState.OutOfArmor);
         }
 
+        // Paid at once, so nothing that happens before the win screen can lose the reward.
         private void Win()
         {
-            if (State != GameState.Playing || !_car.TargetAlive) return;
+            if (State != GameState.Playing || !_car.TargetAlive || _rewardPaid) return;
 
             _car.Invulnerable = true;
-            _enemies.StopAll();
+            _timer.Stop();
             PayReward(true);
             Track("level_complete");
             if (Level == 1) _ftue.Complete(FtueStep.Run1Win, Level);
             else if (Level == 3) _ftue.Complete(FtueStep.Run3Win, Level);
+            _winTimer = _boss.IsBossLevel ? BossFallDelay : 0f;
+        }
+
+        private void ShowWin()
+        {
+            _enemies.StopAll();
             _sound.Duck(0.15f, 3f);
             _sound.Play(SoundId.Win);
             _vibration.Play(VibrationId.Triumph);

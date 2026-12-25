@@ -161,6 +161,7 @@ namespace ArmorRush.Gameplay
         public override void Killed()
         {
             CancelSlam(false);
+            _pools.Spawn<PooledFx>(PoolKeys.BlastFx, transform.position + Vector3.up * (2f * Owner.Size), Quaternion.identity);
             Track("boss_killed", ("time_to_kill", Mathf.RoundToInt(_age)));
             _boss.ReportDefeat();
         }

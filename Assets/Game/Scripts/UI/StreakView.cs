@@ -5,14 +5,14 @@ using Zenject;
 
 namespace ArmorRush.UI
 {
-    /// <summary>"RAMPAGE! x10" that slams in when a kill streak reaches a milestone, on its own canvas.</summary>
+    /// <summary>"RAMPAGE! x10" that slams in beside the car when a kill streak reaches a milestone, on its own canvas.</summary>
     public class StreakView : MonoBehaviour
     {
         private const float SlamSeconds = 0.14f;
         private const float SettleSeconds = 0.18f;
         private const float HoldUntil = 1f;
         private const float LifeTime = 1.25f;
-        private const float StartScale = 2f;
+        private const float StartScale = 1.35f;
 
         private static readonly string[] Ranks = { "NICE!", "RAMPAGE!", "UNSTOPPABLE!", "CARNAGE!", "LEGEND!" };
 
@@ -45,7 +45,7 @@ namespace ArmorRush.UI
 
         private void Show(int rank, int kills)
         {
-            title.SetText($"{Ranks[rank]} x{kills}");
+            title.SetText($"{Ranks[rank]}\n<size=200%>x{kills}</size>");
             title.color = Colors[rank];
             panel.localRotation = Quaternion.Euler(0f, 0f, rank % 2 == 0 ? -4f : 4f);
             _age = 0f;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: point_blank
   displayName: Point Blank
-  icon: {fileID: 21300000, guid: b3ba2e8c1b9ca4bb592be23762723242, type: 3}
+  icon: {fileID: 21300000, guid: 6e546d5377cf743bab567fc172e83443, type: 3}
   rarity: 1
   weight: 6
   maxStacks: 2

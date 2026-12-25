@@ -85,6 +85,28 @@ namespace ArmorRush.EditorTools
             return label;
         }
 
+        /// <summary>The same words larger than in the frame: small captions could not be read on a phone.</summary>
+        public static TMP_Text Large(TMP_Text label, float size)
+        {
+            label.fontSize = size;
+            return label;
+        }
+
+        /// <summary>A light plate behind a dark icon that would be lost on a coloured background.</summary>
+        public static void Tile(RectTransform icon, float size)
+        {
+            var tile = UIKit.Node("tile", icon.parent);
+            tile.SetSiblingIndex(icon.GetSiblingIndex());
+            tile.anchorMin = tile.anchorMax = icon.anchorMin;
+            tile.sizeDelta = new Vector2(size, size);
+            tile.anchoredPosition = icon.anchoredPosition;
+            UIKit.Picture(tile, FigmaScreen.Skin("shop_plate_shape_2"));
+            icon.sizeDelta = new Vector2(size * 0.84f, size * 0.84f);
+        }
+
+        /// <summary>Moves a part up by this many units of the frame.</summary>
+        public static void Raise(RectTransform rect, float up) => rect.anchoredPosition += new Vector2(0f, up);
+
         /// <summary>Puts the top left corner of a part at this place of the frame; its parent has to fill the screen.</summary>
         public static void Place(RectTransform rect, float x, float y)
         {

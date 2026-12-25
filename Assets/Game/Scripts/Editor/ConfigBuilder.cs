@@ -120,14 +120,16 @@ namespace ArmorRush.EditorTools
                 AssetDatabase.CreateAsset(config, path);
             }
 
+            // Levelled by the loudest 50 ms of every clip: shots stay under blasts and hits on the car, the music
+            // of all places plays at one loudness (about -24 dB RMS), the engine hums under it.
             var wanted = new[]
             {
                 Entry(SoundId.Click, "click", SoundType.Ui, 0.7f, 0.04f, 0.03f, 90),
-                Entry(SoundId.Shot, "shot", SoundType.Sfx, 0.22f, 0.07f, 0.07f, 200),
-                Entry(SoundId.Hit, "hit", SoundType.Sfx, 0.3f, 0.06f, 0.14f, 180),
-                Entry(SoundId.Kill, "kill", SoundType.Sfx, 0.6f, 0.07f, 0.12f, 140),
-                Entry(SoundId.CarHit, "car_hit", SoundType.Sfx, 0.85f, 0.12f, 0.08f, 60),
-                Entry(SoundId.Explosion, "explosion", SoundType.Sfx, 0.95f, 0.3f, 0f, 20),
+                Entry(SoundId.Shot, "shot", SoundType.Sfx, 0.2f, 0.07f, 0.07f, 200),
+                Entry(SoundId.Hit, "hit", SoundType.Sfx, 0.3f, 0.07f, 0.14f, 180),
+                Entry(SoundId.Kill, "kill", SoundType.Sfx, 0.48f, 0.09f, 0.12f, 140),
+                Entry(SoundId.CarHit, "car_hit", SoundType.Sfx, 0.6f, 0.12f, 0.08f, 60),
+                Entry(SoundId.Explosion, "explosion", SoundType.Sfx, 0.7f, 0.3f, 0f, 20),
                 Entry(SoundId.Win, "win", SoundType.Ui, 0.85f, 0.5f, 0f, 10),
                 Entry(SoundId.Lose, "lose", SoundType.Ui, 0.8f, 0.5f, 0f, 10),
                 Entry(SoundId.Coin, "coin", SoundType.Ui, 0.5f, 0.07f, 0.02f, 100),
@@ -135,29 +137,29 @@ namespace ArmorRush.EditorTools
                 Entry(SoundId.Upgrade, "upgrade", SoundType.Ui, 0.85f, 0.08f, 0.02f, 40),
                 Entry(SoundId.NewPart, "new_part", SoundType.Ui, 0.9f, 0.2f, 0f, 30),
                 Entry(SoundId.Denied, "denied", SoundType.Ui, 0.6f, 0.1f, 0f, 90),
-                Entry(SoundId.Whoosh, "whoosh", SoundType.Ui, 0.55f, 0.1f, 0.04f, 90),
-                Entry(SoundId.EngineStart, "engine_start", SoundType.Sfx, 0.7f, 0.5f, 0f, 30),
-                Entry(SoundId.DoorClose, "door_close", SoundType.Ui, 0.8f, 0.2f, 0f, 30),
+                Entry(SoundId.Whoosh, "whoosh", SoundType.Ui, 0.45f, 0.1f, 0.04f, 90),
+                Entry(SoundId.EngineStart, "engine_start", SoundType.Sfx, 0.45f, 0.5f, 0f, 30),
+                Entry(SoundId.DoorClose, "door_close", SoundType.Ui, 0.55f, 0.2f, 0f, 30),
                 Entry(SoundId.DoorOpen, "door_open", SoundType.Ui, 0.55f, 0.2f, 0f, 40),
-                Entry(SoundId.EngineLoop, "engine_loop", SoundType.Ambience, 0.22f, 0f, 0f, 0),
-                Entry(SoundId.MenuMusic, "menu_music", SoundType.Music, 0.4f, 0f, 0f, 0),
-                Entry(SoundId.GameMusic, "music", SoundType.Music, 0.32f, 0f, 0f, 0),
-                Entry(SoundId.ShotgunShot, "shotgun_shot", SoundType.Sfx, 0.5f, 0.1f, 0.05f, 190),
-                Entry(SoundId.RocketShot, "rocket_shot", SoundType.Sfx, 0.5f, 0.1f, 0.05f, 190),
-                Entry(SoundId.Blast, "blast", SoundType.Sfx, 0.65f, 0.12f, 0.08f, 100),
+                Entry(SoundId.EngineLoop, "engine_loop", SoundType.Ambience, 0.13f, 0f, 0f, 0),
+                Entry(SoundId.MenuMusic, "menu_music", SoundType.Music, 0.75f, 0f, 0f, 0),
+                Entry(SoundId.GameMusic, "music", SoundType.Music, 0.34f, 0f, 0f, 0),
+                Entry(SoundId.ShotgunShot, "shotgun_shot", SoundType.Sfx, 0.28f, 0.1f, 0.05f, 190),
+                Entry(SoundId.RocketShot, "rocket_shot", SoundType.Sfx, 0.32f, 0.1f, 0.05f, 190),
+                Entry(SoundId.Blast, "blast", SoundType.Sfx, 0.42f, 0.14f, 0.08f, 100),
                 Entry(SoundId.ShieldHit, "shield_hit", SoundType.Sfx, 0.3f, 0.08f, 0.1f, 180),
-                Entry(SoundId.ShieldBreak, "shield_break", SoundType.Sfx, 0.6f, 0.1f, 0.05f, 110),
-                Entry(SoundId.Scream, "scream", SoundType.Sfx, 0.4f, 3f, 0.06f, 120),
+                Entry(SoundId.ShieldBreak, "shield_break", SoundType.Sfx, 0.4f, 0.1f, 0.05f, 110),
+                Entry(SoundId.Scream, "scream", SoundType.Sfx, 0.3f, 3f, 0.06f, 120),
                 Entry(SoundId.Spit, "spit", SoundType.Sfx, 0.5f, 0.1f, 0.1f, 130),
-                Entry(SoundId.SwarmBurst, "swarm_burst", SoundType.Sfx, 0.65f, 0.15f, 0.06f, 110),
-                Entry(SoundId.BossRoar, "boss_roar", SoundType.Sfx, 0.95f, 1f, 0f, 15),
+                Entry(SoundId.SwarmBurst, "swarm_burst", SoundType.Sfx, 0.45f, 0.15f, 0.06f, 110),
+                Entry(SoundId.BossRoar, "boss_roar", SoundType.Sfx, 0.7f, 1f, 0f, 15),
                 Entry(SoundId.BossWindUp, "boss_windup", SoundType.Sfx, 0.55f, 0.3f, 0f, 25),
-                Entry(SoundId.BossStagger, "boss_stagger", SoundType.Sfx, 0.8f, 0.3f, 0f, 25),
-                Entry(SoundId.DesertMusic, "music_desert", SoundType.Music, 0.32f, 0f, 0f, 0),
-                Entry(SoundId.SnowMusic, "music_snow", SoundType.Music, 0.34f, 0f, 0f, 0),
-                Entry(SoundId.NightMusic, "music_night", SoundType.Music, 0.32f, 0f, 0f, 0),
-                Entry(SoundId.FireMusic, "music_fire", SoundType.Music, 0.3f, 0f, 0f, 0),
-                Entry(SoundId.BossMusic, "music_boss", SoundType.Music, 0.34f, 0f, 0f, 0)
+                Entry(SoundId.BossStagger, "boss_stagger", SoundType.Sfx, 0.6f, 0.3f, 0f, 25),
+                Entry(SoundId.DesertMusic, "music_desert", SoundType.Music, 0.34f, 0f, 0f, 0),
+                Entry(SoundId.SnowMusic, "music_snow", SoundType.Music, 0.4f, 0f, 0f, 0),
+                Entry(SoundId.NightMusic, "music_night", SoundType.Music, 0.3f, 0f, 0f, 0),
+                Entry(SoundId.FireMusic, "music_fire", SoundType.Music, 0.25f, 0f, 0f, 0),
+                Entry(SoundId.BossMusic, "music_boss", SoundType.Music, 0.27f, 0f, 0f, 0)
             };
             config.sounds = wanted.Select(entry => config.sounds.FirstOrDefault(old => old.id == entry.id && old.clip != null) ?? entry)
                 .ToArray();

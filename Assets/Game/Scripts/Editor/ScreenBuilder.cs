@@ -122,7 +122,7 @@ namespace ArmorRush.EditorTools
             var car = ui.Rect("art car");
             var preview = car.gameObject.AddComponent<GaragePreview>();
             car.gameObject.AddComponent<CarPicture>();
-            var look = At("Loadout", safe, Pin.Middle, 864, 905, 280, 130);
+            var look = At("Loadout", safe, Pin.Middle, 872, 540, 280, 130);
             var face = Picture(Node("Face", look), FigmaScreen.Skin("ui_btn_teal_130"));
             face.type = Image.Type.Sliced;
             face.rectTransform.sizeDelta = new Vector2(316f, 170f);

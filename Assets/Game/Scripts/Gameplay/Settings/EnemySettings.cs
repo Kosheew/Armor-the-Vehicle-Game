@@ -29,9 +29,6 @@ namespace ArmorRush.Gameplay
             public int MaxAliveAt(int level) => maxAlive > 0 && level <= singleUntilLevel ? 1 : maxAlive;
         }
 
-        [SerializeField, Tooltip("Particle effect triggered when the enemy is hit")]
-        private ParticleSystem particleHit;
-
         [SerializeField, Tooltip("Damage dealt by the enemy")]
         private int damage;
 
@@ -52,7 +49,6 @@ namespace ArmorRush.Gameplay
             new Kind { name = "Spitter", health = 0.8f, speed = 0.8f, damage = 0.9f, fromLevel = 8, weight = 1.5f, behavior = EnemyBehavior.Spitter, maxAlive = 2, singleUntilLevel = 12 }
         };
 
-        public ParticleSystem ParticleHit => particleHit;
         public int Damage => damage;
         public float Speed => speed;
         public int Health => health;

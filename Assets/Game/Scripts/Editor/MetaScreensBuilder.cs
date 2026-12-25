@@ -64,11 +64,21 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "rest", rest);
             UIKit.Set(view, "starterHeight", 502f);
 
+            // The heading stood tight against the tags of the packs, and BEST VALUE was wider than its tag.
+            foreach (string pack in new[] { "pack 2 000", "pack 12 000", "pack 30 000" }) MetaKit.Raise(s.Rect(pack), -42f);
+            foreach (string plate in new[] { "plate shape", "plate shape#1" })
+            {
+                var tag = s.Rect($"pack 30 000 > tag BEST VALUE > {plate}");
+                tag.sizeDelta = new Vector2(284f, tag.sizeDelta.y);
+            }
+
+            MetaKit.Tile(s.Rect("no ads > art noAds"), 170f);
             UIKit.Set(view, "noAdsCard", MetaKit.Card(s.Rect("no ads").gameObject, ShopConfig.NoAdsId,
                 s.Button("no ads > button $ 4.99"), s.Text("no ads > button $ 4.99 > $ 4.99")));
             // The game has no banner, so it does not promise to remove one.
-            s.Text("no ads > No banner or pop-up ads Reward videos stay optional").text =
-                "No more pop-up ads\nReward videos stay optional";
+            var promise = MetaKit.Large(s.Text("no ads > No banner or pop-up ads Reward videos stay optional", 470f), 34f);
+            promise.enableAutoSizing = false;
+            promise.text = "No more pop-up ads\nReward videos stay optional";
             UIKit.Set(view, "packs", new UnityEngine.Object[]
             {
                 Pack(s, "pack 2 000", "2 000", "$ 0.99", "coins_small"),
@@ -78,9 +88,11 @@ namespace ArmorRush.EditorTools
 
             UIKit.Set(view, "freeButton", s.Button("free coins > button WATCH"));
             UIKit.Set(view, "freeText", s.Text("free coins > FREE +100", 460f));
+            s.Rect("free coins > FREE +100").anchoredPosition += new Vector2(0f, 14f);
             // The count of videos left is not in the frame: the sub line of the No Ads card in its place.
             var left = FigmaScreen.Copy(s.Rect("no ads > No banner or pop-up ads Reward videos stay optional"),
                 s.Rect("free coins"), "Left").GetComponent<TMP_Text>();
+            MetaKit.Large(left, 38f);
             left.rectTransform.anchoredPosition = s.Rect("free coins > FREE +100").anchoredPosition + new Vector2(0f, -58f);
             left.rectTransform.sizeDelta = new Vector2(460f, 44f);
             UIKit.Set(view, "freeLeftText", left);
@@ -155,13 +167,31 @@ namespace ArmorRush.EditorTools
 
             UIKit.Set(view, "card", MetaKit.Card(panel.gameObject, ShopConfig.NoAdsId, s.Button("button $ 4.99"),
                 s.Text("button $ 4.99 > $ 4.99")));
-            var restore = s.Text("Restore purchases");
+            RaiseRows(s);
+            var restore = Footer(s, 620f);
             restore.raycastTarget = true;
             var button = restore.gameObject.AddComponent<Button>();
             button.targetGraphic = restore;
             restore.gameObject.AddComponent<ButtonFeedback>();
             UIKit.Set(view, "restoreButton", button);
             return view;
+        }
+
+        // In the frame the last line stands on the hazard strip, left of the middle: everything above it moves up a little.
+        private static void RaiseRows(FigmaScreen s)
+        {
+            MetaKit.Raise(s.Rect("No pop-up ads"), 16f);
+            MetaKit.Raise(s.Rect("No banner ads"), 30f);
+            MetaKit.Raise(s.Rect("Reward videos stay optional"), 44f);
+            MetaKit.Raise(s.Rect("button $ 4.99"), 66f);
+        }
+
+        private static TMP_Text Footer(FigmaScreen s, float width)
+        {
+            var label = MetaKit.Room(s.Text("Restore purchases"), width);
+            label.alignment = TextAlignmentOptions.Center;
+            MetaKit.Place(label.rectTransform, (UIKit.Width - width) / 2f, 1898f - label.rectTransform.sizeDelta.y / 2f);
+            return label;
         }
 
         // The frames have no popup of an event: it is the plate of NO ADS with other words.
@@ -187,7 +217,8 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "prize", s.Text("Reward videos stay optional > Reward videos stay optional", 640f));
             s.Text("button $ 4.99 > $ 4.99").text = "PLAY";
             UIKit.Set(view, "playButton", s.Button("button $ 4.99"));
-            UIKit.Set(view, "timer", s.Text("Restore purchases", 800f));
+            RaiseRows(s);
+            UIKit.Set(view, "timer", Footer(s, 800f));
             return view;
         }
 
@@ -213,7 +244,9 @@ namespace ArmorRush.EditorTools
             UIKit.Set(first, "icon", s.Image($"{card} > art skull"));
             UIKit.Set(first, "title", s.Text($"{card} > Destroy 100 zombies", 470f));
             UIKit.Set(first, "bar", s.Bar($"{card} > progress > plate shape", $"{card} > progress > plate shape#1"));
-            UIKit.Set(first, "progressText", MetaKit.Room(s.Text($"{card} > progress > 100 / 100"), 400f));
+            UIKit.Set(first, "progressText", MetaKit.Room(MetaKit.Large(s.Text($"{card} > progress > 100 / 100"), 40f), 400f));
+            var points = MetaKit.Large(s.Text($"{card} > +20 pts"), 40f);
+            points.color = UIKit.Hex("1c2440"); // the grey of the frame was lost on the pale card
             UIKit.Set(first, "pointsText", s.Text($"{card} > +20 pts", 440f));
             var claim = s.Button($"{card} > button CLAIM");
             claim.gameObject.AddComponent<UIPulse>();
@@ -235,9 +268,9 @@ namespace ArmorRush.EditorTools
             UIKit.Set(view, "bonusCard", cards[3]);
             ((DailyTaskCard)cards[3]).transform.Find("art skull").GetComponent<Image>().sprite = FigmaScreen.Icon("gift");
 
-            UIKit.Set(view, "resetText", s.Text("tag RESET IN 08:12 > RESET IN 08:12", 290f));
+            UIKit.Set(view, "resetText", MetaKit.Room(MetaKit.Large(s.Text("tag RESET IN 08:12 > RESET IN 08:12"), 40f), 306f));
             UIKit.Set(view, "bar", s.Bar("progress > plate shape", "progress > plate shape#1"));
-            UIKit.Set(view, "barText", MetaKit.Room(s.Text("progress > 40 / 100 pts"), 500f));
+            UIKit.Set(view, "barText", MetaKit.Room(MetaKit.Large(s.Text("progress > 40 / 100 pts"), 42f), 500f));
             // The gold chest of the frame would promise a chest; the full set pays coins.
             s.Image("art chestGold").sprite = FigmaScreen.Icon("coins");
             var second = FigmaScreen.Copy(s.Rect("art check"), panel, "check 2");
@@ -266,6 +299,7 @@ namespace ArmorRush.EditorTools
             s.Image("art noAds").sprite = FigmaScreen.Icon("chestGold");
 
             const string row = "No pop-up ads";
+            MetaKit.Raise(s.Rect(row), 16f);
             s.Image($"{row} > art noAds").sprite = FigmaScreen.Icon("coins");
             var coins = s.Text($"{row} > No pop-up ads", 400f);
             var chance = FigmaScreen.Copy(coins.rectTransform, s.Rect(row), "chance").GetComponent<TMP_Text>();
@@ -278,15 +312,13 @@ namespace ArmorRush.EditorTools
             for (int i = 1; i < coinTexts.Length; i++)
             {
                 var copy = FigmaScreen.Copy(s.Rect(row), panel, $"row {i + 1}");
-                copy.anchoredPosition += new Vector2(0f, -126f * i);
+                copy.anchoredPosition += new Vector2(0f, -122f * i);
                 coinTexts[i] = copy.Find("No pop-up ads").GetComponent<TMP_Text>();
                 chanceTexts[i] = copy.Find("chance").GetComponent<TMP_Text>();
             }
             UIKit.Set(view, "coinTexts", coinTexts);
             UIKit.Set(view, "chanceTexts", chanceTexts);
-            var hint = MetaKit.Room(s.Text("Restore purchases"), 740f);
-            hint.rectTransform.anchoredPosition = new Vector2(0f, hint.rectTransform.anchoredPosition.y);
-            UIKit.Set(view, "hintText", hint);
+            UIKit.Set(view, "hintText", Footer(s, 800f));
             return view;
         }
 

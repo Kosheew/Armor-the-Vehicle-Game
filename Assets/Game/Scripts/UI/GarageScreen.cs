@@ -85,7 +85,7 @@ namespace ArmorRush.UI
         private void Refresh()
         {
             playText.text = $"LEVEL {_progress.Level}";
-            coinsText.text = UIText.Number(_progress.Coins);
+            CoinCount.Show(coinsText, _progress.Coins);
             foreach (var row in rows) row.Refresh(_progress, _stats);
             lookBadge.SetActive(_loadout.CanBuyGear);
         }

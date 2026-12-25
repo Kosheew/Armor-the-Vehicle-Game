@@ -27,7 +27,7 @@ namespace ArmorRush.EditorTools
             Set(view, "timeText", ui.Text("timer > time", 291f));
             ScreenBuilder.Slide(ui.Rect("timer"), new Vector2(0, 500), 0f);
             Set(view, "safeZone", ui.Bar("track_84", "fill_green_70"));
-            Set(view, "safeZoneText", ui.Text("safe zone bar > safe zone"));
+            Set(view, "safeZoneText", SafeZoneLabel(ui));
             ScreenBuilder.Slide(ui.Rect("safe zone bar"), new Vector2(0, 750), 0.12f);
 
             Set(view, "armor", ui.Bar("track_66", "fill_green_52"));
@@ -41,6 +41,14 @@ namespace ArmorRush.EditorTools
             perks = BuildPerks(safe, ui);
             view.gameObject.SetActive(false);
             return view;
+        }
+
+        // Half of the label lies on the bright fill and half on the dark track: only a thick edge reads on both.
+        private static TMP_Text SafeZoneLabel(FigmaScreen ui)
+        {
+            var label = ui.Text("safe zone bar > safe zone");
+            label.fontSharedMaterial = FigmaText.Style(label.fontSize, 8f, Ink, 4f, Ink);
+            return label;
         }
 
         // The row of picked perks, the toast, and the choice itself: the gates, the time left and Reroll.
@@ -68,8 +76,8 @@ namespace ArmorRush.EditorTools
             var card = first.gameObject.AddComponent<PerkGateCard>();
             Set(card, "panel", panel);
             Set(card, "icon", icon.GetComponent<Image>());
-            Set(card, "nameText", ui.Text("gate frost > gate name", 400f));
-            Set(card, "effectText", ui.Text("gate frost > gate text", 400f));
+            Set(card, "nameText", NameText(ui));
+            Set(card, "effectText", EffectText(ui, icon));
             Set(hud, "cards", new Object[]
             {
                 card, FigmaScreen.Copy(first, window, "gate 2").GetComponent<PerkGateCard>(),
@@ -81,10 +89,47 @@ namespace ArmorRush.EditorTools
             toast.transform.SetParent(root, true);
             Set(hud, "toastText", toast);
             Object.DestroyImmediate(ui.Rect("toast").gameObject);
+            // Above the gates: under them they covered the car and the zombies in front of it.
+            ui.Rect("pick window").anchoredPosition += new Vector2(0f, 890f);
+
+            // Beside the perk slots; its own holder makes it smaller, the press feedback owns the scale of the button.
+            var corner = At("RerollCorner", root, Pin.Bottom, 957f, 2135f, 0f, 0f);
+            corner.localScale = Vector3.one * 0.66f;
             var reroll = ui.Rect("reroll button");
-            reroll.SetParent(root, true);
-            Set(hud, "rerollButton", ui.Button("reroll button"));
+            reroll.SetParent(corner, false);
+            reroll.anchorMin = reroll.anchorMax = reroll.pivot = new Vector2(0.5f, 0.5f);
+            reroll.anchoredPosition = Vector2.zero;
+            var button = ui.Button("reroll button");
+            button.targetGraphic.raycastPadding = Vector4.one * -30f;
+            Set(hud, "rerollButton", button);
             return hud;
+        }
+
+        // A long name takes two lines instead of shrinking to half the size of its neighbours.
+        private static TMP_Text NameText(FigmaScreen ui)
+        {
+            var label = ui.Text("gate frost > gate name", 376f);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.lineSpacing = -34f;
+            label.rectTransform.sizeDelta = new Vector2(376f, 136f);
+            return label;
+        }
+
+        // Two lines of large words: with three gates the whole card is a quarter smaller.
+        private static TMP_Text EffectText(FigmaScreen ui, RectTransform icon)
+        {
+            icon.anchoredPosition += new Vector2(0f, 14f);
+            var label = ui.Text("gate frost > gate text");
+            label.fontSize = 52f;
+            label.fontSharedMaterial = FigmaText.Style(52f, 5f, Ink, 4f, Ink);
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.lineSpacing = -22f;
+            label.rectTransform.sizeDelta = new Vector2(376f, 128f);
+            label.rectTransform.anchoredPosition -= new Vector2(0f, 20f);
+            label.fontSizeMax = 52f;
+            label.fontSizeMin = 30f;
+            label.enableAutoSizing = true;
+            return label;
         }
 
         private static void BindSlots(PerkHud hud, FigmaScreen ui)
@@ -112,6 +157,8 @@ namespace ArmorRush.EditorTools
             Set(hud, "takenSlot", FigmaScreen.Skin("ui_slot_on"));
         }
 
+        private const float BossTrack = 470f;
+
         // The boss bar replaces the timer and the safe zone bar on a boss level.
         private static void BuildBoss(Transform safe, FigmaScreen hudUi)
         {
@@ -122,21 +169,31 @@ namespace ArmorRush.EditorTools
             var vignette = Picture(Stretch("Vignette", safe.parent), Generated("boss_edge", 128, 256, (x, y) =>
                 Mathf.Clamp01((new Vector2(x * 2f - 1f, y * 2f - 1f).magnitude - 0.75f) / 0.65f)));
             vignette.transform.SetAsFirstSibling();
-            vignette.color = new Color(0.9f, 0.05f, 0.05f, 0.7f);
+            vignette.color = new Color(0.9f, 0.05f, 0.05f, 0.45f);
             Set(hud, "vignette", vignette);
 
             var ui = FigmaScreen.Build("boss", root, _ => Pin.Top);
             Set(hud, "barRoot", ui.Rect("boss health"));
             var fill = ui.Rect("fill_red_86");
+            // Between the pause and the coins, where the timer stands on other levels: lower it covered the face of the boss.
+            Shift(ui.Rect("boss health"), 0f, 205f, 1059f);
+            Shift(ui.Rect("track_100"), -112.5f, 0f, BossTrack);
+            Shift(fill, -65f, 0f, 200f);
+            Shift(ui.Rect("boss name"), -112.5f, 0f, 540f);
+            var skull = ui.Rect("art skull");
+            Shift(skull, 150f, 0f, 120f);
+            skull.sizeDelta = Vector2.one * 120f;
             var ghost = FigmaScreen.Copy(fill, fill.parent, "ghost");
             ghost.SetSiblingIndex(fill.GetSiblingIndex());
             ghost.GetComponent<Image>().sprite = FigmaScreen.Skin("ui_fill_yellow_86");
             var bar = ui.Bar("track_100", "fill_red_86");
             Set(hud, "health", bar);
             Set(hud, "healthFill", fill.GetComponent<Image>());
-            Set(hud, "ghost", FigmaScreen.Bar(ghost, ghost, 925f));
+            Set(hud, "ghost", FigmaScreen.Bar(ghost, ghost, BossTrack - 2f * (ui.Node("fill_red_86").x - ui.Node("track_100").x)));
 
+            // Under the boss and above the car.
             var banner = ui.Rect("boss banner");
+            Shift(banner, 0f, -560f, banner.sizeDelta.x);
             Set(hud, "bannerRoot", banner.gameObject.AddComponent<CanvasGroup>());
             Set(hud, "bannerText", ui.Text("boss title", 560f));
             Set(hud, "nameText", ui.Text("boss name"));
@@ -149,6 +206,12 @@ namespace ArmorRush.EditorTools
             Picture(charge, FigmaScreen.Skin("ui_fill_yellow_30")).type = Image.Type.Sliced;
             Set(hud, "meter", FigmaScreen.Bar(meter, charge, 585f));
             Words(Box("Hint", meter, -60, 60, 719, 70), BossHint, 40f, "ffd43a", 4f);
+        }
+
+        private static void Shift(RectTransform rect, float x, float y, float width)
+        {
+            rect.anchoredPosition += new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
         }
 
         /// <summary>The tutorial hand and its words live on their own canvas above the screens.</summary>
@@ -207,7 +270,7 @@ namespace ArmorRush.EditorTools
             aim.gameObject.SetActive(false);
         }
 
-        private static TMP_Text Words(RectTransform rect, string text, float size, string color, float stroke)
+        internal static TMP_Text Words(RectTransform rect, string text, float size, string color, float stroke)
         {
             return FigmaText.Create(rect, new FigmaNode
             {

@@ -22,6 +22,7 @@ namespace ArmorRush.Gameplay
         private const float SwayAngle = 4f;
         private const float SwaySpeed = 0.55f;
         private const float ShakeFade = 3.2f;
+        private const float ShakeSpeed = 22f;
 
         private struct Orbit
         {
@@ -97,12 +98,14 @@ namespace ArmorRush.Gameplay
             Vector3 position = look + back * _current.Distance;
 
             var rotation = Quaternion.LookRotation(look - position);
-            if (_shake > 0f)
-                position += rotation * new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * _shake;
+            // Smooth noise, not a new random point every frame: the same swing at 30 and at 60 frames.
+            if (_shake > 0f) position += rotation * new Vector3(Noise(time, 0f), Noise(time, 7f), 0f) * _shake;
 
             transform.SetPositionAndRotation(position, rotation);
             _camera.fieldOfView = _current.Fov;
         }
+
+        private static float Noise(float time, float row) => Mathf.PerlinNoise(time * ShakeSpeed, row) * 2.6f - 1.3f;
 
         private static Orbit Describe(CameraShot shot)
         {

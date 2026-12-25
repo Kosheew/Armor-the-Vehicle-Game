@@ -204,7 +204,7 @@ TrailRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Time: 0.1
+  m_Time: 0.05
   m_PreviewTimeScale: 1
   m_Parameters:
     serializedVersion: 3
@@ -214,9 +214,9 @@ TrailRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.75
+        value: 0.36
         inSlope: 0
-        outSlope: -0.75
+        outSlope: -0.36
         tangentMode: 0
         weightedMode: 0
         inWeight: 0
@@ -224,7 +224,7 @@ TrailRenderer:
       - serializedVersion: 3
         time: 1
         value: 0
-        inSlope: -0.75
+        inSlope: -0.36
         outSlope: 0
         tangentMode: 0
         weightedMode: 0

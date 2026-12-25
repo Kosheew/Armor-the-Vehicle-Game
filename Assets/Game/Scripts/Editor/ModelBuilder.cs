@@ -130,7 +130,8 @@ namespace ArmorRush.EditorTools
                     .Append(meshCar.GetComponent<Renderer>()).ToArray());
 
                 var flash = meshCar.TryGetComponent(out PaintFlash old) ? old : meshCar.gameObject.AddComponent<PaintFlash>();
-                UIKit.Set(flash, "parts", parts.Values.Select(p => (Object)p.GetComponent<Renderer>()).ToArray());
+                UIKit.Set(flash, "parts", parts.Values.Where(p => !p.transform.IsChildOf(gun))
+                    .Select(p => (Object)p.GetComponent<Renderer>()).ToArray());
 
                 kit.Wear(LoadoutBuilder.MachineGun, LoadoutBuilder.Pickup, null);
                 kit.Apply(_ => 0);

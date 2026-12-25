@@ -296,24 +296,5 @@ namespace ArmorRush.EditorTools
             k.Tube(V(-size * 0.32f, size * 0.42f, -size * 0.1f), size * 0.28f, size * 0.84f, "*FF4A1F", 5, 0f);
             k.Tube(V(0f, size * 0.42f, -size * 0.2f), size * 0.24f, size * 0.7f, "*FFE07A", 5, 0f);
         }
-
-        /// <summary>A thin frame across the whole road with a board on it.</summary>
-        public static void Gantry(KitMesh k, float halfWidth, string metal, string board, string mark)
-        {
-            for (int side = -1; side <= 1; side += 2)
-            {
-                k.Box(V(side * halfWidth, 4f, 0f), V(0.4f, 8f, 0.4f), metal);
-                k.Box(V(side * halfWidth, 0.3f, 0f), V(1f, 0.6f, 1f), metal);
-            }
-
-            k.Box(V(0f, 8f, 0f), V(halfWidth * 2f, 0.3f, 0.3f), metal);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                k.Box(V(side * 4.6f, 8f, -0.2f), V(5.4f, 1.9f, 0.16f), "FFFFFF");
-                k.Box(V(side * 4.6f, 8f, -0.28f), V(5.1f, 1.6f, 0.12f), board);
-                k.Box(V(side * 4.6f, 8.3f, -0.36f), V(3.4f, 0.3f, 0.08f), mark);
-                k.Box(V(side * 4.6f, 7.7f, -0.36f), V(2.2f, 0.3f, 0.08f), mark);
-            }
-        }
     }
 }

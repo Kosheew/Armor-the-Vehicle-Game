@@ -11,7 +11,9 @@ namespace ArmorRush.EditorTools
     /// </summary>
     internal static class RoadMapBuilder
     {
-        private const float Above = 560f;
+        private const float Above = 100f;
+        // The road is seen between the header and the button and fades at both, so no level is cut by an edge.
+        private const float ViewTop = 560f, ViewBottom = 2140f;
         private const float PlateW = 196f, PlateH = 194f;
 
         // The top left corners of the level plates. The first seven are from the frame.
@@ -22,10 +24,10 @@ namespace ArmorRush.EditorTools
             new Vector2(600f, 330f), new Vector2(380f, 150f)
         };
 
-        // Where the car waits before each level; the second one is from the frame.
+        // Where the car waits before each level; the second one is from the frame, none covers the stars of a passed level.
         private static readonly Vector2[] Cars =
         {
-            new Vector2(740f, 1800f), new Vector2(20f, 1640f), new Vector2(190f, 1350f), new Vector2(860f, 1470f),
+            new Vector2(740f, 1800f), new Vector2(20f, 1640f), new Vector2(690f, 1480f), new Vector2(860f, 1470f),
             new Vector2(290f, 1110f), new Vector2(20f, 890f), new Vector2(650f, 690f), new Vector2(860f, 690f),
             new Vector2(300f, 310f), new Vector2(80f, 130f)
         };
@@ -87,11 +89,17 @@ namespace ArmorRush.EditorTools
         {
             var window = UIKit.Stretch("Road", panel);
             window.SetAsFirstSibling();
+            window.offsetMax = new Vector2(0f, -ViewTop);
+            window.offsetMin = new Vector2(0f, UIKit.Height - ViewBottom);
+            // A long fade under the header, so a level is never cut by it; the padding keeps the bottom sharp.
+            var mask = window.gameObject.AddComponent<RectMask2D>();
+            mask.softness = new Vector2Int(0, 220);
+            mask.padding = new Vector4(0f, -130f, 0f, 0f);
             UIKit.Picture(window, null, true).color = Color.clear;
             var content = UIKit.Stretch("Content", window);
             content.anchorMax = new Vector2(1f, 0f);
             content.pivot = new Vector2(0.5f, 0f);
-            content.sizeDelta = new Vector2(0f, UIKit.Height + Above);
+            content.sizeDelta = new Vector2(0f, ViewBottom + Above);
             content.anchoredPosition = Vector2.zero;
             var scroll = window.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;

@@ -215,10 +215,11 @@ namespace ArmorRush.EditorTools
 
         private static void RocketShell(KitMesh m)
         {
-            m.Tube(Vector3.zero, 0.2f, 0.9f, "white", 8, -1f, Forward);
-            m.Tube(new Vector3(0f, 0f, 0.65f), 0.2f, 0.4f, "red", 8, 0f, Forward);
-            m.Box(new Vector3(0f, 0f, -0.36f), new Vector3(0.75f, 0.06f, 0.3f), "red");
-            m.Box(new Vector3(0f, 0f, -0.36f), new Vector3(0.06f, 0.75f, 0.3f), "red");
+            // Bigger than life: it flies at 70 units a second and is seen from high above.
+            m.Tube(Vector3.zero, 0.3f, 1.5f, "white", 8, -1f, Forward);
+            m.Tube(new Vector3(0f, 0f, 1.1f), 0.3f, 0.7f, "red", 8, 0f, Forward);
+            m.Box(new Vector3(0f, 0f, -0.6f), new Vector3(1.2f, 0.1f, 0.5f), "red");
+            m.Box(new Vector3(0f, 0f, -0.6f), new Vector3(0.1f, 1.2f, 0.5f), "red");
         }
 
         private static void SidePipes(KitMesh m)

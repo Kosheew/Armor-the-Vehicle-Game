@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d351abc5dd0a9d2479500d60777cd2e5, type: 3}
   m_Name: Enemy Settings
   m_EditorClassIdentifier: 
-  particleHit: {fileID: 4553287630450876387, guid: 15483e51212e3d74886ea57291f4639a,
-    type: 3}
   damage: 7
   speed: 30
   health: 34

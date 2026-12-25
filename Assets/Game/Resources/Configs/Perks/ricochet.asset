@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Gameplay.PerkConfig
   id: ricochet
   displayName: Ricochet
-  icon: {fileID: 21300000, guid: 81f2f6b236e2944bf93eb9cd9d10dbb1, type: 3}
+  icon: {fileID: 21300000, guid: f82c5eda0cca14f6094d0b27d827cb84, type: 3}
   rarity: 2
   weight: 5
   maxStacks: 2
