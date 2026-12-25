@@ -191,9 +191,9 @@ namespace ArmorRush.EditorTools
             Set(hud, "healthFill", fill.GetComponent<Image>());
             Set(hud, "ghost", FigmaScreen.Bar(ghost, ghost, BossTrack - 2f * (ui.Node("fill_red_86").x - ui.Node("track_100").x)));
 
-            // Under the boss and above the car.
+            // Under the boss and the gates, above the car.
             var banner = ui.Rect("boss banner");
-            Shift(banner, 0f, -560f, banner.sizeDelta.x);
+            Shift(banner, 0f, -670f, banner.sizeDelta.x);
             Set(hud, "bannerRoot", banner.gameObject.AddComponent<CanvasGroup>());
             Set(hud, "bannerText", ui.Text("boss title", 560f));
             Set(hud, "nameText", ui.Text("boss name"));
