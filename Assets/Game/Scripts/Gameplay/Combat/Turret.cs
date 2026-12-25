@@ -13,6 +13,8 @@ namespace ArmorRush.Gameplay
         // A zombie this close to the aimed direction pulls the barrel onto itself.
         private const float AssistAngle = 7f;
         private const float AssistRange = 75f;
+        // A machine gun bullet and the turn of the barrel take about this long to reach what a boss has thrown.
+        private const float LeadSeconds = 0.2f;
         private const float SlideForce = 110f;
         private const float SlideDrag = 11f;
 
@@ -111,7 +113,27 @@ namespace ArmorRush.Gameplay
                 if (spot.isActiveAndEnabled) Prefer(Flat(spot.transform.position - transform.position), yaw, ref best, ref result);
             }
 
+            PreferShots(PoolKeys.ThrownBarrel, yaw, ref best, ref result);
+            PreferShots(PoolKeys.BossSpit, yaw, ref best, ref result);
             return result;
+        }
+
+        // Without this the boss next to it pulls the aim away. The finger is on the projectile, the barrel goes ahead of it.
+        private void PreferShots(string key, float yaw, ref float best, ref float result)
+        {
+            var active = _pools.GetActive(key);
+            for (int i = 0; i < active.Count; i++)
+            {
+                var shot = (BossProjectile)active[i];
+                if (!shot.Shootable) continue;
+
+                float difference = Mathf.Abs(Mathf.DeltaAngle(yaw, Yaw(Flat(shot.transform.position - transform.position))));
+                if (difference >= best) continue;
+
+                best = difference;
+                Vector3 ahead = shot.Ahead(LeadSeconds / _run.Weapon.speed);
+                result = Mathf.Clamp(Yaw(Flat(ahead - transform.position)), -MaxAimAngle, MaxAimAngle);
+            }
         }
 
         private static void Prefer(Vector3 offset, float yaw, ref float best, ref float result)

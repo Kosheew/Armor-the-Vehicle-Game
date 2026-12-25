@@ -462,6 +462,7 @@ namespace ArmorRush.Gameplay
                     _shotCount = Mathf.Max(1, shots[_phase] - (FirstOfTheGame ? 1 : 0));
                     _shotsLeft = _shotCount;
                     _shotTimer = 0f;
+                    if (_attack == BossAttack.Volley) Guard();
                     break;
                 case BossAttack.Summon:
                     Summon();
@@ -502,15 +503,29 @@ namespace ArmorRush.Gameplay
         // Everything it threw is gone. A volley shot down to the last lump chokes the boss; a barrel has already answered.
         private void Answered()
         {
-            if (_attack == BossAttack.Volley && !_missed) Open();
-            else EndAttack();
+            if (_attack != BossAttack.Volley) EndAttack();
+            else if (_missed) Unguard();
+            else Open();
         }
 
-        private void Summon()
+        // Green: the body takes almost nothing until everything the boss has sent out is dealt with.
+        private void Guard()
         {
             _guard = BossConstants.GuardSeconds;
             Owner.WeakSpot.Hide();
             Tint(Guarded);
+        }
+
+        private void Unguard()
+        {
+            EndAttack();
+            Settle();
+            CloseUp();
+        }
+
+        private void Summon()
+        {
+            Guard();
             Vector3 center = transform.position;
             center.x = _car.TargetPosition.position.x;
             for (int i = 0; i < BossConstants.SummonCount; i++)
@@ -537,15 +552,8 @@ namespace ArmorRush.Gameplay
 
             if (_brood.Count > 0 && _guard > 0f) return;
 
-            if (_brood.Count == 0 && !_missed)
-            {
-                Open();
-                return;
-            }
-
-            EndAttack();
-            Settle();
-            CloseUp();
+            if (_brood.Count == 0 && !_missed) Open();
+            else Unguard();
         }
 
         private int ArmorDamage(float share) =>

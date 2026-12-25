@@ -43,6 +43,9 @@ namespace ArmorRush.Gameplay
         /// <summary>Shot down and on its way back: it cannot hurt the car any more.</summary>
         public bool Returning { get; private set; }
 
+        /// <summary>A bullet can hit it now; the mark on it shows the same.</summary>
+        public bool Shootable => _shape.enabled;
+
         [Inject]
         public void Construct(IPoolService pools, Car car)
         {
@@ -67,6 +70,9 @@ namespace ArmorRush.Gameplay
             Returning = false;
             Place(0f);
         }
+
+        /// <summary>Where it will be in this many seconds, for the aim to lead it.</summary>
+        public Vector3 Ahead(float seconds) => At(Mathf.Clamp01((_elapsed + seconds) / _flight));
 
         public void OnSpawned() => _flying = false;
 
@@ -120,11 +126,14 @@ namespace ArmorRush.Gameplay
             _boss.Landed(this, _damage);
         }
 
+        private static float Arc(float t) => 4f * t * (1f - t);
+
+        private Vector3 At(float t) => Vector3.Lerp(_from, _to, t) + new Vector3(_side, ArcHeight, 0f) * Arc(t);
+
         private void Place(float t)
         {
-            float arc = 4f * t * (1f - t);
-            transform.position = Vector3.Lerp(_from, _to, t) + new Vector3(_side, ArcHeight, 0f) * arc;
-            Target(Mathf.Abs(_side) * arc >= ClearOfFire);
+            transform.position = At(t);
+            Target(Mathf.Abs(_side) * Arc(t) >= ClearOfFire);
             mark.SetPositionAndRotation(Vector3.MoveTowards(transform.position, _camera.position, MarkCloser), _camera.rotation);
         }
 
