@@ -34,11 +34,17 @@ Everything visible is made by `ArmorRushBuilder.Build` and then `RunContentBuild
   | Boss | Main attack → answer | Added in phases 2-3 |
   | --- | --- | --- |
   | Butcher | throws barrels in side arcs → shoot one, it flies back into him | Slam → the target while he winds up |
-  | Plague Queen | a fan of poison → shoot down every lump | Brood that guards her → kill all of it before it bites |
+  | Plague Queen | a fan of poison, she is guarded while it flies → shoot down every lump | Brood that guards her → kill all of it before it bites |
   | Iron Jaw | charges behind a shield → the target beside the shield stops him | Slam; in the last phase the shield breaks |
 
   A good answer opens the boss for `OpenSeconds`: it stands still and every bullet hurts it more. The body
   takes only `BodyDamage` of a bullet, so passive fire wins slower and lets attacks through.
+- **A projectile can be hit only while its mark is on it.** It must be `BossProjectile.ClearOfFire` to the side of the
+  line of fire, or bullets meant for the body shoot it down for free, and no farther than `BossConstants.ShotReach`
+  from the middle, or a narrow phone does not show it. `BossRosterTests` keeps both.
+- **The aim assist must know everything the player can shoot.** `Turret.Assist` pulls the barrel to the nearest target
+  within 7 degrees. While it knew only enemies, it pulled the aim off a barrel to the boss next to it and nearly
+  every shot at a barrel missed. A new thing to shoot goes into `PreferShots`.
 - **A phase cannot be skipped.** `BossPhases.Limit` stops any damage at the floor of the phase, and nothing hurts
   the boss while it roars. All damage must go through `Enemy.Hurt`, or the rule is broken.
 - **`Fell` is not `Beaten`.** In Boss Rush every boss falls, only the last one ends the run. The win

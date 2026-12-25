@@ -280,7 +280,7 @@ namespace ArmorRush.Gameplay
             _shot = _config.precise ? FindShot(PoolKeys.ThrownBarrel) ?? FindShot(PoolKeys.BossSpit) : null;
         }
 
-        // The one that lands first.
+        // The one with the target on it, then the one that lands first.
         private BossProjectile FindShot(string key)
         {
             BossProjectile best = null;
@@ -288,7 +288,8 @@ namespace ArmorRush.Gameplay
             {
                 var shot = (BossProjectile)item;
                 if (shot.Returning || shot.transform.position.z < 4f) continue;
-                if (best == null || shot.transform.position.z < best.transform.position.z) best = shot;
+                bool sooner = best == null || shot.transform.position.z < best.transform.position.z;
+                if (best == null || shot.Shootable == best.Shootable ? sooner : shot.Shootable) best = shot;
             }
 
             return best;
