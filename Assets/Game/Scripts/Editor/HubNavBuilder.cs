@@ -34,6 +34,8 @@ namespace ArmorRush.EditorTools
             dailyRun.Find("DAILY").GetComponent<TMP_Text>().text = "DAILY RUN";
             var bossRush = FigmaScreen.Copy(s.Rect("entry DAILY"), root, "entry BOSS RUSH");
             MetaKit.Place(bossRush, 21f, 1160f);
+            // The copy comes from the right column and would leave through the car.
+            UIKit.Set(bossRush.GetComponent<UISlideIn>(), "offset", new Vector2(-560f, 0f));
             bossRush.Find("art calendar").GetComponent<Image>().sprite = FigmaScreen.Icon("skull");
             bossRush.Find("DAILY").GetComponent<TMP_Text>().text = "BOSS RUSH";
             // The odds have to be a tap away from the chest; the frame does not show how, so it is a small "i" on the plate.
