@@ -1,9 +1,10 @@
-"""Renders the ARMOR RUSH icons and crates as 3D models.
+"""Renders the ARMOR RUSH icons and crates as 3D models, painted like the chest and the hero car (T-092).
 
     blender --background --factory-startup --python Tools/figma_ui/render_art.py -- OUT_DIR [name ...]
 
-The own style of the game: chunky military hardware - armoured crates with riveted steel corners, a gear
-lock, glossy paint. art.py adds the outline afterwards.
+Blender gives flat tones (the colour of each mat()), contact shadows and a part-ID pass; lines, gloss strokes and
+one navy outline are painted on top (paint.py). Every PNG keeps the canvas and content box of art_v5_boxes.json.
+Chests are render_chest.py's. rough / metal arguments of mat() no longer matter; emit >= 1 means a flat glow.
 """
 import math
 import os
@@ -11,40 +12,38 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paint  # noqa: E402
+from paint import TONES, linear  # noqa: E402
 
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT, ONLY = args[0], args[1:]
 
-
-def linear(h):
-    def f(v):
-        v = int(v, 16) / 255
-        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
-    return (f(h[0:2]), f(h[2:4]), f(h[4:6]), 1.0)
-
-
+# derived tones turn skin muddy, so the drivers' four skins are picked by hand
+SKIN = {
+    'FFC9A0': ('B4604A', 'F09A72', 'FFC9A0', 'FFE6CC'), 'C98A62': ('7A3A28', 'B06C46', 'D08E64', 'EDB48A'),
+    'FFD3AE': ('BC6A52', 'F2A680', 'FFD3AE', 'FFEDD6'), 'E7AC80': ('9C5036', 'D4865A', 'EBAC80', 'FFD4AC'),
+}
 MATS = {}
 
 
 def mat(color, rough=0.34, metal=0.0, emit=0.0):
-    key = (color, rough, metal, emit)
+    key = (color, emit >= 1)
     if key not in MATS:
-        m = bpy.data.materials.new(f'{color}_{len(MATS)}')
-        m.use_nodes = True
-        b = m.node_tree.nodes['Principled BSDF']
-        b.inputs['Base Color'].default_value = linear(color)
-        b.inputs['Roughness'].default_value = rough
-        b.inputs['Metallic'].default_value = metal
-        b.inputs['Emission Color'].default_value = linear(color)
-        b.inputs['Emission Strength'].default_value = emit
-        MATS[key] = m
+        tones = SKIN.get(color) or (TONES[NAMED[color]] if color in NAMED else paint.tones_of(color))
+        name = f'{color}_glow' if key[1] else color
+        MATS[key] = paint.shader(name, tones, (0, -1, 1), (-1, -1, 0.15), glow=key[1])
     return MATS[key]
 
 
-STEEL, DARK, GOLD, WHITE = 'B9C6DC', '39425C', 'FFC21E', 'F4F6FF'
+STEEL, DARK, GOLD, WHITE = 'C9D6F0', '2E2C4A', 'FCC00B', 'FCF8E9'
 RED, ORANGE, YELLOW, TEAL, BLUE, PURPLE, GREEN, PINK, OLIVE, BROWN, INK = \
-    'E8323C', 'FF7A14', 'FFCB24', '16C8C0', '2B7BF0', '9A45EA', '52C33A', 'F0489A', '7E9440', '9A5A2C', '1A1C30'
+    'E2130F', 'FF7A14', 'FCDF3F', '16C8C0', '0883E0', '9B4BFF', '3CC22B', 'F0489A', '7E9440', '9A5A2C', '131633'
+# these colours use the hand-picked tones of the car; any other colour gets derived ones
+NAMED = {RED: 'red', BLUE: 'blue', '14ADF9': 'cap', YELLOW: 'yellow', GOLD: 'gold', ORANGE: 'orange', INK: 'dark'}
 
 
 def link(obj, material, bevel=0.0, smooth=False, segments=3):
@@ -282,12 +281,13 @@ def gift(paint, band):
     """A supply parcel with a strap and a bow."""
     box((1.9, 1.5, 1.25), mat(paint, 0.3), (0, 0, 0.62), bevel=0.14)
     box((2.12, 1.7, 0.4), mat(paint, 0.24), (0, 0, 1.4), bevel=0.12)
-    box((0.4, 1.74, 1.66), mat(band, 0.28, 0.2), (0, 0, 0.8), bevel=0.04)
+    box((0.4, 1.74, 1.25), mat(band, 0.28, 0.2), (0, 0, 0.6), bevel=0.04)
+    box((0.42, 1.76, 0.44), mat(band, 0.28, 0.2), (0, 0, 1.41), bevel=0.04)
     box((2.16, 0.4, 0.44), mat(band, 0.28, 0.2), (0, 0, 1.4), bevel=0.04)
     for s in (-1, 1):
         o = torus(0.34, 0.15, mat(band, 0.28, 0.2), (0.36 * s, -0.15, 1.9), (0, 32 * s, 0))
         o.scale = (1.15, 1.2, 0.8)
-    ball(0.22, mat(band, 0.28, 0.2), (0, -0.2, 1.74))
+    ball(0.33, mat(band, 0.28, 0.2), (0, -0.3, 1.86))  # big enough to hide where the loops cross
 
 
 def safe():
@@ -311,7 +311,9 @@ def safe():
         cyl(0.42, 0.13, coin, (-0.82 + dx, -0.1, 2.83 + dz), bevel=0.04)
     cyl(0.52, 0.15, coin, (0.34, 0, 3.12), (90, 0, 0), bevel=0.05)
     torus(0.39, 0.045, mat('FFE27A', 0.2, 0.5), (0.34, -0.1, 3.12))
-    prism(star_points(0.24, 0.11), 0.08, mat('FFE27A', 0.2, 0.5), (0.34, -0.12, 3.12), bevel=0.02)
+    for o in gear_emblem(0.3, -0.12):
+        o.location.x += 0.34
+        o.location.z += 3.12
 
 
 def bomb():
@@ -347,11 +349,17 @@ def crosshair():
     ball(0.17, mat(YELLOW, 0.25, 0.2, 0.3), (0, -0.18, 0))
 
 
+def plus_mark(arm, half, depth, loc):
+    """One polygon: two crossed boxes leave a dark seam in the middle."""
+    a, b = arm, half
+    pts = [(-a, a), (-b, a), (-b, -a), (-a, -a), (-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b)]
+    prism(pts, depth, mat(WHITE, 0.25), loc, bevel=0)  # a bevel self-intersects in the inner corners
+
+
 def medkit():
     box((2.3, 1.0, 1.7), mat(RED, 0.28), (0, 0, 0.85), bevel=0.28)
     torus(0.45, 0.12, mat(STEEL, 0.3, 0.5), (0, 0, 1.76), (0, 0, 0), 0.5)
-    box((0.34, 0.14, 1.0), mat(WHITE, 0.3), (0, -0.54, 0.85), bevel=0.05)
-    box((1.0, 0.14, 0.34), mat(WHITE, 0.3), (0, -0.541, 0.85), bevel=0.05)
+    plus_mark(0.17, 0.5, 0.14, (0, -0.54, 0.85))
 
 
 def wrench():
@@ -363,6 +371,12 @@ def wrench():
 
 def star():
     prism(star_points(1.2, 0.58), 0.46, mat(YELLOW, 0.2, 0.25, 0.1), bevel=0.14)
+
+
+def gem():
+    gem_shape(PURPLE)
+    for x, z, r in ((-0.36, 0.3, 0.22), (0.38, -0.14, 0.13)):
+        prism(star_points(r, r * 0.26, 4), 0.02, mat(WHITE, emit=1), (x, -0.9, z), bevel=0)
 
 
 def zombie_skull():
@@ -534,51 +548,251 @@ def avatar(paint, goggles, gear='helmet', skin='FFC9A0', mood='smile'):
         box((0.5, 0.14, 0.13), mat('6B4028', 0.7), (0, -0.85, 0.55), bevel=0.06)
 
 
-# name: (builder, turn around Z, camera pitch, size in px)
-ITEMS = {
-    'chest': (lambda: crate(BROWN, STEEL, ORANGE), -20, 18, 640),
-    'chestBlue': (lambda: crate(BLUE, STEEL, TEAL), -20, 18, 640),
-    'chestGold': (lambda: crate(ORANGE, GOLD, RED), -20, 18, 768),
-    'chestPurple': (lambda: crate(PURPLE, GOLD, TEAL), -20, 18, 640),
-    'chestRed': (lambda: crate(RED, GOLD, YELLOW), -20, 18, 640),
-    'chestPink': (lambda: crate(PINK, GOLD, TEAL), -20, 18, 640),
-    'chestOpen': (lambda: crate(ORANGE, GOLD, RED, True), -18, 24, 1024),
-    'pedestal': (pedestal, 0, 17, 900),
-    'podium': (podium, 0, 14, 1100),
-    'gift': (lambda: gift(ORANGE, TEAL), -26, 22, 384),
-    'giftBlue': (lambda: gift(TEAL, YELLOW), -26, 22, 384),
-    'safe': (safe, -20, 15, 768),
-    'rocket': (bomb, 0, 10, 420),
-    'bolt': (bolt, -18, 8, 384),
-    'bullets': (bullets, -12, 12, 384),
-    'swords': (crosshair, -16, 10, 384),
-    'shield': (medkit, -22, 18, 384),
-    'wrench': (wrench, -18, 10, 384),
-    'star': (star, -14, 8, 256),
-    'skull': (zombie_skull, -16, 8, 320),
-    'lock': (lock, -18, 10, 256),
-    'check': (check, -12, 8, 256),
-    'calendar': (calendar, -18, 12, 384),
-    'tasks': (tasks, -18, 10, 384),
-    'cart': (shop, -22, 16, 384),
-    'map': (road_map, -14, 16, 384),
-    'trophy': (trophy, -16, 12, 384),
-    'crown': (crown, -14, 14, 384),
-    'medal1': (lambda: medal('1', GOLD), -10, 6, 200),
-    'medal2': (lambda: medal('2', 'A9BCDC'), -10, 6, 200),
-    'medal3': (lambda: medal('3', 'E0854A'), -10, 6, 200),
-    'noAds': (lambda: tv(True), -16, 10, 420),
-    'playAd': (lambda: tv(False), -16, 10, 200),
-    'noBanner': (banner_off, -14, 8, 220),
-    'avatar1': (lambda: avatar(BLUE, YELLOW, 'helmet', 'FFC9A0', 'smile'), -12, 6, 240),
-    'avatar2': (lambda: avatar(OLIVE, ORANGE, 'cap', 'C98A62', 'beard'), 12, 6, 240),
-    'avatar3': (lambda: avatar(RED, TEAL, 'hawk', 'FFD3AE', 'grin'), -8, 6, 240),
-    'avatar4': (lambda: avatar(PURPLE, GREEN, 'hood', 'E7AC80', 'smirk'), 10, 6, 240),
-}
+# ------------------------------------------------------------------ v5 toy set
+def gear_emblem(r, y, body=YELLOW, hole='D4A328'):
+    """The game's mark, facing the viewer: the same raised gear on coins and on the chest lock."""
+    return [prism(gear_points(r, r * 0.74, 8), r * 0.3, mat(body, 0.2, 0.4), (0, y, 0), bevel=r * 0.09),
+            torus(r * 0.33, r * 0.09, mat(body, 0.2, 0.4), (0, y - r * 0.17, 0)),
+            cyl(r * 0.28, r * 0.1, mat(hole, 0.25, 0.4), (0, y - r * 0.12, 0), (90, 0, 0), 32, r * 0.02)]
+
+
+def coin_disc(loc, r=1.0, rot=(0, 0, 0)):
+    """A thick gold coin facing the viewer with a raised rim and a gear."""
+    e = bpy.data.objects.new('coin', None)
+    bpy.context.collection.objects.link(e)
+    parts = [cyl(r, r * 0.34, mat('F2A900', 0.25, 0.5), (0, 0, 0), (90, 0, 0), 48, r * 0.09),
+             torus(r * 0.84, r * 0.12, mat(YELLOW, 0.22, 0.5), (0, -r * 0.17, 0)),
+             cyl(r * 0.72, r * 0.1, mat(GOLD, 0.25, 0.4), (0, -r * 0.16, 0), (90, 0, 0), 48, r * 0.03),
+             *gear_emblem(r * 0.54, -r * 0.23)]
+    for p in parts:
+        p.parent = e
+    e.location, e.rotation_euler = loc, [math.radians(v) for v in rot]
+    return e
+
+
+def coins():
+    for x, z, n in ((-1.15, 0, 3), (1.15, 0, 2)):
+        for i in range(n):
+            cyl(0.75, 0.24, mat(GOLD, 0.25, 0.5), (x, 0.1, 0.12 + i * 0.27), steps=40, bevel=0.08)
+            torus(0.58, 0.05, mat(YELLOW, 0.2, 0.5), (x, 0.1, 0.25 + i * 0.27), (90, 0, 0))
+    coin_disc((0, -0.45, 1.0), 1.0, (-6, 0, 0))
+    coin_disc((0.95, -0.95, 0.4), 0.5, (-10, 14, 0))
+    coin_disc((-0.45, 0.35, 1.75), 0.7, (0, -18, 0))
+
+
+def wheel_disc():
+    """The spinning part only: front view, so it rotates in 2D."""
+    colours = (RED, YELLOW, BLUE, 'C9D6F0', PURPLE, GREEN, ORANGE, TEAL)
+    for i, c in enumerate(colours):
+        a, b = math.radians(i * 45), math.radians((i + 1) * 45)
+        pts = [(0, 0)] + [(1.25 * math.cos(a + (b - a) * k / 8), 1.25 * math.sin(a + (b - a) * k / 8)) for k in range(9)]
+        prism(pts, 0.3, mat(c, 0.35), bevel=0.03)
+    torus(1.3, 0.12, mat(GOLD, 0.2, 0.6), (0, -0.05, 0))
+    for i in range(16):
+        a = math.radians(i * 22.5)
+        rivet(1.3 * math.cos(a), -0.18, 1.3 * math.sin(a), 0.055)
+    ball(0.24, mat(GOLD, 0.2, 0.6), (0, -0.2, 0))
+
+
+def wheel_pointer():
+    prism([(-0.4, 0.55), (0.4, 0.55), (0, -0.55)], 0.35, mat(RED, 0.2), bevel=0.12)
+    ball(0.17, mat(YELLOW, 0.2, 0.4), (0, -0.22, 0.25))
+
+
+def gift_part(part):
+    gift(RED, YELLOW)
+    for o in list(bpy.context.scene.collection.all_objects):
+        lid = o.type == 'MESH' and (o.location.z >= 1.3)
+        if lid != (part == 'lid'):
+            bpy.data.objects.remove(o)
+
+
+def shield(plus=False):
+    pts = [(-1.1, 0.85), (-0.55, 1.05), (0, 1.3), (0.55, 1.05), (1.1, 0.85), (1.0, -0.25), (0.6, -0.9), (0, -1.3), (-0.6, -0.9), (-1.0, -0.25)]
+    prism(pts, 0.42, mat(BLUE, 0.22), bevel=0.16)
+    prism([(x * 0.68, z * 0.68) for x, z in pts], 0.2, mat('14ADF9', 0.2), (0, -0.26, 0), bevel=0.08)
+    if plus:
+        plus_mark(0.15, 0.46, 0.2, (0, -0.4, 0.02))
+    else:
+        prism(star_points(0.52, 0.24), 0.16, mat(YELLOW, 0.2, 0.4), (0, -0.4, 0.02), bevel=0.05)
+
+
+def bullet(loc, tilt=0, s=1.0, tip=RED):
+    r = math.radians(tilt)
+    x, y, z = loc
+    for profile, m in (([(0.34 * s, -0.95 * s), (0.34 * s, 0.3 * s)], mat(GOLD, 0.22, 0.6)),
+                       ([(0.33 * s, 0.3 * s), (0.31 * s, 0.6 * s), (0.22 * s, 0.9 * s), (0.08 * s, 1.1 * s), (0.01, 1.14 * s)], mat(tip, 0.2, 0.2))):
+        lathe(profile, m, 32, loc, (0, tilt, 0))
+    cyl(0.4 * s, 0.18 * s, mat('D4A328', 0.3, 0.5), (x - 0.92 * s * math.sin(r), y, z - 0.92 * s * math.cos(r)), (0, tilt, 0))
+
+
+def streak(x, z, w):
+    box((w, 0.18, 0.2), mat('14ADF9', 0.3, 0, 0.4), (x, 0, z), bevel=0.09)
+
+
+def rapid_fire():
+    for z, x in ((0.75, 0.25), (-0.05, 0.6), (-0.85, 0.15)):
+        bullet((x, 0, z), 90, 0.55, BLUE)
+        streak(x - 1.45, z, 0.8)
+
+
+def heavy_rounds():
+    bullet((0, 0, 0), 24, 1.35, DARK)
+    torus(0.47, 0.09, mat(RED, 0.25), (-0.02, 0, -0.04), (90, 24, 0))
+
+
+def multishot():
+    for a in (-34, 0, 34):
+        r = math.radians(a)
+        bullet((1.15 * math.sin(r), 0, 1.15 * math.cos(r)), a, 0.72)
+
+
+def pierce():
+    torus(0.8, 0.22, mat(BLUE, 0.22), (0, 0, 0))
+    box((2.5, 0.28, 0.26), mat(YELLOW, 0.2, 0.3), (-0.1, -0.35, -0.1), (0, -35, 0), bevel=0.1)
+    prism([(-0.5, 0.52), (0.62, 0), (-0.5, -0.52), (-0.24, 0)], 0.36, mat(RED, 0.2), (1.02, -0.35, 0.69), (0, -35, 0), bevel=0.09)
+    fletch = [(-0.55, 0.44), (0.12, 0.44), (0.46, 0), (0.12, -0.44), (-0.55, -0.44), (-0.2, 0)]
+    prism(fletch, 0.22, mat(RED, 0.25), (-0.98, -0.35, -0.72), (0, -35, 0), bevel=0.07)
+
+
+def crit():
+    prism(star_points(1.45, 0.85, 10), 0.3, mat(RED, 0.22), (0, 0.15, 0), bevel=0.08)
+    torus(0.72, 0.15, mat(WHITE, 0.25), (0, -0.2, 0))
+    for a in (0, 90, 180, 270):
+        r = math.radians(a)
+        box((0.22, 0.24, 0.5), mat(WHITE, 0.25), (1.0 * math.sin(r), -0.22, 1.0 * math.cos(r)), (0, a, 0), bevel=0.08)
+    ball(0.26, mat(YELLOW, 0.2, 0.2, 0.4), (0, -0.3, 0))
+
+
+def frost():
+    m = mat('BFF0FF', 0.15, 0.1, 0.12)
+    for a in (0, 60, 120):
+        box((0.3, 0.3, 2.75), m, (0, 0, 0), (0, a, 0), bevel=0.14)
+    for k in range(6):
+        a = math.radians(k * 60)
+        for side in (-1, 1):
+            d = math.radians(k * 60 + side * 45)
+            cx, cz = 0.85 * math.sin(a) + 0.25 * math.sin(d), 0.85 * math.cos(a) + 0.25 * math.cos(d)
+            box((0.2, 0.24, 0.62), m, (cx, 0, cz), (0, k * 60 + side * 45, 0), bevel=0.09)
+    cyl(0.48, 0.42, mat('14ADF9', 0.15), (0, 0, 0), (90, 0, 0), 6, 0.1)
+
+
+def flame_points(s, dz=0):
+    pts = [(0, -1.2), (0.62, -1.02), (0.95, -0.45), (0.86, 0.15), (0.55, 0.62), (0.56, 0.18), (0.3, 0.1), (0.38, 0.75), (0.02, 1.45),
+           (-0.18, 0.85), (-0.55, 0.45), (-0.62, 0.8), (-0.92, 0.15), (-0.95, -0.45), (-0.62, -1.02)]
+    return [(x * s, z * s + dz) for x, z in pts]
+
+
+def incendiary():
+    prism(flame_points(1.15), 0.42, mat(RED, 0.25, 0, 0.15), bevel=0.14)
+    prism(flame_points(0.78, -0.34), 0.3, mat(ORANGE, 0.25, 0, 0.25), (0, -0.24, 0), bevel=0.1)
+    prism(flame_points(0.45, -0.68), 0.24, mat(YELLOW, 0.25, 0, 0.45), (0, -0.44, 0), bevel=0.08)
+
+
+def gear():
+    prism(gear_points(1.25, 0.95, 8), 0.5, mat(STEEL, 0.22, 0.6), bevel=0.12)
+    torus(0.45, 0.15, mat(BLUE, 0.22), (0, -0.28, 0))
+    cyl(0.32, 0.56, mat(INK, 0.4), (0, 0, 0), (90, 0, 0))
+
+
+def speaker():
+    prism([(-1.1, 0.42), (-0.55, 0.42), (0.25, 1.1), (0.25, -1.1), (-0.55, -0.42), (-1.1, -0.42)], 0.6, mat(BLUE, 0.22), bevel=0.16)
+    for r in (0.62, 1.05):
+        o = torus(r, 0.13, mat(YELLOW, 0.2, 0.3), (0.3, 0, 0), arc=0.28)
+        o.rotation_euler = (0, math.radians(50), 0)
+
+
+def music():
+    m = mat(PURPLE, 0.2)
+    for x, z in ((-0.7, -0.85), (0.75, -0.6)):
+        ball(0.46, m, (x, 0, z), (1.15, 0.8, 0.85))
+        box((0.2, 0.3, 1.7), m, (x + 0.38, 0, z + 0.85), bevel=0.08)
+    prism([(-0.42, 0.62), (1.23, 0.92), (1.23, 1.38), (-0.42, 1.08)], 0.36, m, bevel=0.12)
+
+
+def vibrate():
+    box((1.15, 0.4, 2.2), mat(BLUE, 0.22), (0, 0, 0), bevel=0.24)
+    box((0.86, 0.1, 1.6), mat('BFF0FF', 0.15, 0, 0.2), (0, -0.23, 0.08), bevel=0.06)
+    cyl(0.11, 0.08, mat(WHITE, 0.3), (0, -0.23, -0.9), (90, 0, 0))
+    for s in (-1, 1):
+        for x, h in ((0.95, 1.1), (1.3, 0.62)):
+            box((0.17, 0.25, h), mat(YELLOW, 0.2, 0.3), (x * s, 0, 0), bevel=0.08)
+
+
+def home():
+    """Garage: the home tab."""
+    box((2.4, 1.3, 1.5), mat(WHITE, 0.35), (0, 0, 0.75), bevel=0.14)
+    prism([(-1.55, 0), (1.55, 0), (0, 1.15)], 1.6, mat(RED, 0.25), (0, 0, 1.45), bevel=0.14)
+    box((1.55, 0.12, 1.05), mat(BLUE, 0.3), (0, -0.66, 0.55), bevel=0.05)
+    for z in (0.3, 0.6, 0.9):
+        box((1.36, 0.1, 0.11), mat('14ADF9', 0.3), (0, -0.73, z), bevel=0.04)
+
+
+def wheel():
+    colours = (RED, YELLOW, BLUE, WHITE, PURPLE, GREEN, ORANGE, TEAL)
+    for i, c in enumerate(colours):
+        a, b = math.radians(i * 45), math.radians((i + 1) * 45)
+        pts = [(0, 0)] + [(1.25 * math.cos(a + (b - a) * k / 6), 1.25 * math.sin(a + (b - a) * k / 6)) for k in range(7)]
+        prism(pts, 0.3, mat(c, 0.25), bevel=0.03)
+    torus(1.3, 0.17, mat(GOLD, 0.2, 0.6), (0, -0.05, 0))
+    for i in range(8):
+        a = math.radians(i * 45)
+        rivet(1.3 * math.cos(a), -0.22, 1.3 * math.sin(a), 0.09)
+    ball(0.32, mat(GOLD, 0.2, 0.6), (0, -0.2, 0))
+    prism([(-0.3, 0.45), (0.3, 0.45), (0, -0.22)], 0.3, mat(RED, 0.2), (0, -0.35, 1.36), bevel=0.09)
+
+
+def pointer():
+    """A toy glove with the index finger up, for tutorial hints."""
+    m = mat(WHITE, 0.3)
+    box((0.5, 0.55, 1.5), m, (-0.3, 0, 1.0), bevel=0.24)
+    box((1.45, 0.7, 1.05), m, (0.1, 0, -0.1), bevel=0.32)
+    for x in (0.2, 0.62):
+        box((0.42, 0.62, 0.55), m, (x, -0.02, 0.42), bevel=0.2)
+    box((0.48, 0.55, 0.95), m, (-0.72, -0.05, -0.05), (0, -35, 0), bevel=0.22)
+    box((1.2, 0.8, 0.5), mat(RED, 0.25), (0.1, 0, -0.82), bevel=0.14)
+
+
+def zombie():
+    zombie_skull()
+
+
+# name: (builder, turn around Z, camera pitch)
+T, P = -16, 14
+ITEMS = {name: (fn, turn, pitch) for name, fn, turn, pitch in (
+    ('coin', lambda: coin_disc((0, 0, 0)), -22, 8), ('coins', coins, T, 18),
+    ('giftBody', lambda: gift_part('body'), -26, 22), ('giftLid', lambda: gift_part('lid'), -26, 22),
+    ('wheelDisc', wheel_disc, 0, 0), ('wheelPointer', wheel_pointer, 0, 0),
+    ('gift', lambda: gift(RED, YELLOW), -26, 22), ('giftBlue', lambda: gift(BLUE, YELLOW), -26, 22),
+    ('home', home, T, P), ('cart', shop, -22, 16), ('map', road_map, T, P), ('trophy', trophy, T, 12),
+    ('crown', crown, T, P), ('wheel', wheel, T, 8), ('calendar', calendar, T, 12), ('tasks', tasks, T, P),
+    ('turret', crosshair, T, 10), ('bolt', bolt, T, 8), ('shield', shield, T, 10),
+    ('gear', gear, T, P), ('sound', speaker, T, P), ('music', music, T, P), ('vibrate', vibrate, T, P),
+    ('wrench', wrench, T, 10), ('star', star, T, 8), ('lock', lock, T, 10), ('check', check, T, 8),
+    ('noAds', lambda: tv(True), T, 10), ('playAd', lambda: tv(False), T, 10), ('skull', zombie_skull, T, 8),
+    ('pointer', pointer, -14, 10), ('noBanner', banner_off, T, 10),
+    ('perk_armor_plating', lambda: shield(True), T, 10), ('perk_crit', crit, T, 8),
+    ('perk_explosive_rounds', bomb, -8, 10), ('perk_frost', frost, T, 8),
+    ('perk_heavy_rounds', heavy_rounds, T, 10), ('perk_incendiary', incendiary, T, 8),
+    ('perk_multishot', multishot, T, 10), ('perk_pierce', pierce, T, 8),
+    ('perk_rapid_fire', rapid_fire, T, 10), ('perk_repair', medkit, -22, 18),
+    ('pedestal', pedestal, 0, 17), ('podium', podium, 0, 14),
+    ('medal1', lambda: medal('1', GOLD), -10, 6), ('medal2', lambda: medal('2', 'C9D6F0'), -10, 6),
+    ('medal3', lambda: medal('3', 'E0854A'), -10, 6),
+    ('safe', safe, T, 14), ('gem', gem, 0, 8),
+    ('avatar1', lambda: avatar(BLUE, YELLOW, 'helmet', 'FFC9A0', 'smile'), -12, 6),
+    ('avatar2', lambda: avatar(OLIVE, ORANGE, 'cap', 'C98A62', 'beard'), 12, 6),
+    ('avatar3', lambda: avatar(RED, TEAL, 'hawk', 'FFD3AE', 'grin'), -8, 6),
+    ('avatar4', lambda: avatar(PURPLE, GREEN, 'hood', 'E7AC80', 'smirk'), 10, 6),
+)}
+# same-coloured parts that must read as one shape get no lines between them
+MERGE = {'pointer', 'music', 'perk_frost', 'lock'}
+NO_GLOSS = {'wheelDisc'}  # it spins in the game: a painted highlight would turn with it
+RENDER = 1600  # long side of the render; the PNG is scaled down from it, so lines look the same on every icon
 
 
 def render(name):
-    build, turn, pitch, px = ITEMS[name]
+    build, turn, pitch = ITEMS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MATS.clear()
     scene = bpy.context.scene
@@ -598,54 +812,59 @@ def render(name):
     p = math.radians(pitch)
     cam.rotation_euler = (math.radians(90) - p, 0, 0)
     cam.location = (0, -30 * math.cos(p), 30 * math.sin(p))
+    # The gift layers share the frame of the whole closed box, so they stack 1:1 in Figma.
+    extra = []
+    if name in ('giftBody', 'giftLid'):
+        before = set(scene.collection.all_objects)
+        gift(RED, YELLOW)
+        extra = [o for o in scene.collection.all_objects if o not in before]
+        for o in extra:
+            if o.parent is None:
+                o.parent = root
     bpy.context.view_layer.update()
 
     # Frame exactly what was built.
     view = cam.matrix_world.inverted()
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    points = []
-    for o in scene.collection.all_objects:
+    world = []
+    for o in (extra or scene.collection.all_objects):
         if o.type in ('MESH', 'FONT'):
             e = o.evaluated_get(depsgraph)
-            points += [view @ (e.matrix_world @ Vector(c)) for c in e.bound_box]
+            world += [e.matrix_world @ Vector(c) for c in e.bound_box]
+    for o in extra:
+        bpy.data.objects.remove(o)
+    points = [view @ v for v in world]
     xs, ys = [v.x for v in points], [v.y for v in points]
     w, h = max(xs) - min(xs), max(ys) - min(ys)
     cam.location += cam.matrix_world.to_3x3() @ Vector(((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2, 0))
-    scale = 1.1
-    cam.data.ortho_scale = max(w, h) * scale
-    scene.render.resolution_x = max(64, round(px * w / max(w, h)))
-    scene.render.resolution_y = max(64, round(px * h / max(w, h)))
+    cam.data.ortho_scale = max(w, h) * 1.1
+    scene.render.resolution_x = max(64, round(RENDER * w / max(w, h)))
+    scene.render.resolution_y = max(64, round(RENDER * h / max(w, h)))
+    paint.cycles(scene)
+    bpy.context.view_layer.update()
 
-    def sun(energy, color, rot):
-        light = bpy.data.lights.new('sun', 'SUN')
-        light.energy, light.color, light.angle = energy, color, math.radians(30)
-        o = bpy.data.objects.new('sun', light)
-        scene.collection.objects.link(o)
-        o.rotation_euler = [math.radians(v) for v in rot]
+    objs = [o for o in scene.collection.all_objects if o.type in ('MESH', 'FONT')]
+    glowing = {o for o in objs if o.data.materials[0].name.startswith(tuple(m.name for k, m in MATS.items() if k[1]) or '~')}
+    group = (lambda o: o.data.materials[0].name) if name in MERGE else (lambda o: o)
+    color, idmap, ids = paint.passes(scene, objs, group=group)
+    paint.inner_lines(color, idmap)
+    if name not in NO_GLOSS:
+        paint.gloss(color, idmap, sorted({ids[o] for o in objs if o not in glowing}))
+    y0, y1, x0, x1 = paint.bbox(color, margin=0)
+    width = round(max(y1 - y0, x1 - x0) * 0.012)
+    image = paint.outline(color, width)
 
-    sun(3.0, (1.0, 0.96, 0.9), (38, -32, 0))
-    sun(1.1, (0.62, 0.72, 1.0), (70, 55, 0))
-    sun(2.2, (0.9, 0.55, 1.0), (-52, 28, 0))
-
-    world = bpy.data.worlds.new('w')
-    scene.world = world
-    world.use_nodes = True
-    bg = world.node_tree.nodes['Background']
-    bg.inputs['Color'].default_value = (0.55, 0.56, 0.75, 1)
-    bg.inputs['Strength'].default_value = 0.75
-
-    scene.render.engine = 'CYCLES'
-    scene.cycles.samples = 48
-    scene.cycles.use_denoising = True
-    scene.render.film_transparent = True
-    scene.view_settings.view_transform = 'Standard'
-    scene.render.image_settings.file_format = 'PNG'
-    scene.render.image_settings.color_mode = 'RGBA'
-    scene.render.filepath = os.path.join(OUT, f'{name}.png')
-    bpy.ops.render.render(write_still=True)
-    print('rendered', name)
+    source = None
+    if extra:  # gift layers: the whole box decides the scale and the place, not the layer
+        uv = [world_to_camera_view(scene, cam, v) for v in world]
+        us, vs = [v.x * scene.render.resolution_x for v in uv], [v.y * scene.render.resolution_y for v in uv]
+        source = (int(min(vs)) - width, int(max(vs)) + width, int(min(us)) - width, int(max(us)) + width)
+        a, b = paint.BOXES['giftBody'], paint.BOXES['giftLid']
+        paint.BOXES[name] = [a[0], a[1], min(a[2], b[2]), min(a[3], b[3]), max(a[4], b[4]), max(a[5], b[5])]
+    paint.save_like(os.path.join(OUT, f'{name}.png'), image, name, source)
 
 
-os.makedirs(OUT, exist_ok=True)
-for item in (ONLY or ITEMS):
-    render(item)
+if __name__ == '__main__':  # render_chest.py imports the mesh helpers
+    os.makedirs(OUT, exist_ok=True)
+    for item in (ONLY or ITEMS):
+        render(item)
