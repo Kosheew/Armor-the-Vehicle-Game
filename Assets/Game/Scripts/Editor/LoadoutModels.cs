@@ -37,7 +37,7 @@ namespace ArmorRush.EditorTools
             { "Shotgun1", ShotgunBase }, { "Shotgun2", ShotgunWide }, { "Shotgun3", ShotgunDrum },
             { "Rocket1", RocketPair }, { "Rocket2", RocketTop }, { "Rocket3", RocketPods },
             { "Stage1", SidePipes }, { "Stage2", Wing }, { "Stage3", Stacks }, { "Stage4", Banners },
-            { "RocketShell", RocketShell }
+            { "RocketShell", RocketShell }, { "Wheel", TurningWheel }
         };
 
         public static Mesh Build(string name)
@@ -54,6 +54,26 @@ namespace ArmorRush.EditorTools
             int index = Array.IndexOf(Palette, color);
             if (index < 0) throw new ArgumentException($"No colour {color} in the palette of the car");
             return new Vector2((index % 8 + 0.5f) / 8f, 1f - (index / 8 + 0.5f) / 4f);
+        }
+
+        // One wheel for every car, a metre in radius and in width; the bolts and lugs show that it turns.
+        private static void TurningWheel(KitMesh m)
+        {
+            var along = new Vector3(0f, 0f, 90f);
+            m.Tube(Vector3.zero, 0.96f, 0.98f, "rubber", 14, -1f, along);
+            m.Tube(Vector3.zero, 0.58f, 1.04f, "metal_dark", 10, -1f, along);
+            m.Tube(Vector3.zero, 0.2f, 1.14f, "gold", 6, -1f, along);
+            for (int i = 0; i < 10; i++)
+            {
+                m.At(Vector3.zero, new Vector3(i * 36f, 0f, 0f),
+                    lug => lug.Box(new Vector3(0f, 0.94f, 0f), new Vector3(1f, 0.12f, 0.26f), "metal_dark"));
+            }
+
+            for (int i = 0; i < 5; i++)
+            {
+                m.At(Vector3.zero, new Vector3(i * 72f, 0f, 0f),
+                    spoke => spoke.Box(new Vector3(0f, 0.34f, 0f), new Vector3(1.1f, 0.44f, 0.16f), "metal_light"));
+            }
         }
 
         private static void Wheel(KitMesh m, float side, float z, float radius, float width)

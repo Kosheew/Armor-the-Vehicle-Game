@@ -10,14 +10,12 @@ namespace ArmorRush.UI
 {
     public class GarageScreen : UIView
     {
-        private const float DriveDelay = 0.3f;
-
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private UpgradeRow[] rows;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button playButton;
         [SerializeField] private TMP_Text playText;
-        [SerializeField] private GaragePreview preview;
+        [SerializeField] private NewPartBanner banner;
         [SerializeField] private Button lookButton;
         [SerializeField] private GameObject lookBadge;
 
@@ -39,7 +37,7 @@ namespace ArmorRush.UI
             return null;
         }
 
-        public void Bind(ProgressService progress, GarageStats stats, ISoundService sound, IVibrationService vibration,
+        public void Bind(ProgressService progress, GarageStats stats, CarKit kit, ISoundService sound, IVibrationService vibration,
             Action close, Action play, FtueService ftue, LoadoutService loadout, Action look)
         {
             _loadout = loadout;
@@ -62,7 +60,11 @@ namespace ArmorRush.UI
                     sound.Play(SoundId.Upgrade);
                     vibration.Play(VibrationId.Upgrade);
                     bought.Celebrate();
-                    if (preview.Upgrade(_progress)) sound.PlayDelayed(SoundId.NewPart, 0.18f);
+                    if (kit.Apply(_progress.GetUpgradeLevel, true))
+                    {
+                        banner.Pop();
+                        sound.PlayDelayed(SoundId.NewPart, 0.18f);
+                    }
                     Refresh();
                 });
             }
@@ -78,8 +80,8 @@ namespace ArmorRush.UI
         public void Return()
         {
             Show();
+            banner.gameObject.SetActive(false);
             Refresh();
-            preview.DriveIn(DriveDelay);
         }
 
         private void Refresh()

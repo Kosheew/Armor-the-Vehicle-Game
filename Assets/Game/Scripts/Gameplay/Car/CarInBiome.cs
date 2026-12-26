@@ -13,7 +13,7 @@ namespace ArmorRush.Gameplay
         [SerializeField] private GameObject headlights;
 
         private Ground _ground;
-        private bool _swings;
+        private bool _swings, _night;
         private float _time;
         private Vector3 _position;
         private Quaternion _rotation;
@@ -25,9 +25,13 @@ namespace ArmorRush.Gameplay
             _swings = biome.rule == BiomeRule.Ice;
             _position = transform.position;
             _rotation = transform.rotation;
-            headlights.SetActive(biome.rule == BiomeRule.Night);
+            _night = biome.rule == BiomeRule.Night;
+            Lights(false);
             enabled = _swings;
         }
+
+        /// <summary>Turns the headlights on for a drive; at night they never go out.</summary>
+        public void Lights(bool on) => headlights.SetActive(on || _night);
 
         // The barrel aims in world space, so only the car body and the muzzle swing.
         private void Update()

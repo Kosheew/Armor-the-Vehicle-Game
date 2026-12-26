@@ -21,6 +21,7 @@ namespace ArmorRush.Installers
         [SerializeField] private Ground ground;
         [SerializeField] private EnemyManager enemyManager;
         [SerializeField] private UIRoot ui;
+        [SerializeField] private GarageStage garage;
 
         public override void InstallBindings()
         {
@@ -31,6 +32,8 @@ namespace ArmorRush.Installers
             Container.BindInstance(ground);
             Container.BindInstance(enemyManager);
             Container.BindInstance(ui);
+            Container.BindInstance(garage);
+            Container.Bind<GarageDrive>().AsSingle();
             Container.BindInterfacesAndSelfTo<Car>().FromInstance(car);
 
             Container.Bind<RunModifiers>()

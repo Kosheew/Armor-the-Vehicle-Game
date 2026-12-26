@@ -59,6 +59,35 @@ built from Figma v5 one to one, with real logic, a versioned save and simulated 
 - **Risky rules have tests**: `SaveMigration`, double claims, day change, clock moved back,
   repeated transaction. These are the tests to copy first for a new feature.
 
+## The live 3D menu and garage (T-099)
+
+The menu, the garage and the fight are one place in `Game.unity`. There is no drawn car and no 2D shutter:
+the player's own car drives between the road and the lift, and one camera goes with it.
+
+| Part | Where | Rule |
+| --- | --- | --- |
+| The garage | `Editor/GarageBuilder.cs` -> `GarageStage` | Child of `Ground`: it stays behind when the run starts and sleeps at the first wrap of the road |
+| The way | `Gameplay/World/GaragePath.cs` | Straight, quarter turn, straight. The car backs in and leaves nose first on the same line; tested in `GaragePathTests` |
+| The drive | `Gameplay/Car/GarageDrive.cs` | A plain class ticked by `GameController` just before the camera; `IsBusy` locks every button through `UIRoot.IsBusy` |
+| The camera | `Gameplay/World/CameraRig.cs` | Shots `Menu`, `Garage`, `Look`, `Chase` are orbits around the car, so any two of them join without a cut |
+| Life | `CarWheels`, `DriveFx`, `CarInBiome.Lights` | Wheels turn by metres driven, dust follows the car, headlights are on during a drive |
+| Finger | `UI/CarTurner.cs` | A clear picture behind the screen; it turns the car and the lift |
+
+- A drive takes `GarageDrive.Seconds` (1.35 s). A tap makes the drive and the camera 2.6 times faster together.
+- PLAY in the garage is one move: lift down, out of the gate, and the road starts at full speed (`rolling`).
+- GARAGE after a lost run reloads the scene and opens it with `PutInGarage` + `Cut(Garage)`, no drive.
+- Upgrades, weapon and paint need no preview copy: `CarKit.Apply` changes the only car there is.
+
+Pitfalls:
+
+- **Things of the road in the yard.** The garage stands over the seam of two calm tiles. `RoadTiles` leaves
+  rails, kerbs and bushes out there (`InYard`, `Edges`); new roadside things of look 0 must do the same.
+- **A light near the gate burns a white spot on it.** The glow is on only while the gate is nearly open.
+- **Order in the frame.** The drive moves the car first, the camera ticks after it. The other way round the
+  car trembles in the picture.
+- **Unscaled time with a cap** (0.05 s): a long frame must not swallow a drive.
+- **Pictures on 3:4.** A wide screen shows more to the sides, not below: check the car against the cards there.
+
 ## Adding one more meta feature
 
 1. Config class + asset in `MetaConfigBuilder`, rules class, service, tests.

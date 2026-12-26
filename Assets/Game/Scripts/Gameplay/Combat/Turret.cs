@@ -31,6 +31,7 @@ namespace ArmorRush.Gameplay
         private int _fanSide;
         private TurretRecoil _recoil;
         private bool _slides;
+        private Transform _car;
         private float _yaw;
         private float _yawSpeed;
         private float _spin;
@@ -59,6 +60,7 @@ namespace ArmorRush.Gameplay
         public void Init()
         {
             _mainCamera = Camera.main;
+            _car = GetComponentInParent<Car>().transform;
             _recoil = GetComponentInChildren<TurretRecoil>(true);
             _aimPlane = new Plane(Vector3.up, new Vector3(0, muzzlePoint.position.y, 0));
             // The barrel does not point along the turret's own forward axis.
@@ -75,13 +77,16 @@ namespace ArmorRush.Gameplay
         }
 
         /// <summary>Idle movement while the car waits in the menu.</summary>
-        public void LookAround() => TurnTo(Mathf.Sin(Time.time * 0.6f) * 30f, 2f);
+        public void LookAround() => TurnTo(CarYaw + Mathf.Sin(Time.time * 0.6f) * 30f, 2f);
 
         public void Center()
         {
             _aimYaw = 0f;
-            TurnTo(0f, 5f);
+            TurnTo(CarYaw, 5f);
         }
+
+        // On the way to the garage and on its lift the car does not look along the road.
+        private float CarYaw => _car.eulerAngles.y;
 
         private void ReadAim(Vector2 screenPosition)
         {

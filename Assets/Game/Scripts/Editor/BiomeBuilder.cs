@@ -196,6 +196,8 @@ namespace ArmorRush.EditorTools
                 renderer.renderMode = ParticleSystemRenderMode.Mesh;
                 renderer.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
                 var main = dust[i].main;
+                // The dust stays where the wheels threw it up while the car drives to the garage.
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
                 main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
                 var lift = dust[i].velocityOverLifetime;
                 lift.enabled = true;
@@ -206,7 +208,7 @@ namespace ArmorRush.EditorTools
             }
 
             var fx = root.AddComponent<DriveFx>();
-            UIKit.Set(fx, "systems", new[] { wind, dust[0], dust[1] });
+            UIKit.Set(fx, "systems", new[] { wind });
             UIKit.Set(fx, "dust", dust);
         }
 

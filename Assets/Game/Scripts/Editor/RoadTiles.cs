@@ -13,6 +13,9 @@ namespace ArmorRush.EditorTools
         private const float Half = 26.25f;
         private const float Road = 9f;
         private const float Side = 48f;
+        // The garage stands over the seam of two calm pieces, right of the road: only the middle keeps its roadside.
+        private const float YardFrom = -8f;
+        private const float YardTo = 9f;
 
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -39,7 +42,7 @@ namespace ArmorRush.EditorTools
 
         // ---- what lies on the road: close to the car, so it is what shows the speed
 
-        private static void Lanes(KitMesh k, string line, string edge, bool worn = false)
+        private static void Lanes(KitMesh k, int look, string line, string edge, bool worn = false)
         {
             const int dashes = 7;
             for (int i = 0; i < dashes; i++)
@@ -55,9 +58,20 @@ namespace ArmorRush.EditorTools
             for (int side = -1; side <= 1; side += 2)
             {
                 k.Flat(side * 8.35f, 0f, 0.24f, Half * 2f, edge);
-                k.Box(V(side * (Road + 0.12f), 0f, 0f), V(0.3f, 0.22f, Half * 2f), "C9CBD3");
             }
+
+            Edges(k, look, Road + 0.12f, (m, length) => m.Box(Vector3.zero, V(0.3f, 0.22f, length), "C9CBD3"));
         }
+
+        /// <summary>The same long thing along both sides of the road; the yard of the garage stays open.</summary>
+        private static void Edges(KitMesh k, int look, float x, Action<KitMesh, float> draw)
+        {
+            k.At(V(-x, 0f, 0f), 180f, m => draw(m, Half * 2f));
+            if (look != 0) k.At(V(x, 0f, 0f), 0f, m => draw(m, Half * 2f));
+            else k.At(V(x, 0f, (YardFrom + YardTo) * 0.5f), 0f, m => draw(m, YardTo - YardFrom));
+        }
+
+        private static bool InYard(int look, float side, float z) => look == 0 && side > 0f && (z < YardFrom || z > YardTo);
 
         private static void Patches(KitMesh k, System.Random random, int count, params string[] colors)
         {
@@ -124,38 +138,39 @@ namespace ArmorRush.EditorTools
         }
 
         /// <summary>Scatters things over the roadside; tall ones stay away from the calm look.</summary>
-        private static void Scatter(KitMesh k, System.Random random, int count, float near, float far, Action<KitMesh, int> draw)
+        private static void Scatter(KitMesh k, int look, System.Random random, int count, float near, float far,
+            Action<KitMesh, int> draw)
         {
             for (int i = 0; i < count; i++)
             {
                 float side = i % 2 == 0 ? 1f : -1f;
                 float z = -Half + (i + Range(random, 0.2f, 0.8f)) * Half * 2f / count;
                 int index = i;
-                k.At(V(side * Range(random, near, far), -0.1f, z), Range(random, 0f, 360f), m => draw(m, index),
-                    Range(random, 0.8f, 1.25f));
+                float x = Range(random, near, far), yaw = Range(random, 0f, 360f), scale = Range(random, 0.8f, 1.25f);
+                if (InYard(look, side, z)) continue;
+                k.At(V(side * x, -0.1f, z), yaw, m => draw(m, index), scale);
             }
         }
 
         private static void Highway(KitMesh k, int look, System.Random random)
         {
             const string leaf = "8CC63F", shade = "5E9E3A", metal = "D5D9E2", post = "8A8FA0";
-            Lanes(k, "FFFFFF", "FFD23F");
+            Lanes(k, look, "FFFFFF", "FFD23F");
             Patches(k, random, 6, "5C6278", "666D84", "525870");
             Skids(k, random, "3C4152");
             Crack(k, random, "3C4152");
             Crack(k, random, "3C4152");
             Manhole(k, look % 2 == 0 ? 5.4f : -5.6f, 9f);
             Arrow(k, look % 2 == 0 ? 0f : 5.6f, -13f, "FFFFFF");
-            for (int side = -1; side <= 1; side += 2)
-                k.At(V(side * 10f, 0f, 0f), side > 0 ? 0f : 180f, m => RoadProps.Rail(m, Half * 2f, metal, post));
+            Edges(k, look, 10f, (m, length) => RoadProps.Rail(m, length, metal, post));
 
-            Scatter(k, random, look == 0 ? 10 : 8, 11.2f, 17f, (m, i) => RoadProps.Bush(m, leaf, shade));
-            Scatter(k, random, 6, 11f, 26f, (m, i) => m.Disc(0f, 0f, 2.2f, i % 2 == 0 ? "7DB23C" : "A7C95E", 8, 0.02f));
+            Scatter(k, look, random, look == 0 ? 10 : 8, 11.2f, 17f, (m, i) => RoadProps.Bush(m, leaf, shade));
+            Scatter(k, look, random, 6, 11f, 26f, (m, i) => m.Disc(0f, 0f, 2.2f, i % 2 == 0 ? "7DB23C" : "A7C95E", 8, 0.02f));
             if (look == 0) return;
 
             Both(k, 10.6f, -14f, m => RoadProps.Lamp(m, "6B7080", "*FFE9A0"));
             Both(k, 10.6f, 12f, m => RoadProps.Lamp(m, "6B7080", "*FFE9A0"));
-            Scatter(k, random, 10, 14f, 30f, (m, i) => RoadProps.Tree(m, "7A5236", leaf, shade, 4.5f + i % 3));
+            Scatter(k, look, random, 10, 14f, 30f, (m, i) => RoadProps.Tree(m, "7A5236", leaf, shade, 4.5f + i % 3));
             switch (look)
             {
                 case 1:
@@ -182,7 +197,7 @@ namespace ArmorRush.EditorTools
 
         private static void Desert(KitMesh k, int look, System.Random random)
         {
-            Lanes(k, "FFF0CF", "F7D9A0", true);
+            Lanes(k, look, "FFF0CF", "F7D9A0", true);
             Patches(k, random, 5, "93806F", "A89683", "8A7768");
             // Sand blown over the edge of the road.
             for (int i = 0; i < 9; i++)
@@ -195,12 +210,12 @@ namespace ArmorRush.EditorTools
             Crack(k, random, "6E5D50");
             Crack(k, random, "6E5D50");
             Skids(k, random, "6E5D50");
-            Scatter(k, random, 10, 10.6f, 16f, (m, i) => RoadProps.Rock(m, "C9804A", "E3A266", 0.5f + i % 3 * 0.3f));
-            Scatter(k, random, 6, 11f, 28f, (m, i) => m.Disc(0f, 0f, 3f, i % 2 == 0 ? "D9964F" : "EDB878", 9, 0.02f));
+            Scatter(k, look, random, 10, 10.6f, 16f, (m, i) => RoadProps.Rock(m, "C9804A", "E3A266", 0.5f + i % 3 * 0.3f));
+            Scatter(k, look, random, 6, 11f, 28f, (m, i) => m.Disc(0f, 0f, 3f, i % 2 == 0 ? "D9964F" : "EDB878", 9, 0.02f));
             if (look == 0) return;
 
-            Scatter(k, random, 7, 10.8f, 19f, (m, i) => RoadProps.Cactus(m, 2.4f + i % 3 * 0.8f));
-            Scatter(k, random, 5, 22f, 38f, (m, i) => RoadProps.Rock(m, "B96E42", "DB9358", 4f + i % 3 * 1.6f));
+            Scatter(k, look, random, 7, 10.8f, 19f, (m, i) => RoadProps.Cactus(m, 2.4f + i % 3 * 0.8f));
+            Scatter(k, look, random, 5, 22f, 38f, (m, i) => RoadProps.Rock(m, "B96E42", "DB9358", 4f + i % 3 * 1.6f));
             switch (look)
             {
                 case 1:
@@ -228,7 +243,7 @@ namespace ArmorRush.EditorTools
 
         private static void Frozen(KitMesh k, int look, System.Random random)
         {
-            Lanes(k, "FFFFFF", "9AD3F2", true);
+            Lanes(k, look, "FFFFFF", "9AD3F2", true);
             Patches(k, random, 5, "7F95B5", "92A7C4", "8CA0BE");
             // Sheets of ice with a brighter heart: this is what the car slides on.
             for (int i = 0; i < 5; i++)
@@ -239,13 +254,12 @@ namespace ArmorRush.EditorTools
             }
 
             Crack(k, random, "5F7596");
-            for (int side = -1; side <= 1; side += 2)
-                k.At(V(side * 10.2f, 0f, 0f), 0f, m => RoadProps.SnowBank(m, Half * 2f));
-            Scatter(k, random, 8, 12f, 18f, (m, i) => RoadProps.Rock(m, "7D8FAE", "F6FBFF", 0.8f + i % 3 * 0.4f));
+            Edges(k, look, 10.2f, RoadProps.SnowBank);
+            Scatter(k, look, random, 8, 12f, 18f, (m, i) => RoadProps.Rock(m, "7D8FAE", "F6FBFF", 0.8f + i % 3 * 0.4f));
             if (look == 0) return;
 
-            Scatter(k, random, 12, 12.6f, 32f, (m, i) => RoadProps.Pine(m, 5f + i % 4, "2F7D78", "F6FBFF"));
-            Scatter(k, random, 4, 30f, 42f, (m, i) => RoadProps.Rock(m, "8EA2C2", "FFFFFF", 6f + i % 2 * 2f));
+            Scatter(k, look, random, 12, 12.6f, 32f, (m, i) => RoadProps.Pine(m, 5f + i % 4, "2F7D78", "F6FBFF"));
+            Scatter(k, look, random, 4, 30f, 42f, (m, i) => RoadProps.Rock(m, "8EA2C2", "FFFFFF", 6f + i % 2 * 2f));
             switch (look)
             {
                 case 1:
@@ -267,7 +281,7 @@ namespace ArmorRush.EditorTools
         private static void Tunnel(KitMesh k, int look, System.Random random)
         {
             string lamp = look == 2 ? "*FF5A3C" : look == 3 ? "*4FE0FF" : "*FFC659";
-            Lanes(k, "D9DCF0", "FFC21F");
+            Lanes(k, look, "D9DCF0", "FFC21F");
             Patches(k, random, 5, "3D4260", "474C6C", "383C58");
             Skids(k, random, "2A2D44");
             Manhole(k, look % 2 == 0 ? 0f : 6f, -6f);
@@ -283,7 +297,7 @@ namespace ArmorRush.EditorTools
             if (look == 0)
             {
                 // The way in: low walls only, the cameras of the menu look over them.
-                for (int side = -1; side <= 1; side += 2) k.Box(V(side * 10.3f, 0.45f, 0f), V(0.8f, 0.9f, Half * 2f), "6A70A0");
+                Edges(k, look, 10.3f, (m, length) => m.Box(V(0f, 0.45f, 0f), V(0.8f, 0.9f, length), "6A70A0"));
                 return;
             }
 
@@ -307,13 +321,13 @@ namespace ArmorRush.EditorTools
 
         private static void City(KitMesh k, int look, System.Random random)
         {
-            Lanes(k, "E8C9A8", "FF9A3C", true);
+            Lanes(k, look, "E8C9A8", "FF9A3C", true);
             Patches(k, random, 6, "4A3440", "543C48", "3F2C38");
             Skids(k, random, "2A1C24");
             for (int i = 0; i < 3; i++) Crack(k, random, "*FF5A1F", 0.14f);
             Crack(k, random, "2A1C24", 0.3f);
-            Scatter(k, random, 9, 10.4f, 15f, (m, i) => RoadProps.Rubble(m, "8A6A66", "54404A", i));
-            Scatter(k, random, 5, 11f, 16f, (m, i) => RoadProps.Flame(m, 0.9f + i % 2 * 0.4f));
+            Scatter(k, look, random, 9, 10.4f, 15f, (m, i) => RoadProps.Rubble(m, "8A6A66", "54404A", i));
+            Scatter(k, look, random, 5, 11f, 16f, (m, i) => RoadProps.Flame(m, 0.9f + i % 2 * 0.4f));
             if (look == 0) return;
 
             for (int i = 0; i < 4; i++)

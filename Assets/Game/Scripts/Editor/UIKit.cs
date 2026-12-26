@@ -25,6 +25,10 @@ namespace ArmorRush.EditorTools
 
         private static TMP_FontAsset _font;
         private static Material _outline;
+
+        /// <summary>The font of the game, once <see cref="CreateFont"/> ran.</summary>
+        public static TMP_FontAsset Font => _font;
+
         private static readonly System.Collections.Generic.Dictionary<string, Material> Outlines =
             new System.Collections.Generic.Dictionary<string, Material>();
 
