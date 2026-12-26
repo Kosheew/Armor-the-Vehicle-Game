@@ -17,6 +17,6 @@ return {swapped:n,left,frames:by};''' % json.dumps(pairs)
 code = 'const page=figma.currentPage;\n' + code
 with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as t:
     t.write(code)
-r = subprocess.run(['node', '/Users/macbook/Documents/Racoons-Games-AI/tools/figma.mjs', 'run', t.name, '--file',
+r = subprocess.run(['node', '/Users/macbook/Documents/Unity-Game-Ai/tools/figma.mjs', 'run', t.name, '--file',
                     'https://www.figma.com/design/hQyYYpibeteMZupj24EZd5'], capture_output=True, text=True)
 print(len(pairs), 'pairs', r.stdout or r.stderr)

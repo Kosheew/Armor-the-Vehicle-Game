@@ -3,7 +3,7 @@
 usage: python3 -I Docs/Art/figma/upload.py file.png [...]   (run from the repo root)"""
 import base64, json, os, re, subprocess, sys, tempfile
 
-FIGMA = '/Users/macbook/Documents/Racoons-Games-AI/tools/figma.mjs'
+FIGMA = '/Users/macbook/Documents/Unity-Game-Ai/tools/figma.mjs'
 FILE = 'https://www.figma.com/design/hQyYYpibeteMZupj24EZd5'
 OUT = 'Docs/Art/figma/icons.js'
 
