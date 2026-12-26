@@ -20,6 +20,8 @@ TONES = {
     'red': ('6E0C24', 'BE0A0E', 'EC1C14', 'FF6A4C'),
     'blue': ('132C78', '0560C0', '0A88E8', '3CC6FF'),
     'cap': ('17388C', '0A70CE', '16A2F6', '74DCFF'),
+    'pink': ('5E0A44', 'B41082', 'EC2E9E', 'FF82D0'),
+    'plum': ('22084E', '4A149A', '7A2AD8', 'B46CFF'),
     'royal': ('0E1458', '1E2E96', '2E4BD0', '6E8CFF'),
     'yellow': ('8A4A08', 'E08C00', 'FFC30A', 'FFEE5A'),
     'gold': ('7A3C08', 'D07400', 'F8AC00', 'FFD838'),

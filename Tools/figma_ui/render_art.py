@@ -363,10 +363,16 @@ def medkit():
 
 
 def wrench():
+    """A double-ended spanner on the diagonal: open jaw up, ring down (a gear would read as settings)."""
     m = mat(STEEL, 0.22, 0.65)
-    prism(gear_points(1.05, 0.8, 9), 0.42, m, (0, 0, 0), bevel=0.08)
-    cyl(0.4, 0.5, mat(ORANGE, 0.3), (0, 0, 0), (90, 0, 0))
-    cyl(0.16, 0.56, mat(INK, 0.4), (0, 0, 0), (90, 0, 0))
+    jaw = [(0.66 * math.cos(math.radians(a)), 0.66 * math.sin(math.radians(a))) for a in range(125, 416, 10)]
+    jaw += [(0.33, 0.62), (0.28, 0.0), (-0.28, 0.0), (-0.33, 0.62)]
+    turn = (0, 42, 0)
+    u = (math.sin(math.radians(42)), math.cos(math.radians(42)))
+    prism(jaw, 0.3, m, (1.0 * u[0], 0, 1.0 * u[1]), turn, bevel=0)  # a bevel self-intersects in the mouth
+    box((0.48, 0.36, 1.75), m, (0, 0, 0), turn, bevel=0.14)
+    torus(0.38, 0.2, m, (-1.15 * u[0], 0, -1.15 * u[1]))
+    box((0.62, 0.5, 0.8), mat(ORANGE, 0.3), (-0.2 * u[0], 0, -0.2 * u[1]), turn, bevel=0.2)
 
 
 def star():
@@ -580,6 +586,41 @@ def coins():
     coin_disc((-0.45, 0.35, 1.75), 0.7, (0, -18, 0))
 
 
+def money_bag(loc, s=1.0):
+    """A tied sack with the coin's gear on it."""
+    x, y, z = loc
+    cloth = mat('C8823C', 0.5)
+    profile = [(0.55, 0.0), (0.98, 0.2), (1.12, 0.62), (0.98, 1.15), (0.62, 1.55), (0.34, 1.78), (0.36, 1.9),
+               (0.62, 2.22), (0.5, 2.28), (0.01, 2.1)]
+    lathe([(r * s, h * s) for r, h in profile], cloth, 40, loc)
+    torus(0.37 * s, 0.11 * s, mat(RED, 0.3), (x, y, z + 1.84 * s), (90, 0, 0))
+    coin_disc((x, y - 1.08 * s, z + 0.72 * s), 0.5 * s)
+
+
+def stack(x, y, n, r=0.55):
+    for i in range(n):
+        cyl(r, 0.22, mat(GOLD, 0.25, 0.5), (x, y, 0.11 + i * 0.25), steps=40, bevel=0.07)
+        torus(r * 0.78, 0.045, mat(YELLOW, 0.2, 0.5), (x, y, 0.23 + i * 0.25), (90, 0, 0))
+
+
+def coins_medium():
+    money_bag((0, 0.2, 0))
+    stack(-1.3, -0.3, 3)
+    stack(1.3, -0.2, 4)
+    coin_disc((0.75, -1.15, 0.45), 0.52, (-10, 12, 0))
+    coin_disc((-0.7, -1.1, 0.4), 0.46, (-10, -14, 0))
+
+
+def coins_large():
+    money_bag((0, 0.5, 0.35), 1.35)
+    money_bag((-1.75, 0.35, 0), 0.82)
+    money_bag((1.75, 0.35, 0), 0.82)
+    for x, y, n in ((-1.95, -0.75, 3), (-0.95, -0.95, 5), (0.95, -0.95, 4), (1.95, -0.75, 2), (0, -0.8, 2)):
+        stack(x, y, n, 0.5)
+    for x, z, r, roll in ((0.0, 0.72, 0.68, 0), (-1.5, 0.3, 0.42, -18), (1.5, 0.34, 0.45, 18), (0.6, 0.22, 0.34, 8)):
+        coin_disc((x, -1.55, z), r, (-10, roll, 0))
+
+
 def wheel_disc():
     """The spinning part only: front view, so it rotates in 2D."""
     colours = (RED, YELLOW, BLUE, 'C9D6F0', PURPLE, GREEN, ORANGE, TEAL)
@@ -631,9 +672,9 @@ def streak(x, z, w):
 
 
 def rapid_fire():
-    for z, x in ((0.75, 0.25), (-0.05, 0.6), (-0.85, 0.15)):
-        bullet((x, 0, z), 90, 0.55, BLUE)
-        streak(x - 1.45, z, 0.8)
+    for z, x in ((0.72, 0.15), (0.0, 0.6), (-0.72, 0.05)):
+        bullet((x, 0, z), 90, 0.8, RED)
+        box((0.9, 0.22, 0.26), mat(ORANGE, 0.3, 0, 0.3), (x - 1.45, 0, z), bevel=0.12)
 
 
 def heavy_rounds():
@@ -761,6 +802,7 @@ def zombie():
 T, P = -16, 14
 ITEMS = {name: (fn, turn, pitch) for name, fn, turn, pitch in (
     ('coin', lambda: coin_disc((0, 0, 0)), -22, 8), ('coins', coins, T, 18),
+    ('coins_medium', coins_medium, -10, 16), ('coins_large', coins_large, -8, 18),
     ('giftBody', lambda: gift_part('body'), -26, 22), ('giftLid', lambda: gift_part('lid'), -26, 22),
     ('wheelDisc', wheel_disc, 0, 0), ('wheelPointer', wheel_pointer, 0, 0),
     ('gift', lambda: gift(RED, YELLOW), -26, 22), ('giftBlue', lambda: gift(BLUE, YELLOW), -26, 22),
@@ -786,7 +828,7 @@ ITEMS = {name: (fn, turn, pitch) for name, fn, turn, pitch in (
     ('avatar4', lambda: avatar(PURPLE, GREEN, 'hood', 'E7AC80', 'smirk'), 10, 6),
 )}
 # same-coloured parts that must read as one shape get no lines between them
-MERGE = {'pointer', 'music', 'perk_frost', 'lock'}
+MERGE = {'pointer', 'music', 'perk_frost', 'lock', 'wrench'}
 NO_GLOSS = {'wheelDisc'}  # it spins in the game: a painted highlight would turn with it
 RENDER = 1600  # long side of the render; the PNG is scaled down from it, so lines look the same on every icon
 

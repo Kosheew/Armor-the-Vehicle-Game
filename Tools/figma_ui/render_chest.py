@@ -33,12 +33,13 @@ LOOKS = {
     'puffy': dict(hx=1.18, hy=0.98, h=1.06, lid=1.08, taper=0.9, bevel=1.45, lock=1.16),
     'studio': dict(hx=1.16, hy=0.96, h=1.22, lid=0.92, taper=1.0, bevel=1.0, lock=1.0),
 }
-LOOKS['blue'] = LOOKS['gold'] = LOOKS['classic']
+LOOKS['blue'] = LOOKS['gold'] = LOOKS['pink'] = LOOKS['classic']
 # part colour -> tone set, for the chests that differ from the red one only in colour
 SKINS = {'blue': {'red': 'cap', 'blue': 'royal', 'cap': 'royal'},
+         'pink': {'red': 'pink', 'blue': 'plum', 'cap': 'plum'},
          'gold': {'red': 'yellow', 'blue': 'red', 'cap': 'red', 'yellow': 'cap', 'orange': 'blue'}}
 NAMES = {'classic': ('chest', 'chestA'), 'puffy': ('chestB',), 'studio': ('chestC',), 'blue': ('chestBlue',),
-         'gold': ('chestGold',)}
+         'gold': ('chestGold',), 'pink': ('chestPink',)}
 L = LOOKS[LOOK]
 HX, HY, H, LH, BV = L['hx'], L['hy'], L['h'], L['lid'], L['bevel']
 STUDIO = LOOK == 'studio'
