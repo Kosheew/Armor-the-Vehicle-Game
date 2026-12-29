@@ -9,12 +9,12 @@ namespace ArmorRush.EditorTools
 {
     /// <summary>
     /// The zombies of the later biomes and the three bosses: their kinds, looks and abilities, the weak spot, the
-    /// shield and the thrown barrel. Safe to run again.
+    /// shield, and what the bosses throw. Safe to run again.
     /// </summary>
     internal static class RunKindsBuilder
     {
         private const string EnemyPath = "Assets/Game/Prefabs/Enemy.prefab";
-        private const string BarrelPath = "Assets/Game/Prefabs/ThrownBarrel.prefab";
+        private const string PrefabFolder = "Assets/Game/Prefabs";
         private const string EnemySettingsPath = "Assets/Game/Configs/Gameplay/Enemy Settings.asset";
         private const string ModelFolder = "Assets/Game/Art/Models/Props";
 
@@ -28,7 +28,12 @@ namespace ArmorRush.EditorTools
             var target = TargetMesh().Save($"{ModelFolder}/WeakSpot.asset");
             var props = KitPalette.Save();
             BuildParts(shield, target, props);
-            RunContentBuilder.AddPool(PoolKeys.ThrownBarrel, 2, BuildBarrel(barrel, props));
+            RunContentBuilder.AddPool(PoolKeys.ThrownBarrel, 4,
+                BuildProjectile(PoolKeys.ThrownBarrel, barrel, props, 1f, target, 2.4f, true));
+            RunContentBuilder.AddPool(PoolKeys.BossSpit, 6,
+                BuildProjectile(PoolKeys.BossSpit, Resources.GetBuiltinResource<Mesh>("Sphere.fbx"),
+                    FxBuilder.Material("FxBossSpit", UIKit.Hex("7CFF3A") * 1.6f), 1.7f, target, 1.8f, false));
+            RunContentBuilder.AddPool(PoolKeys.LootFx, 2, BuildLootFx());
             RunContentBuilder.AddPool(PoolKeys.ShieldFx, 3, BuildShieldFx());
         }
 
@@ -69,13 +74,10 @@ namespace ArmorRush.EditorTools
                 column.isTrigger = true;
                 column.radius = 1.3f;
                 column.height = 14f;
-                // Unlit and in the colours of the kit, so it reads the same in the dark tunnel.
-                var paint = FxBuilder.Material("FxWeakSpot", Color.white * 1.25f);
-                paint.SetTexture("_BaseMap", props.GetTexture("_BaseMap"));
                 var target = new GameObject("Target", typeof(MeshFilter), typeof(MeshRenderer));
                 target.GetComponent<MeshFilter>().sharedMesh = targetMesh;
                 target.transform.SetParent(spot.transform, false);
-                Dress(target.GetComponent<MeshRenderer>(), paint);
+                Dress(target.GetComponent<MeshRenderer>(), WeakSpotPaint());
                 var weak = spot.GetComponent<WeakSpot>();
                 UIKit.Set(weak, "owner", enemy);
                 UIKit.Set(weak, "model", model);
@@ -92,6 +94,7 @@ namespace ArmorRush.EditorTools
 
                 if (!root.TryGetComponent(out ArmoredBehaviour armored)) armored = root.AddComponent<ArmoredBehaviour>();
                 UIKit.Set(armored, "shield", shield.transform);
+                UIKit.Set(root.GetComponent<BossBehaviour>(), "shield", shield.transform);
                 if (!root.TryGetComponent(out ScreamerBehaviour _)) root.AddComponent<ScreamerBehaviour>();
                 if (!root.TryGetComponent(out SwarmMotherBehaviour _)) root.AddComponent<SwarmMotherBehaviour>();
                 PrefabUtility.SaveAsPrefabAsset(root, EnemyPath);
@@ -140,28 +143,51 @@ namespace ArmorRush.EditorTools
         private static KitMesh BarrelMesh() => new KitMesh()
             .At(new Vector3(0f, -1.3f, 0f), 0f, k => RoadProps.Barrel(k, "D9382E", "*FFB52E"), 2f);
 
-        private static ThrownBarrel BuildBarrel(Mesh mesh, Material material)
+        // The model spins; the mark is a target of its own that always looks into the camera.
+        private static BossProjectile BuildProjectile(string name, Mesh mesh, Material material, float size, Mesh target,
+            float markSize, bool returns)
         {
-            var root = new GameObject("ThrownBarrel", typeof(Rigidbody), typeof(CapsuleCollider), typeof(ThrownBarrel));
+            var root = new GameObject(name, typeof(Rigidbody), typeof(CapsuleCollider), typeof(BossProjectile));
             var body = root.GetComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
-            // Tall: bullets fly flat along the road and the barrel flies high above it.
+            // Tall: bullets fly flat along the road and the projectile flies high above it.
             var column = root.GetComponent<CapsuleCollider>();
             column.isTrigger = true;
             column.radius = 1.7f;
             column.height = 26f;
 
-            var model = new GameObject("Model", typeof(MeshFilter), typeof(MeshRenderer));
-            model.transform.SetParent(root.transform, false);
-            model.GetComponent<MeshFilter>().sharedMesh = mesh;
-            model.GetComponent<MeshRenderer>().sharedMaterial = material;
-            UIKit.Set(root.GetComponent<ThrownBarrel>(), "model", model.transform);
+            var projectile = root.GetComponent<BossProjectile>();
+            UIKit.Set(projectile, "model", Part(root, "Model", mesh, material, size));
+            UIKit.Set(projectile, "mark", Part(root, "Mark", target, WeakSpotPaint(), markSize));
+            UIKit.Set(projectile, "returns", returns);
 
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, BarrelPath);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{name}.prefab");
             Object.DestroyImmediate(root);
-            return prefab.GetComponent<ThrownBarrel>();
+            return prefab.GetComponent<BossProjectile>();
         }
+
+        private static Transform Part(GameObject root, string name, Mesh mesh, Material material, float size)
+        {
+            var part = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            part.transform.SetParent(root.transform, false);
+            part.transform.localScale = Vector3.one * size;
+            part.GetComponent<MeshFilter>().sharedMesh = mesh;
+            Dress(part.GetComponent<MeshRenderer>(), material);
+            return part.transform;
+        }
+
+        // Unlit and in the colours of the kit, so it reads the same in the dark tunnel.
+        private static Material WeakSpotPaint()
+        {
+            var paint = FxBuilder.Material("FxWeakSpot", Color.white * 1.25f);
+            paint.SetTexture("_BaseMap", KitPalette.Save().GetTexture("_BaseMap"));
+            return paint;
+        }
+
+        private static PooledFx BuildLootFx() => FxBuilder.Effect("LootFx", 1.6f, root =>
+            FxBuilder.Burst(root, "Coins", FxBuilder.Glow(), Resources.GetBuiltinResource<Mesh>("Cube.fbx"), 26, 1.4f,
+                new Vector2(9f, 19f), new Vector2(0.18f, 0.32f), 2.4f, UIKit.Hex("FFD43A"), UIKit.Hex("FF9F1C")), SoundId.Coin);
 
         private static PooledFx BuildShieldFx() => FxBuilder.Effect("ShieldFx", 1f, root =>
             FxBuilder.Burst(root, "Shards", FxBuilder.Glow(), Resources.GetBuiltinResource<Mesh>("Cube.fbx"), 14, 0.7f,

@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05ba2d4198a77064d9785c8b9eb1f3a5, type: 3}
+  m_Name: BossSpit
+  m_EditorClassIdentifier: Assembly-CSharp::ArmorRush.Services.PoolEntry
+  poolName: BossSpit
+  initialSize: 6
+  prefab: {fileID: 2946373205946648779, guid: d5f535b71d0c04dab8ad888fbbdef7c4, type: 3}

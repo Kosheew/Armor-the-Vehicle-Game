@@ -2,6 +2,7 @@ using System.Linq;
 using ArmorRush.Gameplay;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace ArmorRush.Tests
 {
@@ -18,13 +19,33 @@ namespace ArmorRush.Tests
         }
 
         [Test]
-        public void EveryBoss_HasTwoAttacks_AndTheyTakeTurns()
+        public void EveryBoss_OpensWithItsOwnAttack()
+        {
+            Assert.AreEqual(3, BossRoster.All.Select(boss => boss.Attack(0, 0)).Distinct().Count());
+        }
+
+        [Test]
+        public void EveryBoss_GetsANewAttackAfterTheFirstPhase_AndAttacksTakeTurns()
         {
             foreach (var boss in BossRoster.All)
             {
-                Assert.AreNotEqual(boss.Attack(0), boss.Attack(1), boss.Kind);
-                Assert.AreEqual(boss.Attack(0), boss.Attack(2), boss.Kind);
+                var first = Attacks(boss, 0);
+                for (int phase = 1; phase < BossPhases.Count; phase++)
+                {
+                    var attacks = Attacks(boss, phase);
+                    Assert.Greater(attacks.Except(first).Count(), 0, $"{boss.Kind}, phase {phase}");
+                    CollectionAssert.IsSubsetOf(first, attacks, $"{boss.Kind}, phase {phase} keeps its main attack");
+                }
             }
+        }
+
+        private static BossAttack[] Attacks(BossProfile boss, int phase) =>
+            Enumerable.Range(0, 6).Select(turn => boss.Attack(phase, turn)).Distinct().ToArray();
+
+        [Test]
+        public void EveryBoss_HasAWeakSpotThatMoves()
+        {
+            foreach (var boss in BossRoster.All) Assert.Greater(boss.WeakPoints.Length, 1, boss.Kind);
         }
 
         [Test, Category("ShippedData")]
@@ -38,6 +59,15 @@ namespace ArmorRush.Tests
                 Assert.AreEqual(EnemyBehavior.Boss, settings.GetKind(kind).behavior);
                 Assert.GreaterOrEqual(settings.FindKind(boss.Helpers), 0, boss.Helpers);
             }
+        }
+
+        [Test]
+        public void EveryProjectile_LeavesTheLineOfFireAtTheBoss()
+        {
+            float narrowest = BossConstants.FanInner * Mathf.Min(BossConstants.ThrowSide, BossConstants.VolleySide);
+            Assert.Greater(narrowest, BossProjectile.ClearOfFire);
+            // The boss at the edge of its walk: what goes to the same side is held back by the edge of the screen.
+            Assert.Greater(BossConstants.ShotReach - BossConstants.StrafeReach * 0.5f, BossProjectile.ClearOfFire);
         }
 
         [Test, Category("ShippedData")]

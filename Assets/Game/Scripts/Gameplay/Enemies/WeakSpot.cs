@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ArmorRush.Gameplay
@@ -22,6 +23,7 @@ namespace ArmorRush.Gameplay
         [SerializeField, Tooltip("Width of the target on a boss of size 1")]
         private float size = 1.1f;
 
+        private readonly Dictionary<string, Transform> _bones = new Dictionary<string, Transform>();
         private Transform _bone;
         private Vector3 _offset;
         private float _scale;
@@ -34,12 +36,14 @@ namespace ArmorRush.Gameplay
         /// <summary>True during a wind-up: the target grows and spins, a hint that shooting it stops the attack.</summary>
         public bool Alert { get; set; }
 
-        public void Show(string bone, Vector3 offset, float bossSize)
+        /// <summary>Moves the target to this place with a short swell, so the jump is noticed.</summary>
+        public void Show(WeakPoint point, float bossSize)
         {
-            _bone = Find(model, "mixamorig:" + bone);
-            _offset = offset;
+            if (!_bones.TryGetValue(point.Bone, out _bone))
+                _bones[point.Bone] = _bone = Find(model, "mixamorig:" + point.Bone);
+            _offset = point.Offset;
             _scale = bossSize;
-            _hit = 0f;
+            _hit = 1f;
             _spin = 0f;
             if (_camera == null) _camera = Camera.main.transform;
             Alert = false;

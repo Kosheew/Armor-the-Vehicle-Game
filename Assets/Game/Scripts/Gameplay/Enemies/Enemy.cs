@@ -133,9 +133,9 @@ namespace ArmorRush.Gameplay
         }
 
         /// <summary>A bullet: the ability may take a part of it first, a shield for one.</summary>
-        public void TakeShot(int damage, bool piercing)
+        public void TakeShot(int damage, bool piercing, bool weak)
         {
-            if (_ability != null) damage = _ability.Absorb(damage, piercing);
+            if (_ability != null) damage = _ability.Absorb(damage, piercing, weak);
             if (damage > 0) TakeDamage(damage);
         }
 
@@ -221,6 +221,8 @@ namespace ArmorRush.Gameplay
 
         private void Hurt(int damage)
         {
+            if (_ability != null) damage = _ability.Limit(damage);
+            if (damage <= 0) return;
 
             healthView.gameObject.SetActive(true);
             _health.TakeDamage(damage);

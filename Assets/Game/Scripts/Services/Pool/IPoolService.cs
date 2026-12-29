@@ -44,6 +44,8 @@ namespace ArmorRush.Services
         public const string SpitProjectile = "SpitProjectile";
         public const string SlamZone = "SlamZone";
         public const string ThrownBarrel = "ThrownBarrel";
+        public const string BossSpit = "BossSpit";
+        public const string LootFx = "LootFx";
         public const string ShieldFx = "ShieldFx";
         public const string RoadBarrel = "RoadBarrel";
         public const string RoadFire = "RoadFire";

@@ -41,6 +41,7 @@ namespace ArmorRush.Gameplay
 
         private Camera _camera;
         private Enemy _target;
+        private BossProjectile _shot;
         private float _retarget;
         private float _error;
         private int _gate = -1;
@@ -154,6 +155,15 @@ namespace ArmorRush.Gameplay
             int level = _config.levels[_listIndex % _config.levels.Length];
             bool same = data.level == level;
             data.level = level;
+            if (_config.upgrades.Length > 0)
+            {
+                var steps = _config.upgrades[_listIndex % _config.upgrades.Length].Split('/');
+                same &= Upgrade(steps[0], ref data.armorLevel);
+                same &= Upgrade(steps[1], ref data.damageLevel);
+                same &= Upgrade(steps[2], ref data.fireRateLevel);
+                same &= Upgrade(steps[3], ref data.coinBonusLevel);
+            }
+
             same &= PutOn(_config.weapons, ref data.weapon);
             same &= PutOn(_config.cars, ref data.car);
             same &= PutOn(_config.paints, ref data.paint);
@@ -162,6 +172,15 @@ namespace ArmorRush.Gameplay
 
             _save.Save();
             return true;
+        }
+
+        // True when nothing had to change.
+        private static bool Upgrade(string text, ref int current)
+        {
+            int level = int.Parse(text);
+            bool same = current == level;
+            current = level;
+            return same;
         }
 
         // True when nothing had to change.
@@ -258,6 +277,22 @@ namespace ArmorRush.Gameplay
             }
 
             _target = FindTarget();
+            _shot = _config.precise ? FindShot(PoolKeys.ThrownBarrel) ?? FindShot(PoolKeys.BossSpit) : null;
+        }
+
+        // The one with the target on it, then the one that lands first.
+        private BossProjectile FindShot(string key)
+        {
+            BossProjectile best = null;
+            foreach (var item in _pools.GetActive(key))
+            {
+                var shot = (BossProjectile)item;
+                if (shot.Returning || shot.transform.position.z < 4f) continue;
+                bool sooner = best == null || shot.transform.position.z < best.transform.position.z;
+                if (best == null || shot.Shootable == best.Shootable ? sooner : shot.Shootable) best = shot;
+            }
+
+            return best;
         }
 
         private Enemy FindTarget()
@@ -285,7 +320,9 @@ namespace ArmorRush.Gameplay
                 best = enemy;
             }
 
-            return boss != null && nearest > BossFocusDistance ? boss : best;
+            // The brood covers the weak spot of its queen.
+            bool brood = _config.precise && boss != null && best != null && !boss.WeakSpot.gameObject.activeSelf;
+            return boss != null && nearest > BossFocusDistance && !brood ? boss : best;
         }
 
         private bool TryFindAim(out Vector3 point)
@@ -297,8 +334,12 @@ namespace ArmorRush.Gameplay
             var gates = _gates.Value;
             if (gates.IsOpen && _gate >= 0 && _gate < gates.Count && gates.GateAt(_gate) != null)
                 point = gates.GateAt(_gate).transform.position;
+            else if (_shot != null && _shot.gameObject.activeSelf && !_shot.Returning)
+                point = _shot.transform.position;
             else if (_target != null && _target.gameObject.activeSelf)
-                point = _target.transform.position;
+                point = _config.precise && _target.IsBoss && _target.WeakSpot.gameObject.activeSelf
+                    ? _target.WeakSpot.transform.position
+                    : _target.transform.position;
             else return false;
 
             point.x += Mathf.Tan(_error * Mathf.Deg2Rad) * (point.z - car.z);

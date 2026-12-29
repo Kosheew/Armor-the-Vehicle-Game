@@ -55,7 +55,7 @@ namespace ArmorRush.Gameplay
         }
 
         // The shield is kept as a share, because the health of the level is set only after Begin.
-        public override int Absorb(int damage, bool piercing)
+        public override int Absorb(int damage, bool piercing, bool weak)
         {
             if (piercing || _left <= 0f) return damage;
 

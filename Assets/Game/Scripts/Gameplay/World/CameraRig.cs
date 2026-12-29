@@ -8,7 +8,9 @@ namespace ArmorRush.Gameplay
         Menu,
         Chase,
         Garage,
-        Look
+        Look,
+        BossEntry,
+        BossFall
     }
 
     /// <summary>
@@ -122,6 +124,12 @@ namespace ArmorRush.Gameplay
                 // The other side of the car, above the panel of the loadout screen.
                 case CameraShot.Look:
                     return new Orbit { Azimuth = 72f, Elevation = 9f, Distance = 20f, Fov = 45f, Look = new Vector3(0f, -0.8f, 0f) };
+                // Lower than the chase and down the road: the boss comes in against the horizon.
+                case CameraShot.BossEntry:
+                    return new Orbit { Azimuth = 0f, Elevation = 30f, Distance = 24f, Fov = 56f, Look = new Vector3(0f, 3.8f, 4f) };
+                // The place where a boss stands and falls.
+                case CameraShot.BossFall:
+                    return new Orbit { Azimuth = 0f, Elevation = 30f, Distance = 30f, Fov = 44f, Look = new Vector3(0f, 1.5f, 7f) };
                 // The nose of the car with the garage behind it, between the logo and the menu cards.
                 default:
                     return new Orbit { Azimuth = 128f, Elevation = 13f, Distance = 30f, Fov = 40f, Look = new Vector3(0f, 0.9f, 0f) };

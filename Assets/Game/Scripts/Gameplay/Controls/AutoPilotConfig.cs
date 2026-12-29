@@ -15,6 +15,9 @@ namespace ArmorRush.Gameplay
         /// <summary>Levels to play in turn. Empty: go on from the save, like a player does.</summary>
         public int[] levels = Array.Empty<int>();
 
+        /// <summary>Upgrades for every entry of levels, as the report writes them: armor/damage/fire rate/coins, "9/8/6/3".</summary>
+        public string[] upgrades = Array.Empty<string>();
+
         /// <summary>Ids to put on for every entry of levels, in turn, owned or not. Empty: what the save has.</summary>
         public string[] weapons = Array.Empty<string>();
         public string[] cars = Array.Empty<string>();
@@ -39,6 +42,9 @@ namespace ArmorRush.Gameplay
         /// <summary>How late the bot sees a new target, and how far off it aims, in degrees.</summary>
         public float reaction = 0.25f;
         public float aimError = 3f;
+
+        /// <summary>Shoot at what matters in a boss fight: the projectiles, the brood, the weak spot. Off: just at the body.</summary>
+        public bool precise;
 
         /// <summary>Spend coins on upgrades between runs, the cheapest first.</summary>
         public bool buy = true;

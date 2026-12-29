@@ -31,11 +31,30 @@ namespace ArmorRush.Gameplay
         /// <summary>How close the slam is to being cancelled, 0 to 1; only meaningful during the wind-up.</summary>
         public float StaggerProgress { get; set; }
 
+        /// <summary>The attack that has just begun; ready before <see cref="SlamStarted"/>.</summary>
+        public BossAttack Attack { get; set; }
+
+        /// <summary>The middle of the body of the last boss that fell.</summary>
+        public Vector3 FallPoint { get; set; }
+
         public event Action Failed;
         public event Action Appeared;
         public event Action<float> HealthChanged;
+
+        /// <summary>It took its place in front of the car.</summary>
+        public event Action Landed;
+
+        /// <summary>The number of the phase that begins, from 1.</summary>
+        public event Action<int> PhaseChanged;
+
+        /// <summary>An attack of any kind begins; and everything it sent out is gone.</summary>
         public event Action<float> SlamStarted;
-        public event Action<bool> SlamEnded;
+        public event Action SlamEnded;
+
+        /// <summary>A slam or a charge got through to the car.</summary>
+        public event Action Hit;
+
+        /// <summary>A good answer opened the boss.</summary>
         public event Action Staggered;
         public event Action Enraged;
         /// <summary>A boss died; in a Boss Rush the next one may follow.</summary>
@@ -106,7 +125,13 @@ namespace ArmorRush.Gameplay
 
         public void ReportSlamStart(float seconds) => SlamStarted?.Invoke(seconds);
 
-        public void ReportSlamEnd(bool landed) => SlamEnded?.Invoke(landed);
+        public void ReportSlamEnd() => SlamEnded?.Invoke();
+
+        public void ReportLanding() => Landed?.Invoke();
+
+        public void ReportPhase(int phase) => PhaseChanged?.Invoke(phase);
+
+        public void ReportHit() => Hit?.Invoke();
 
         public void ReportStagger() => Staggered?.Invoke();
 
