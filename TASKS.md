@@ -1,166 +1,695 @@
 # Tasks
 
 ## Todo
+- [ ] T-079 Hub navigation: bottom nav (SHOP / GARAGE / BATTLE / ROAD / RANKS) and side buttons with badges and "SOON" locks · @developer · after T-078 · ~250k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: меню як у кадрі main_menu, точка входу для всіх нових екранів.
+  - Де: Docs/Screens/v3/main_menu.png; MainMenuScreen, ArmorRushBuilder (BuildMenu).
+  - Як: без гемів (D1) і без банера; бейдж через існуючий `Badge`; кнопка без готового екрана показує "SOON".
+  - Готово, коли: меню схоже на main_menu (мінус геми і банер), Garage і Daily працюють з нових кнопок, відео в Recordings.
+  - size: M
+- [ ] T-080 Compare the restyled game with Docs/Screens/v3 (menu, daily popup) and fix deviations · @developer · after T-050, merge · ~100k tok
+  - Що: звірити скріншоти гри з v3, виправити відступи, кольори, шрифти.
+  - Готово, коли: список розбіжностей з T-066 закритий.
+  - size: S
+- [ ] T-081 Map stars 1-3 on the chapter strip: stars by car HP at the end of a win, chapter star chests · @developer · after T-060, G2, (D7, >=, 10%) · ~250k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: 1 зірка за перемогу, 2 при HP машини >= 50%, 3 при HP >= 80% (на босі: жоден Slam не влучив); revive дає максимум 2 зірки; зірки лише ростуть.
+  - Де: Docs/Design/2026-12-08-retention-content-design.md розділ 3; ChapterService, SaveData (зірки по рівнях), екран розділу.
+  - Як: скриня розділу за 15 і 24 зірки з 30; без жорстких замків до розділу 4; події `star_earned`, `chapter_chest_claim`.
+  - Готово, коли: після перемоги видно зірки, вони зберігаються, скриня видається один раз; тести на пороги зелені.
+  - size: M — нагорода одноразова, зберігання
+- [ ] T-082 Biome 2 "Desert Gas Station" + mob Runner + exploding barrels rule · @developer · after G2, T-081 · ~400k tok
+  - Увійшла до T-094, окремо не запускати.
+  - Що: другий розділ: нове тло, правило бочок, новий моб Runner (швидкий, групи по 5).
+  - Де: Docs/Design/2026-12-08-retention-content-design.md розділ 4; EnemySettings (`EnemyBehavior`), хвилі розділу, арт від 3d-artist.
+  - Як: за патерном Exploder/Spitter; `maxAlive`, не більше 1 нового виду на рівень; перші 2 рівні біому показують нового моба окремо.
+  - Готово, коли: рівні 11-20 грають із новим тлом і мобом, тести хвиль зелені.
+  - size: L
+- [ ] T-083 Car skins and the "Look" collection screen: paint, decals, bullet trails, rarity, coins only · @developer · after G2, T-078 · ~400k tok
+  - Увійшла до T-094, окремо не запускати.
+  - Що: косметика без статів, купівля за монети, екран колекції в гаражі.
+  - Де: Docs/Design/2026-12-08-retention-content-design.md розділ 6; SaveData (куплене, одягнене), Garage, ArmorRushBuilder.
+  - Як: Common за монети 300-1 500, Rare 2 500-4 000 (припущення); чесні ціни; вибір зберігається одразу.
+  - Готово, коли: гравець купує і одягає фарбу та слід куль, вигляд у забігу змінюється.
+  - size: L — покупки і збереження
+- [ ] T-084 Push reminders: wheel ready, chest ready, streak at risk, Starter ends in 6 h; max 1 per day · @developer · after G2 · ~200k tok
+  - Де: skill re-engagement-notifications; дозвіл питаємо після рівня 5; без push про покупки.
+  - Готово, коли: локальні нагадування приходять за правилами, вимкнення в налаштуваннях працює.
+  - size: M
+- [ ] T-085 Daily Run: one fixed perk and wave set per day, chest reward, Local League table · @developer · after G2 · ~250k tok
+  - Увійшла до T-094, окремо не запускати.
+  - Де: Docs/Design/2026-12-08-retention-content-design.md розділ 2; seed за датою, SaveData (день, забрано).
+  - Готово, коли: щодня доступний один забіг із фіксованим набором, нагорода видається один раз.
+  - size: M
+- [ ] T-067 Update skill figma-to-unity-screens: Figma Desktop MCP bridge for designer and dev handoff · @skill-creator · ~150k tok
+  - Що: навчити дизайнера (і всіх агентів) самим тягнути дизайн із Figma Desktop через локальний MCP-міст, без участі людини, і передавати його розробнику в проєкт.
+  - Де: скіл `21-figma-to-unity-screens` (і посилання з `game-screen-figma`) у Racoons-Games-AI; приклад — Armor The Vehicle Game (файл hQyYYpibeteMZupj24EZd5, сторінка Screens 2:50).
+  - Що змінити: зараз скіл каже «MCP не використовувати» і вимагає токен для REST. Додати розділ «Figma Desktop MCP»: одноразове ввімкнення в Figma Desktop (Dev Mode → Enable desktop MCP server, http://127.0.0.1:3845/mcp), `claude mcp add --transport http -s local figma-desktop http://127.0.0.1:3845/mcp`, перевірка `curl`, які інструменти брати (get_screenshot, get_metadata, get_design_context, get_variable_defs), ліміти тарифу, а REST `figma_read.py` лишити запасним шляхом.
+  - Передача деву: знімки кадрів у `Docs/Screens/<версія>/`, специфікація на кожен екран (префаб, розкладка, спрайти, стани, підключення) і експорт спрайтів у `Assets/Game/Art/UI/`.
+  - Готово, коли: у скілі є покроковий розділ, і агент `designer` за ним сам знімає екрани з відкритої Figma Desktop у новій грі.
+- [ ] T-071 Lucky wheel: free spin every N hours, extra spin for rewarded, weighted segments from Remote Config, wheel screen · @developer · after T-070, T-032 · ~400k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: колесо фортуни в грі — раз на N годин безкоштовний спін, додатковий за rewarded-рекламу, нагорода монетами, таймер до наступного спіну на кнопці в меню.
+  - Де: Assets/Game/Scripts/Meta/LuckyWheelService.cs, LuckyWheelRules.cs (нові), Assets/Game/Scripts/UI/LuckyWheelScreen.cs (новий), MainMenuScreen.cs, UIRoot.cs, ArmorRushBuilder.cs (BuildLuckyWheel), SaveData (час наступного спіну), ConfigBuilder/Remote Config `wheel_table`.
+  - Як: правила окремо від UI (як DailyGiftRules); таймер з абсолютного часу в збереженні, захист від перекручування годинника; нагорода видається до анімації і зберігається одразу; save-system skill для нових ключів.
+  - Готово, коли: у меню видно кнопку колеса з таймером, спін крутить колесо і дає монети, повторний спін лише після таймера або за рекламу; EditMode-тести на правила зелені.
+  - size: L — випадкові нагороди, таймер і збереження (правило грошей)
+  - key: ATV-71
+- [ ] T-072 Daily tasks: 3 tasks per day from gameplay events, progress, claim reward, reset at local midnight · @developer · after T-070, T-071 · ~400k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: щоденні завдання з нагородою — 3 завдання на день (вбити зомбі, пройти рівні, взяти перки, купити покращення…), прогрес під час гри, кнопка «Забрати», скидання опівночі.
+  - Де: Assets/Game/Scripts/Meta/DailyTasksService.cs, DailyTaskConfig.cs, DailyTaskProgress.cs (нові), Assets/Game/Scripts/UI/DailyTasksPopup.cs, DailyTaskRow.cs (нові), підписка на події GameSession/EnemyHealth/PerkService/ProgressService, ArmorRushBuilder.cs (BuildDailyTasks), SaveData.
+  - Як: список завдань і нагороди з T-069 у ScriptableObject + Remote Config; лічильники без алокацій у per-frame коді; бейдж на кнопці меню, коли є що забрати.
+  - Готово, коли: у меню є кнопка завдань з бейджем, після рівня прогрес завдань росте, «Забрати» додає монети, наступного дня завдання нові; тести на скидання і прогрес зелені.
+  - size: L — нагороди, щоденні лічильники в збереженні, підписки на багато систем
+  - key: ATV-72
+- [ ] T-073 Player ranks: rank points per win, tiers with rewards, rank screen with a local leaderboard · @developer · after T-070 · ~250k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: ранги гравця — за перемоги нараховуються очки рангу, ранги (наприклад Bronze → Silver → Gold → Diamond → Legend) з нагородою за підвищення, екран рангів із таблицею лідерів (локальні боти, без сервера в soft launch).
+  - Де: Assets/Game/Scripts/Meta/RankService.cs, RankConfig.cs (нові), Assets/Game/Scripts/UI/RankScreen.cs, RankUpPopup.cs (нові), бейдж рангу в меню (MainMenuScreen.cs), ArmorRushBuilder.cs, SaveData (очки рангу, забрані нагороди).
+  - Як: криві і нагороди з T-069; боти генеруються детерміновано від seed, щоб гравець бачив своє місце; нагорода через ProgressService.
+  - Готово, коли: у меню видно поточний ранг, після перемоги очки ростуть, при новому ранзі показується попап з нагородою, екран рангів відкривається з меню.
+  - size: M — детерміновані лічильники і UI на наявних сервісах; нагорада одноразова, перевіряє tester у T-075
+  - key: ATV-73
+- [ ] T-074 Player level-up: XP per run, level curve, level-up popup with reward, XP bar in the menu · @developer · after T-070 · ~200k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: рівень гравця — за кожен забіг (вбивства, перемога) нараховується XP, при новому рівні з'являється попап «Level up!» з нагородою, шкала XP у верхній частині меню.
+  - Де: Assets/Game/Scripts/Meta/PlayerLevelService.cs, PlayerLevelRules.cs (нові), Assets/Game/Scripts/UI/LevelUpPopup.cs (новий), XP-бар у MainMenuScreen.cs і на екрані перемоги (WinScreen), ArmorRushBuilder.cs, SaveData (xp, playerLevel).
+  - Як: крива XP і нагороди з T-069 (не плутати з номером рівня проходження і покращеннями машини); попап у черзі після екрана перемоги, не одночасно з Daily Gift.
+  - Готово, коли: після рівня шкала XP заповнюється, при переході на новий рівень гравця показується попап з монетами, рівень зберігається між запусками.
+  - size: M — лічильник і попап на наявних сервісах
+  - key: ATV-74
+- [ ] T-075 EditMode tests: wheel timer and odds, daily tasks reset/progress, rank and XP curves, one-time rewards · @developer · after T-071, T-072, T-073, T-074 · ~150k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Що: тести на логіку, що ламається тихо: таймер колеса (перекручений годинник), сума шансів 100 %, скидання завдань опівночі, нагорода за ранг і рівень видається рівно один раз.
+  - Де: Assets/Game/Tests/Editor/LuckyWheelRulesTests.cs, DailyTasksTests.cs, RankServiceTests.cs, PlayerLevelRulesTests.cs.
+  - Готово, коли: нові тести зелені разом з усіма наявними (486+).
+- [ ] T-076 Sounds: wheel spin and tick, task complete, rank up, level up · @game-designer · after T-071 · ~80k tok
+  - Що: звуки для нових мета-фіч (CC0 або згенеровані), підключені через SoundService, записані в Docs/Audio/CREDITS.md.
+  - Готово, коли: у грі чути тік колеса, звук виграшу, завершення завдання, ранг-ап і level-up.
+- [ ] T-077 Analytics events: wheel_spin, daily_task_complete/claim, rank_up, player_level_up · @developer · after T-069 · ~80k tok
+  - Що: план подій і параметрів для чотирьох мета-фіч, додати до плану аналітики; розробники вставляють виклики у своїх задачах.
+  - Готово, коли: у плані подій є назви, параметри і де їх викликати.
 - [ ] T-011 CPI test: creative brief for 5 × 15 s concepts · @game-designer · $1.00
   - concepts and hooks from Docs/Business/2026-12-06-cpi-test-plan.md; shot list per video, first 2 s hook, end card
   - start after T-010 (human decision 2026-12-06); T-012 waits for this brief
-- [ ] T-012 CPI test: recording-only scene with perk gates and a giant boss (no game logic) · @developer-middle · after T-011, T-025, T-027 · $2.00
+- [ ] T-012 CPI test: recording-only scene with perk gates and a giant boss (no game logic) · @developer · after T-011, T-025, T-027 · $2.00
   - separate scene, not in build; reuse current car, turret, zombies; art from Figma "Armor-the-Vehicle — Casual UI" (Screens page)
   - moved by lead 2026-12-06: record with the real perk gates (T-025) and boss (T-027) instead of fakes; the scene only scripts camera and run
-- [ ] T-013 CPI test: record and cut 5 videos 9:16 1080×1920 via unity-agent record · @animator · $1.50
+- [ ] T-013 CPI test: record and cut 5 videos 9:16 1080×1920 via unity-agent record · @artist · $1.50
   - after T-011, T-012; 15 s each, + 2 variants of the best hook
 - [ ] T-014 Store listing art: icon (2 variants) and 4 screenshots from Figma art · @icon-agent · $1.00
   - use the studio art-generation skill and the Figma file; English captions
-- [ ] T-015 CTR test: one-page landing (video, 3 screenshots, "Coming soon" store button, e-mail form, pixel events view/store_click/email_submit) · @developer-junior · $0.80
+- [ ] T-015 CTR test: one-page landing (video, 3 screenshots, "Coming soon" store button, e-mail form, pixel events view/store_click/email_submit) · @developer · $0.80
   - static HTML for GitHub Pages / Netlify; texts in English; layout from Figma art
 - [ ] T-016 CTR test: Meta Ads (FB / IG Reels) account, Meta Pixel on landing, 5 ad sets × $60–140, 1–2 non-EU countries, 3–5 days · @human · $0.00
   - budget $300–700 total; export results to Docs/Business/<date>-ctr-test-results.md
-- [ ] T-017 CTR test: results report, proxy CPI, pick the winning concept · @founder · $1.00
+- [ ] T-017 CTR test: results report, proxy CPI, pick the winning concept · @game-designer · $1.00
   - after T-016; compare with LTV thresholds in Docs/Business/2026-12-06-armor-rush-review.md 4.1
-- [ ] T-010 Market scan: live top charts and CPI benchmarks for the test budget · @founder · $1.50
+- [ ] T-010 Market scan: live top charts and CPI benchmarks for the test budget · @game-designer · $1.50
   - needs WebSearch / WebFetch allowed
 - [ ] T-019 Perk, boss and new-zombie icons (10 perks + boss + Exploder + Spitter) in Figma "Casual UI" style · @icon-agent · after T-018, T-020 · $1.00
   - export PNG 256×256 to Art/Icons/Perks/ (outside Assets; the developer imports them); briefs from T-018 section 1
   - agent name unconfirmed: SKILLS-CATALOG.md was not readable by lead; hub should map @icon-agent to the raccoons-art icon agent
-- [ ] T-025 Perk gates in the world: 3 choice moments per run, shoot-to-break gates, perk toast + HUD perk row, reroll hook (ads stub) · @developer-middle · after T-024, T-020, T-019 · $2.50
-  - size: M — uses PerkService and existing aim/bullets; UI per T-020 sections 1-2
-  - from T-023: windows 4-10/9-15/14-20 overlap — next gate window opens only after the previous one closes
-- [ ] T-028 FTUE: levels 1-3 unlosable, hint finger, first-upgrade prompt, tutorial_step markers · @developer-middle · after T-020, T-025 · $1.50
-  - size: M; skill: hint-finger — use its DOTween fallback (no Spine runtime, see T-040); register new save keys (save-system skill)
-- [ ] T-029 Sounds: gate hit/break, perk pick, boss warning/attack/death, exploder blast, spitter spit; wire via SoundService · @sound-designer · after T-025, T-026, T-027 · $1.00
+- [ ] T-029 Sounds: gate hit/break, perk pick, boss warning/attack/death, exploder blast, spitter spit; wire via SoundService · @game-designer · after T-025, T-026, T-027 · $1.00
   - CC0 or generated only; Docs/Audio/CREDITS.md updated
-- [ ] T-030 EditMode tests: perk stacking, wave config parsing, boss HP formula, FTUE unlosable rule · @tester · after T-024, T-027, T-028 · $1.50
-  - Assets/Game/Tests/EditMode; run via unity-agent test
-- [ ] T-031 Firebase Analytics + Crashlytics: FirebaseAnalytics implements IAnalytics, init order in Bootstrap, callbacks on main thread · @developer-senior · $3.00
+- [ ] T-031 Firebase Analytics + Crashlytics: FirebaseAnalytics implements IAnalytics, init order in Bootstrap, callbacks on main thread · @developer · $3.00
   - size: L — SDK + init order; needs google-services.json; skill (confirm prefix in SKILLS-CATALOG): firebase-integration
-- [ ] T-032 Remote Config service + economy re-curve: defaults in code, overrides MetaConfig/ads pacing, ~10-12 keys from T-018 §5 and T-021 §4 · @developer-senior · after T-031, T-018, T-021 · $2.50
+- [ ] T-032 Remote Config service + economy re-curve: defaults in code, overrides MetaConfig/ads pacing, ~10-12 keys from T-018 §5 and T-021 §4 · @developer · after T-018, T-021 · ~400k tok
+  - Що: перейти на криву цін покращень ×1.18 з T-018 (повний апгрейд ≈38k монет замість ≈820k) і додати сервіс Remote Config, щоб економіку можна було міняти без нового білда.
+  - Де: Assets/Game/Scripts/Meta/MetaConfig.cs, Assets/Game/Scripts/Editor/ConfigBuilder.cs (дефолти → Resources/Configs/MetaConfig.asset через builder), новий IRemoteConfig + RemoteConfigDefaults + LocalRemoteConfig у Assets/Game/Scripts/Core (або Services), installer, Assets/Game/Tests/Editor.
+  - Як: дефолти в коді; LocalRemoteConfig повертає дефолти (Firebase-бекенд підключить T-031 пізніше — Firebase-пакета в проєкті ще немає); ключі з Docs/Design/2026-12-06-soft-launch-1-spec.md §5, Docs/Analytics/2026-12-06-event-plan.md §4, Docs/Design/2026-12-07-shop-chest-economy.md, Docs/Design/2026-12-07-meta-features-spec.md (`econ_daily_rewards`, `chest_table`, `chest_wins_needed`=5, `chest_first_wins`=3, `meta_reward_mul`, `wheel_table` тощо); MetaConfig читає значення через сервіс.
+  - Готово, коли: costGrowth=1.18, тест «повний апгрейд ≈38k» зелений, усі EditMode-тести зелені, гра стартує без помилок офлайн.
   - size: L — economy/money values and fetch timing before first run; safe fallback when offline
-- [ ] T-033 Analytics events per T-021 plan (run, perk, boss, tutorial, upgrade, coins, ads, ad_impression revenue) · @developer-middle · after T-031, T-021, T-025, T-027, T-028 · $1.50
+  - started by lead 2026-12-07 right after T-047/T-050 merged into develop (human chose: ×1.18 first after merge)
+  - key: ATV-32
+- [ ] T-033 Analytics events per T-021 plan (run, perk, boss, tutorial, upgrade, coins, ads, ad_impression revenue) · @developer · after T-031, T-021, T-025, T-027, T-028 · $1.50
   - size: M — calls through IAnalytics only; skill (confirm prefix): mobile-analytics-integration
-- [ ] T-034 AppLovin MAX: MaxRewardedAds implements IRewardedAds, interstitial service, MAX consent flow (non-EEA, no ATT yet) · @developer-senior · $3.50
+- [ ] T-034 AppLovin MAX: MaxRewardedAds implements IRewardedAds, interstitial service, MAX consent flow (non-EEA, no ATT yet) · @developer · $3.50
   - size: L — ads SDK, consent, main-thread callbacks; needs SDK key + ad unit ids; skill (confirm prefix): applovin-max-ads
-- [ ] T-035 Rewarded placements: revive, double_reward, reroll_perk, free_upgrade (cap 3/day from RC), not-ready states · @developer-senior · after T-034, T-025, T-032 · $2.00
+- [ ] T-035 Rewarded placements: revive, double_reward, reroll_perk, free_upgrade (cap 3/day from RC), not-ready states · @developer · after T-034, T-025, T-032 · $2.00
   - size: L — grants rewards and coins (money rule); replaces SimulatedRewardedAds in release
-- [ ] T-036 Interstitial pacing and popup order after a level (from level 5, 90 s cooldown, 60 s after rewarded, never before revive) · @developer-middle · after T-034, T-032 · $1.50
+- [ ] T-036 Interstitial pacing and popup order after a level (from level 5, 90 s cooldown, 60 s after rewarded, never before revive) · @developer · after T-034, T-032 · $1.50
   - size: M — rules are fixed, values from RC; skills (confirm prefix): game-flow, ui-screens-popups
-- [ ] T-037 Debug menu for QA: coins, level jump, force boss, give perk, reset FTUE, RC values, MAX mediation debugger · @developer-middle · after T-032, T-027 · $1.50
+- [ ] T-037 Debug menu for QA: coins, level jump, force boss, give perk, reset FTUE, RC values, MAX mediation debugger · @developer · after T-032, T-027 · $1.50
   - size: M — dev builds only; skill (confirm prefix): debug-menu
-- [ ] T-038 EditMode tests: interstitial pacing, rewarded caps, RC defaults/fallback, economy curve (38k full upgrade) · @tester · after T-035, T-036 · $1.50
-- [ ] T-039 Review SDK + money diff (T-031..T-036) before the soft-launch build · @reviewer · after T-038 · $1.00
-- [ ] T-040 Remove Spine Examples, TutorialInfo and the unused Spine runtime after a GUID reference check of scenes/prefabs · @developer-junior · after T-028 · $0.50
+- [ ] T-038 EditMode tests: interstitial pacing, rewarded caps, RC defaults/fallback, economy curve (38k full upgrade) · @developer · after T-035, T-036 · $1.50
+- [ ] T-039 Review SDK + money diff (T-031..T-036) before the soft-launch build · @developer · after T-038 · $1.00
+- [ ] T-040 Remove Spine Examples, TutorialInfo and the unused Spine runtime after a GUID reference check of scenes/prefabs · @developer · after T-028 · $0.50
   - size: S — delete in the Unity Editor only; done when no missing scripts and build compiles
-- [ ] T-041 Android release setup: build menu (AAB, IL2CPP ARM64, current target API), studio bundle id, version 0.4.0 · @developer-junior · $0.60
+- [ ] T-041 Android release setup: build menu (AAB, IL2CPP ARM64, current target API), studio bundle id, version 0.4.0 · @developer · $0.60
   - size: S — PlayerSettings via an editor script run in the Editor; bundle id and keystore from the human
   - provider: or-code
   - key: ATV-41
-- [ ] T-042 Privacy policy page + Google Play Data safety answers (Firebase, Crashlytics, AppLovin MAX + networks) · @scribe · after T-031, T-034 · $0.50
+- [ ] T-042 Privacy policy page + Google Play Data safety answers (Firebase, Crashlytics, AppLovin MAX + networks) · @developer · after T-031, T-034 · $0.50
   - Docs/Store/privacy-policy.md + Docs/Store/data-safety.md; company name, contact e-mail and host from the human
-- [ ] T-043 Store listing texts in English (title, short and long description, ASO keywords zombie/car/defense) · @scribe · after T-018 · $0.40
+- [ ] T-043 Store listing texts in English (title, short and long description, ASO keywords zombie/car/defense) · @developer · after T-018 · $0.40
 - [ ] T-044 Device smoke test, MAX test ads, closed-test upload to Google Play · @human · after T-039, T-040, T-041, T-042 · $0.00
-
-
-
-### Soft launch #1 — from Figma Screens (Docs/Design/2026-12-06-figma-feature-map.md; coins only, no gems — human 2026-12-06)
-- [ ] T-047 Daily gift popup: 7-day strip, streak, claim, T-018 values from Remote Config key `econ_daily_rewards` · @developer-middle · $1.50 · after T-032
-  - size: M — UI over the existing ProgressService daily logic; change MetaConfig.dailyRewards defaults to 80/120/160/200/260/340/500; no new save keys beyond existing lastDailyDay/dailyStreak
-  - reward is plain coins; the x2 video part is a separate task (T-048)
-  - key: ATV-47
-- [ ] T-048 Rewarded placements `daily_x2` and `free_coins` (+100, 5/day) with caps and not-ready states · @developer-senior · $1.50 · after T-035, T-047
+- [ ] T-048 Rewarded placements `daily_x2` and `free_coins` (+100, 5/day) with caps and not-ready states · @developer · after T-035, T-047 · $1.50
   - size: L — grants coins and daily caps saved per day (money and saves rule); reuses the T-035 pattern
   - key: ATV-48
-- [ ] T-049 Restyle spec: HUD, win, wrecked, garage, pause in "Steel & Hazard" v2 style, merged with T-020/T-045 additions · @designer · $0.50 · after T-046
-  - one page of changes per screen, colors/fonts/sizes from the v2 PNGs; no new logic
-- [ ] T-050 Apply the restyle to HUD, win, wrecked, garage, pause in Unity · @developer-middle · $2.00 · after T-049, T-025, T-027
-  - size: M — visual work in the Editor builders only, no logic change; hide gem counters
-  - key: ATV-50
-- [ ] T-051 Sounds for the daily popup, claim, coin count-up, UI taps in the new style · @sound-designer · $0.50 · after T-047
+- [ ] T-051 Sounds for the daily popup, claim, coin count-up, UI taps in the new style · @game-designer · after T-047 · $0.50
   - CC0 or generated; update Docs/Audio/CREDITS.md
-- [ ] T-052 Analytics events for meta: daily_gift_view, daily_gift_claim (day, x2), free_coins_claim · @analyst · $0.50 · after T-021
+- [ ] T-052 Analytics events for meta: daily_gift_view, daily_gift_claim (day, x2), free_coins_claim · @developer · after T-021 · $0.50
   - extend Docs/Analytics/2026-12-06-event-plan.md; names and params only, no code
-- [ ] T-053 EditMode tests: daily streak (reset after a missed day, last day repeats), daily/free_coins caps, T-018 default values · @tester · $1.00 · after T-048
+- [ ] T-053 EditMode tests: daily streak (reset after a missed day, last day repeats), daily/free_coins caps, T-018 default values · @developer · after T-048 · $1.00
+- [ ] T-078 Prefab pipeline for new screens: each Figma popup/screen is a prefab built by an editor builder and opened by key · @developer · after T-066 · ~250k tok
+  - Увійшла до T-091, окремо не запускати.
+  - Готово, коли: DailyGiftPopup відкривається як префаб, решта екранів лише додають префаб + білдер-метод.
+  - size: M
+  - last run stopped: hub run 20261208174119-b479
+- [ ] T-066 Restyle + new screens spec for Unity from Figma v3 (per screen: prefab, layout, sprites, states, wiring) · @artist · after T-065 · ~150k tok
+  - implementation tasks (prefabs via builders, wired to services) are added by lead after this spec
+  - input: Docs/Screens/v3 and Docs/Design/2026-12-08-implementation-priorities.md (P2 first: prefab pipeline, hub menu)
+  - last run stopped: hub run 20261208180838-0eb9
+- [ ] T-098 Make the boss fight exciting: phases, aim decisions, distinct bosses, entrance and finale · @developer
+  - Що: власник каже «Бій з босом потрібно зробити якось цікавим». Зараз (BossBehaviour) бос добігає до машини, стоїть на місці й по черзі повторює дві атаки, а гравець лише тримає приціл на ньому. Єдине керування гравця — приціл, тому цікавість має йти з вибору, куди стріляти саме зараз. Кроки нижче — обраний диспетчером напрям; деталі й числа вирішує розробник, перевіряючи їх у грі.
+  - Де: Assets/Game/Scripts/Gameplay/Enemies (BossBehaviour, BossProfile, BossRoster, BossConstants, BossRun, WeakSpot, SlamZone, ThrownBarrel, SpitProjectile), UI/BossHud, Editor/BossBuilder, Tests/Editor/Boss*Tests. Правила й уроки: Docs/recipes/run-content.md (розділи про босів і баланс), Docs/Design/2026-12-08-retention-content-design.md. Кадр: Recordings/walk/t094_boss_iron_jaw.png.
+  - Старт: у develop босів ще немає, тому спершу влити feature/T-097-visual-readability у свою гілку; у саму гілку T-097 не писати. T-097 може ще додавати коміти: перед фінальною перевіркою влити її ще раз. Її правки читабельності й відгуку не відкочувати.
+  - Межі: бій 8-14 с на прокачаному гравцеві (ціль із рецепта), рівень 5 лишається навчальним і прохідним; рівні без боса, економіку й ціни не чіпати; без нових пакетів і платних API; новий код без алокацій у кадрі, об'єкти через пул. Сцени й префаби лише через білдери.
+  - [x] Фази: за порогами здоров'я бос помітно змінюється (рик, вигляд, темп, нова атака), фази видно на його шкалі; велика шкода не перескакує фазу непомітно; бос рухається по дорозі, а не стоїть
+  - [x] Вибір для прицілу: слабке місце переміщується або відкривається в потрібний момент, снаряди й бочки можна збити, влучна контратака дає коротке вікно підвищеної шкоди; кожна загроза має зрозуміле попередження
+  - [x] Три різні бої: м'ясник, королева й залізна щелепа мають кожен свою головну механіку й свій спосіб перемоги, а не лише інший набір спільних атак
+  - [x] Вихід і фінал: короткий ефектний вихід боса з іменем і фінальна смерть (сповільнення, камера, вибух, нагорода); не довше 2 с кожне і без накладань на HUD
+  - [ ] Баланс і перевірка: автоматичний прогін рівнів 5-50 з босами та Boss Rush, таблиця тривалості бою й залишку HP до і після; revive посеред кожної фази; EditMode-тести на фази й вибір атак; оновити Docs/recipes/run-content.md
+  - Готово, коли: три боси грають по-різному, у кожному бою є щонайменше дві фази й момент, де влучний постріл змінює хід; пасивна стрільба в тулуб помітно гірша за точну; бій 8-14 с; тести зелені, консоль без помилок. У звіті «Знімки: <до 10 повних шляхів>» і «Відео: <повний шлях .mp4>».
+  - Відео: так, повний бій із кожним із трьох босів: вихід, фази, збитий снаряд, фінал
+  - skill: raccoons-core:playmode-recorder
+  - ref: Docs/recipes/run-content.md
+  - branch: feature/T-098-boss-fight
+  - type: epic
+  - size: L
+  - effort: high
+  - last run stopped: hub run 20261226193308-8023
+- [ ] T-099 Turn the main menu and the garage into one 3D scene where the car drives between menu, garage and battle · @developer
+  - Що: власник каже «Гараж і головне меню має виглядати як прикольна 3д сцена де машинка переїдає в гараж або в головне меню або вбій». Зараз у гаражі намальована 2D-машина (GaragePreview) за плоскою шторкою (GarageDoor). Потрібна одна жива 3D-сцена: та сама 3D-машина гравця стоїть біля гаража в меню, сама заїжджає в гараж, виїжджає назад і рушає в бій, без різкої зміни картинки.
+  - Де: Assets/Game/Scripts/UI (UIRoot: OpenGarage, CloseGarage, PlayFromGarage, PlayFromMenu; GarageScreen, GaragePreview, GarageDoor, MainMenuScreen, Hub/HubNav), Gameplay/World/CameraRig (кадри Menu, Garage, Arrival, Chase, Look), Gameplay/Car (Car, CarKit, KitStage), RunIntro, Infrastructure/GameFlow/GameLaunch, білдери Editor/ModelBuilder, ScreenBuilder, ArmorRushBuilder. Рецепт: Docs/recipes/meta-screens.md.
+  - Старт: у develop цих екранів ще немає, тому спершу влити feature/T-097-visual-readability у свою гілку, а перед фінальною перевіркою ще раз; у саму гілку T-097 не писати. Паралельно T-098 міняє босів: їхні файли не чіпати, у спільних білдерах лише малі окремі зміни.
+  - Межі: кнопки, ціни, прокачка, навчання й написи працюють як зараз; наявний стиль UI лишається поверх сцени. Моделі зібрати наявними білдерами або взяти CC0 із записом у Docs/Art/CREDITS.md; без нових пакетів і платних API. Сцени й префаби лише через білдери. Зайве 2D (мальована машина, шторка) прибрати, коли 3D його замінить.
+  - [ ] Сцена: 3D-гараж біля дороги (ворота, підйомник, інструменти, лампи, дрібний рух і світло), узгоджений зі стилем гри; у меню видно машину й вхід у гараж
+  - [ ] Переїзди: меню → гараж, гараж → меню, меню → бій, гараж → бій. Машина справді їде (колеса, поворот, пил, фари, звук), 3D-ворота відчиняються, камера веде її одним рухом; кожен переїзд до 1.5 с, дотик його пришвидшує, повторні натискання нічого не ламають
+  - [ ] Гараж: на підйомнику та сама 3D-машина з її зброєю, фарбою й деталями; покупка покращення й приміряння видно на ній одразу; машину можна покрутити пальцем
+  - [ ] Перевірка: вхід у гараж після поразки, навчання, кнопка «назад», швидкі натискання; 9:16, 9:19.5 і 3:4 без накладань UI на машину; частота кадрів у меню й бою не гірша, ніж була; EditMode-тести зелені; доповнити Docs/recipes/meta-screens.md
+  - [ ] APK після обох задач (власник: «Потім тільки збирай апк»): якщо T-098 на дошці вже в Review або Done, влити feature/T-098-boss-fight у свою гілку, перевірити компіляцію й тести та запустити `node /Users/macbook/Documents/Racoons-Games-AI/tools/build-apk.mjs start --game "Armor The Vehicle Game" --branch feature/T-099-3d-menu-garage`, не чекаючи результату. Якщо T-098 ще працює, збірку не запускати, а чітко написати у звіті, що APK чекає на T-098
+  - Готово, коли: з меню видно 3D-сцену з машиною, усі чотири переїзди йдуть без чорних кадрів і стрибків камери, прокачка видна на 3D-машині, консоль без помилок. У звіті «Знімки: <до 10 повних шляхів>» і «Відео: <повний шлях .mp4>».
+  - Відео: так, меню, заїзд у гараж, прокачка, виїзд у меню, старт бою з меню і з гаража
+  - skill: raccoons-core:playmode-recorder
+  - ref: Docs/recipes/meta-screens.md
+  - branch: feature/T-099-3d-menu-garage
+  - type: epic
+  - size: L
+  - effort: high
+  - last run stopped: hub run 20261226193309-cf41
+- [ ] T-101 Critical design review, then fix the icons and screens so they look good to the player · @artist
+  - Що: власник каже «Пройдися по дизайну проекту виправ іконки та екрани щоб вони виглядали добре для гравця, зроби критичний аналіз». Спершу чесний критичний аналіз того, що гравець бачить у грі зараз, потім самі виправлення.
+  - Уточнення власника 26.12, дослівно: «арт з фігми візьми його треба поправити». Тобто основа правок це арт, який зараз лежить у Figma (https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50, сторінка Screens): вивантажити звідти іконки, ілюстрації й екрани, критично оцінити та поправити саме їх. Не малювати заново з нуля й не брати за основу старі PNG з гри чи гілки, якщо у Figma новіша версія. Виправлене повернути на ті самі місця у Figma. Решта задачі T-101 без змін.
+  - Уточнення власника 26.12, дослівно: «я не просив робити щось у юніті!». Лише дизайн у Figma: Unity не відкривати, Assets/ не міняти, зроблені там зміни PNG відкликати. Це важливіше за все інше в задачі.
+  - Помічено на знімках (перевірити й доповнити): у магазині однакова купка монет для 1200, 8000 і 18000; дрібний текст у картках NO ADS, перках на воротах і сезонному пропуску; великі порожні темні зони в магазині, Loadout і на екрані перемоги; майже всі екрани фіолетово-сині без головного акценту; намальована червона машина в меню й гаражі не схожа на жовто-фіолетову в бою та Loadout.
+  - Де: поточний вигляд гри: /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-097-visual-readability/Recordings/ (after_final.png, after_aspects.png, before_menu1.png, before_menu2.png). Іконки гри: Assets/Game/Art/UI/Icons, Art, Meta. Макети: Figma https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50, сторінка Screens. Стиль і джерела арту: у гілці feature/T-089-figma-ui-v5 (Docs/Art/ART-STYLE.md, Docs/Screens/v5, Tools/figma_ui).
+  - Старт: у develop цього ще немає, тому у свою гілку влити feature/T-097-visual-readability, а з feature/T-089-figma-ui-v5 взяти потрібний арт і інструменти. У чужі гілки не писати.
+  - Межі: у Figma переробляти наявні екрани, нову сторінку не створювати; логотип і головну машину не перемальовувати (розбіжність машин лише описати в аналізі); скриня вже обрана, варіант A. 3D-сцену меню й гаража робить T-099, бій із босом T-098: їх не чіпати. Код, сцени й префаби не змінювати; платні генератори зображень не використовувати.
+  - [x] Аналіз: Docs/Art/DESIGN-REVIEW.md, таблиця по кожному екрану й групі іконок: що бачить гравець, чому це погано, наскільки серйозно, як виправити; найважливіше зверху
+  - [ ] Іконки: переробити слабкі з таблиці в одному стилі, різні купки монет для різних пакетів, читаються на 96 px; виправлене стоїть у Figma на тих самих місцях, експорт у Docs/Screens
+  - [ ] Екрани: виправити у Figma всі екрани із серйозними зауваженнями: головна дія одразу помітна, текст читається на телефоні, немає порожніх зон і тісних написів; експорт у Docs/Screens
+  - [ ] Перевірка: порівняння до і після, іконки на 96 px, екрани у 9:16, 9:19.5 і 3:4
+  - Готово, коли: власник має короткий аналіз, усі серйозні зауваження до іконок і макетів виправлено або пояснено, чому ні, і надіслано знімки до і після рядком «Знімки:».
+  - skill: forge-art:game-screen-figma
+  - branch: feature/T-101-design-review-fix
+  - type: epic
+  - size: L
+  - effort: high
+  - last run blocked: Крок 2 не закрито: міст Figma не підключився (кілька спроб, Figma запущена). Нові іконки готові в репозиторії, скрипт, що поставить їх у Figma на ті самі місця, (hub run 20261226194713-676e)
 
 ## Later — Phase D (not in scope, unassigned; only if D1 ≥ 35%)
 - No Ads, Starter Pack, 2 coin packs (Unity IAP + receipt check); one random-reward system (chest or wheel); chapter strip instead of map
 - iOS build with ATT and Restore purchases; EEA consent (UMP/TCF)
-- [ ] T-054 Shop, offers and chest UI spec (v2 style): shop, No Ads, Starter Pack, chest reveal, chapter strip, honest-timer and odds rules · @designer · $1.00 · after T-046
+- [?] T-054 Shop, offers and chest UI spec (v2 style): shop, No Ads, Starter Pack, chest reveal, chapter strip, honest-timer and odds rules · @designer · $1.00
   - coins only; gems and "-80%" excluded until decisions D1 and D6 are answered
+  - done 2026-12-07: Docs/Design/2026-12-07-shop-offers-chest-spec.md — 5 screens, services IIapService/OfferService/ChestService/ChapterService, new SaveData keys, 13 events, 13 extra sprites, split A1-D3; open points in section 9 go to T-068
+- [?] T-068 Economy decisions for shop and chest: Starter contents/price, coin pack sizes, chest wins 3 or 5 + odds table, War Chest yes/no · @game-designer · ~120k tok · after T-054
+  - Що: закрити відкриті питання розділу 9 специфікації T-054, щоб розробники будували магазин і скриню на справжніх числах.
+  - Де: Docs/Design/2026-12-07-shop-chest-economy.md (новий), посилання на T-018 економіку і MetaConfig.dailyRewards.
+  - Як: порахувати від повної прокачки (~38k монет) і доходу за рівень; лише монети; шанси скрині як таблиця для Remote Config.
+  - Готово, коли: у документі є склад і ціна Starter, 2-3 монетні паки, кількість перемог до скрині, таблиця шансів (сума 100%), рішення по War Chest.
+  - done 2026-12-07: Starter $2.99 = 6000 coins + 2 chests after L3 win, 48 h; packs $0.99/1200, $4.99/8000, $9.99/18000; chest every 3 wins, 100/200/300/500/1000 at 35/30/20/10/5% (EV 255), RC key `chest_table`; War Chest skipped; No Ads $4.99
+  - blocker found: MetaConfig still has the old upgrade curve (growth 1.42, path ~820k) — T-018 curve (1.18, ~38k) must land via T-032 before shop/chest numbers make sense
 - [ ] T-055 IAP service: Unity IAP, products No Ads / Starter / 2-3 coin packs, receipt check, Restore purchases, entitlement saved · @developer-senior · $3.50 · after T-054
+  - Увійшла до T-091, окремо не запускати.
   - size: L — IAP SDK, money, saves; save-system skill for new keys; callbacks on main thread
   - key: ATV-55
 - [ ] T-056 Shop screen + No Ads popup + Starter Pack popup with real timer from save data · @developer-middle · $2.50 · after T-055
+  - Увійшла до T-091, окремо не запускати.
   - size: M — UI over the IAP service; Starter timer stored as an absolute end time, ends the offer for real
   - key: ATV-56
 - [ ] T-057 Win chest: fill by wins, open on the win screen, reward table in Remote Config (coins only) · @developer-senior · $2.50 · after T-054, T-032
+  - Увійшла до T-091, окремо не запускати.
   - size: L — random rewards and saves (money rule); odds shown to the player
   - key: ATV-57
-- [ ] T-058 Chest reveal animation and coin burst (DOTween, no Spine runtime) · @animator · $0.80 · after T-057
-- [ ] T-059 Chapter plan for levels 1-30 (chapters of 10, boss at 5/10, chapter reward points) and chapter strip rules · @level-designer · $0.60 · after T-023
+- [ ] T-058 Chest reveal animation and coin burst (coroutines, no DOTween and no Spine runtime) · @animator · $0.80 · after T-057
+  - Увійшла до T-091, окремо не запускати.
+- [?] T-059 Chapter plan for levels 1-30 (chapters of 10, boss at 5/10, chapter reward points) and chapter strip rules · @level-designer · $0.60 · after T-023
   - feeds the strip UI; no new levels, only grouping and pacing notes in Docs/Design/waves-1-30.md
+  - done 2026-12-07: section 6 in waves-1-30.md — 3 chapters of 10 (Dusty Outskirts, Rusty Junkyard, Dead City) + Endless Road L31+; boss chest at 5th, area chest at 10th level; coins 100/250/150/350/200/500; ChapterConfig table in 6.2
+  - lead decision: 2 reward bits per chapter (boss node + area chest), endless rewards as a counter
 - [ ] T-060 Chapter strip screen replacing the level number on the menu · @developer-middle · $1.50 · after T-059, T-054
+  - Увійшла до T-091, окремо не запускати.
   - size: M — reads ProgressService level, no saves beyond what exists
   - key: ATV-60
 - [ ] T-061 Sounds for shop purchase, chest open, chapter complete · @sound-designer · $0.50 · after T-057
 - [ ] T-062 Analytics events for shop, IAP, offers, chest, chapter and the Phase D A/B test (Starter at level 3 vs level 8) · @analyst · $0.50 · after T-054
 - [ ] T-063 EditMode tests: offer expiry, IAP entitlement restore, chest odds sum and reward caps · @tester · $1.50 · after T-056, T-057
 
+## Backlog
+- [ ] T-086 Варіації головного меню Armor Rush: згенерувати арт і зверстати у Figma · @artist
+  - Що: три варіації головного меню (кадри main_menu_v5_A, main_menu_v5_B, main_menu_v5_C, 1179 x 2556) поруч на сторінці Screens у Figma-файлі https://www.figma.com/design/hQyYYpibeteMZupj24EZd5. Розкладка однакова для всіх трьох (Docs/Design/2026-12-08-casual-ui-v4.md, розділ 0: HUD, лого, бічні кнопки NO ADS / OFFER / STARTER і DAILY / SPIN / TASKS, машина, віджет пасу, HARD, LEVEL 12, нижня навігація, ADS BANNER). Різняться фон, панелі, кнопки й настрій.
+  - - Напрями: A «Night Ruins» (вечірня траса з руїнами, як v2, але казуальні округлі панелі без металу); B «Sky Toy Box» (доведений v4 A); C — свій напрям у палітрі машинки (напр. теплий захід на пустельній трасі).
+  - - Машинку-героя не перемальовувати: взяти наявний арт. Генерувати фони для кожного варіанту і все, чого бракує (іконки бічних кнопок, скриня пасу, декор), за потреби оновити лого.
+  - - Як:
+  - 1. Скопіюй стиль гри з D:/Git/WorkProjects/Racoons-Games-AI/.claude/worktrees/hub-efficiency-analysis-abaa3d/41-figma-generator/Data Based/Data Based/Our game/Armor Rush/ART-STYLE.md у Docs/Art/ART-STYLE.md гри (там палітра машинки, як рендериться арт, промпт-основа і чекліст).
+  - 2. Працюй за скілом game-screen-figma (SKILL.md і references/figma-build.md), промпт = промпт-основа з ART-STYLE.md §5 + один об'єкт.
+  - 3. Генеруй через Figma MCP (generate_image, upload_assets), верстай через міст figma.mjs. Якщо Figma MCP просить авторизацію, зупинись і скажи людині одним рядком.
+  - 4. Кожну картинку відкрий і перевір за чеклістом ART-STYLE.md §6 поруч із машиною, до 3 спроб; потім експортуй кожен кадр і перевір так само.
+  - - Де: Figma-файл вище; PNG кадрів у Docs/Screens/v5/; згенеровані картинки і prompts.md у Docs/Art/Generated/main_menu/; ліцензійні рядки generated у Docs/Art/CREDITS.md.
+  - - Готово, коли: три кадри у Figma і три PNG, кожна згенерована картинка пройшла чекліст, у звіті таблиця A / B / C (настрій, що згенеровано, що не вдалося) і рекомендація. Задачі для developer не створюй, доки людина не вибере варіант.
+  - Увійшла до T-089 (головне меню робиться там разом з усіма екранами). Окремо не запускати.
+- [ ] T-100 Make the Android test APK build again: allow URP Compatibility Mode · @developer
+  - Make the Android test APK build again: allow URP Compatibility Mode
+  - Що: збірка APK падає двічі поспіль. Unity 6000.3 зупиняє її в URPPreprocessBuild: у грі ввімкнено Compatibility Mode (m_EnableRenderCompatibilityMode: 1 в Assets/UniversalRenderPipelineGlobalSettings.asset), а без символа URP_COMPATIBILITY_MODE таку збірку заборонено. Найменша зміна, яка не міняє вигляд гри: додати символ URP_COMPATIBILITY_MODE до Scripting Define Symbols для Android. На Render Graph у цій задачі не переходити.
+  - Де: журнал /Users/macbook/Documents/Racoons-Games-AI/work/build-apk/20261225140722-armor-the-vehicle-game.log (рядок 12205). Символ додати через Editor (PlayerSettings, Editor-скрипт), наявні символи зберегти, файли ProjectSettings руками не правити.
+  - Старт: гілку почати від feature/T-097-visual-readability (влити її у свою гілку); у саму гілку T-097 і в гілки T-098 та T-099 не писати, там працюють інші.
+  - Перевірка: проєкт компілюється без помилок із новим символом, коміт містить лише цю зміну. Після коміту запустити node /Users/macbook/Documents/Racoons-Games-AI/tools/build-apk.mjs start --game "Armor The Vehicle Game" --branch feature/android-build-fix і не чекати: результат надішле бот. Якщо скрипт відмовив (замало пам'яті, інша збірка), написати в звіті причину.
+  - Готово, коли: символ закомічено в гілці, збірку APK запущено. У звіті: хеш коміту, який треба влити в T-098 і T-099 перед їхньою збіркою.
+  - branch: feature/android-build-fix
+  - size: S
+  - last run blocked: Символ URP_COMPATIBILITY_MODE для Android додано через Editor, але компіляцію не підтверджено: Editor не відповів за 10 хвилин (Main thread operation timed out) (hub run 20261225142633-56dd)
+
 ## In progress
 
 ## Review
-- [?] T-064 Enter waves 1-30 from Docs/Design/waves-1-30.md into ConfigBuilder.FillWaves; GameSettings 30 s / 28 enemies; boss HP up from L15; peaks L22/L27 max +25% · @developer-middle · ~150k tok · after T-027, T-023
-  - size: M — data entry plus a new LevelWaves.bossHpMul field (default 1) read by the boss spawn; LevelWaves.Setup gets hasBoss/bossTime/gates; GameSettings timeGame 30, maxEnemies 28 via the builder
-  - human decisions 2026-12-06: Exploder stays from L6; boss TTK at full upgrades 8-14 s from L15 (raise bossHpMul, ~1.3-1.5); smooth L22/L27 peaks to +25%; gate windows 4/9/14 s
-  - key: ATV-64
-  - started by lead 2026-12-06 on feature/ATV-64-waves
-  - done 2026-12-06: commit c36d193 on feature/ATV-64-waves; 22 LevelWaves (L09 removed, falls back to L08); bossHpMul 1.4/1.5/1.6/1.7 on L15/20/25/30; build exit 0
-- [?] T-023 Wave content for levels 1-30 (bands, Exploder/Spitter entry, boss levels 5/10/…) and a validation pass · @level-designer · after T-022, T-026 · $1.00
+- [?] T-097 Polish the whole game: fix the walkthrough findings, then combat feel, animations, transitions, sound and smoothness · @developer
+  - Що: власник каже «Пройдися грою, знайди візуальні нечіткості, після чого передай розробнику на правки». Огляд зроблено за записами гри з T-094 і T-091; тут виправити знайдене. Правила, баланс, ціни й рівні не змінювати, нових функцій не додавати.
+  - Що, доповнення 25.12: власник каже «проводь полішинг гри». Спершу виправити знайдені нечіткості, потім довести відчуття від гри: бій, анімації, переходи, звук, плавність.
+  - Де, докази: /Users/macbook/Documents/Armor-the-Vehicle-Game/Recordings/walk/ — f_0.jpg і f_1.jpg (бій, секунда підписана на кадрі), m_0.jpg і m_1.jpg (меню та екрани; зняті до злиття в T-094, тому спершу перевірити, чи дефект ще є), t094_*.png (великі кадри).
+  - Де, код: гілка feature/T-094-final-game: Scripts/UI (DamageNumbers, UIRoot), Gameplay/Combat (Bullet, Turret), Gameplay/Enemies (WeakSpot, BossBehaviour, BodyTint), Gameplay/Animation/PaintFlash, Gameplay/Perks (PerkGate, PerkGates), Gameplay/Session/KillStreak, Gameplay/World, Editor (ArmorRushBuilder, FxBuilder). Сцени й префаби міняти через білдери.
+  - Старт: у develop цих змін ще немає, тому спершу влити feature/T-094-final-game у свою гілку; у саму гілку T-094 не писати.
+  - Перед правками пройти гру самому (меню, усі екрани, по рівню в кожному з 5 біомів, 3 боси) і дописати до списку те, чого немає на записах: гараж із вибором зброї, пауза, поразка, Daily Run, Boss Rush.
+  - device check: Бій у кожному біомі: ворогів, дорогу й числа шкоди добре видно, числа біля країв екрана не обрізані
+  - device check: Boss Rush: плашки «BOSS!», «STAGGERED!», «BOSS DOWN!» стоять між воротами і машиною та не налазять на ворота
+  - device check: Рівень 40+ на слабкому телефоні: бій плавний, без ривків і сильного нагріву
+  - device check: Гараж: двері відчиняються, рука-підказка з'являється на кнопці після відкриття
+  - device check: Звук: постріли, вибухи й мотор не глушать одне одного, музику меню чути
+  - device check: Екран із вирізом і планшет 3:4: верхній HUD, магазин і гараж не перекриті
+  - device check: Мапа дороги: затиснути скриню, яка ще не готова, на 2 с. Вона трохи зменшується і не зникає
+  - device check: Бій: удари по машині й загибель. Тряска одна, помітна і не надмірна
+  - device check: Меню: натиснути перехід і одразу повернутися. Кнопки меню натискаються
+  - device check: Бос: після перемоги спершу падіння боса, потім екран перемоги, нагорода одна
+  - device check: Рівні 41-50 на середньому або слабкому телефоні: плавність і нагрів порівняно зі старою збіркою
+  - device check: Бій на екрані 3:4 (планшет): написи й кнопки не перекриваються
+  - [x] Постріли й шкода: трасери дробовика (f_0 5.3, 12.5) і ракетниці (f_0 11.3; f_1 23.3) зливаються в суцільний жовтий клин і закривають дорогу, зробити вужчими й коротшими; ракету має бути видно як ракету, а не як трикутник; спалах дула менший, щоб не ховав турель; числа шкоди злипаються в кашу (f_1 14.9, 18.5-20.9), об'єднувати влучання в одну ціль або розносити; жовті числа губляться на жовтих трасерах, посилити контур
+  - [x] Зомбі, боси й машина: голова й обличчя боса ховаються під його шкалою (f_1 16.1, 20.9), банер STAGGERED! закриває боса; жовтий круг слабкого місця схожий на випадкову кулю, має читатись як ціль; червоні пелюстки навколо зомбі (біом 3) незрозумілі, перевірити, що це, і зробити читабельною кров'ю або прибрати; при ударі вся машина стає суцільно червоною (f_1 20.9), лишити короткий частковий спалах; у нічному тунелі й палаючому місті темні зомбі зливаються з дорогою, дати світлий контур або підсвітку
+  - [x] HUD і ворота перків: таймер, SAFE ZONE і порожні дорожні щити перекривають одне одного й зомбі вдалині (f_0 4.1; f_1 26.9), щити прибрати з зони HUD; напис SAFE ZONE перетинає межу зеленого й чорного, виправити контраст; NICE! x5 і RAMPAGE! накладаються на числа й ворота (f_0 6.5; f_1 26.9, 28.1); при трьох воротах опис перка надто дрібний і торкається країв (f_0 7.7, Spin-Up); Spin-Up і Rapid Fire мають однакову іконку, взяти іншу з наявних; REROLL і підказка закривають машину й турель
+  - [x] Меню та екрани: LEVEL N торкається смуг небезпеки; дрібні підписи в шкалі WIN CHEST і таймерах; темна іконка NO ADS не читається; у магазині заголовок COINS впритул до POPULAR, а BEST VALUE виходить за плашку; у завданнях блідо-сірий текст +15 pass points; на мапі рівень 18 обрізаний шапкою, машина закриває зірки рівня 12; у пасі й рангах дрібний текст
+  - [x] Відчуття бою: влучання, смерть зомбі, вибухи, удари боса, взяття перка й перемога мають чіткий відгук (рух, частинки, камера, вібрація) без зайвих спалахів; анімації без ривків, ковзання ніг і різких обривів
+  - [x] Інтерфейс і звук: плавні відкриття та закриття екранів, однаковий відгук натискання всіх кнопок, поява нагород і нарахування монет; гучність звуків вирівняна, часті звуки не тріщать і не глушать музику
+  - [x] Плавність: профіль найважчих рівнів 41-50, прибрати ривки й алокації в бою; порівняти частоту кадрів зі збіркою до змін
+  - [x] Повторний прохід тих самих місць на 9:16, 9:19.5 і 3:4: усе читається й не накладається, EditMode-тести зелені, кадри «до і після» та відео
+  - Готово, коли: кожен пункт виправлено або чесно названо, чому ні; під час бою видно ворогів, боса й дорогу, числа читаються; жодних накладань тексту на трьох пропорціях; консоль без помилок; частота кадрів не гірша. У звіті «Знімки: <до 10 повних шляхів, до і після>» і «Відео: <повний шлях .mp4>».
+  - Відео: так, бій у кожному біомі, три ворота, бос, меню та екрани
+  - skill: raccoons-core:playmode-recorder
+  - branch: feature/T-097-visual-readability
+  - type: epic
+  - size: L
+  - effort: high
+- [?] T-094 Bring the game to its final version and make every run exciting: shooting feel, new bosses, biomes, enemies, weapons, cars, balance · @developer
+  - Що: власник каже «Доведи гру до фінальної реалізації, вона має бути максимально цікавою». Екрани й мету роблять T-093 і T-091; тут сам забіг і контент: соковита стрільба, різні боси, нові біоми й вороги, зброя, машини, чесна складність, а в кінці одна зібрана гра з усіх гілок.
+  - Де, що не так: /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-087-project-review/Docs/Design/2026-12-23-project-review.md (топ-5 проблем і таблиця арту: пункти 3, 5, 7-11). Головне: порожня фіолетова дорога, слабкий постріл, один бос шість разів, після рівня 17-20 нічого нового, стара крива економіки.
+  - Де, правила: Docs/Design/2026-12-08-retention-content-design.md (розд. 2, 4, 5, 6), 2026-12-06-core-review.md, 2026-12-06-soft-launch-1-spec.md, waves-1-30.md у гілці feature/T-088-ui-polish. Ворота G1-G3 з плану власник цим проханням знімає; числа з позначкою (A) брати як стартові й перевірити грою.
+  - Де, код: Assets/Game/Scripts/Gameplay (Combat, Enemies, Perks, Session, Settings, World, Car), Editor (ModelBuilder, ZombieBuilder, ArmorRushBuilder), Assets/Game/Art/Models і Materials, Resources/Configs. Нові вороги за зразком ExploderBehaviour / SpitterBehaviour, моделі за зразком ModelBuilder / ZombieBuilder.
+  - Межа: T-093 (екрани, HUD, ворота перків, UIKit) і T-091 (збереження, магазин, скриня, колесо, завдання, ранги, мапа, пас) ще працюють. Поки вони не готові, їхні файли й гілки не чіпати: нові правила, вороги й біоми робити новими файлами та окремим білдером. Збереження зброї, машин і скінів додавати до формату збереження v2 з T-091, а не до старого.
+  - Порядок злиття: почати від feature/T-088-ui-polish (екрани й ворота вже там). Перед кроком із гаражем влити feature/T-091-meta-screens. Якщо одна з гілок ще не закінчена, коли решту зроблено, зафіксувати готове і завершити хід звітом blocked із назвою гілки, не чекати в циклі.
+  - Не робити: Firebase, MAX, Unity IAP, публікацію (потрібні акаунти й слово власника). Гемів немає. Скіни без статів. Платних API і нових пакетів не додавати; сторонні моделі й звуки лише CC0 із записом джерела.
+  - device check: Чистий запуск: рівні 1-3 проходяться без поразки, навіть якщо майже не стріляти
+  - device check: Рівні 5, 10, 15: три різні боси (м'ясник, королева з короною, рогатий із залізною щелепою), їхні атаки видно й можна зупинити стрільбою
+  - device check: Рівні 11, 21, 31, 41: змінюються дорога, правило і з'являється новий зомбі
+  - device check: Гараж: кулемет, дробовик і ракетниця стріляють по-різному, звук не тріщить і не глушить музику
+  - device check: Daily Run і Boss Rush запускаються з меню, нагорода приходить, рівень кампанії не змінюється
+  - device check: Слабкий телефон: гра плавна на рівнях 41-50, де багато зомбі й вогню, телефон не гріється
+  - device check: Рівень 51: звичайний забіг із таймером, без боса
+  - device check: Рівень 55: на 20-й секунді виходить бос, його можна здолати
+  - device check: Рівень з босом: загинути під час його ривка, відродитись — бос має відійти від машини
+  - device check: Android та iPhone: гра йде плавно, телефон не перегрівається (якість Balanced)
+  - [x] Shooting feel: bright tracer, muzzle flash, turret recoil, hit flash and knockback, readable zombie deaths, kill-streak feedback, camera shake and haptics within limits; stable 60 fps with maxAlive enemies
+  - [x] Road and run pacing: textured asphalt and roadside props close to the car, sense of speed, no empty first seconds, a clear peak in each run
+  - [x] Bosses: three different bosses with their own look, two attacks each and a visible weak spot, rotating over levels 5-30
+  - [x] Biome 2 Desert Gas Station: look, exploding barrels, Runner enemy, levels 11-20
+  - [x] Biome 3 Frozen Pass: look, sliding aim, Armored enemy with a front shield, levels 21-30
+  - [x] Biomes 4 and 5, Night Tunnel with Screamer and Burning City with Swarm Mother, levels 31-50, then an endless mix that keeps changing
+  - [x] Turret weapons: machine gun, shotgun, rocket launcher, each with its own feel and perks, bought for coins and chosen in the garage
+  - [x] Cars Jeep and Truck with passives, visual evolution by upgrade stage, paints and bullet trails without stats
+  - [x] Daily Run with one fixed perk and wave set per day, and weekend Boss Rush
+  - [x] Economy and difficulty: the agreed curve (growth 1.18, about 38k full upgrade), new prices and rewards, an automatic run of levels 1-50 that reports win rate, length, car HP and coins; fix walls and boring levels
+  - [x] Sound and music for new weapons, enemies, bosses and biomes through SoundService
+  - [x] Final pass: merge feature/T-088-ui-polish and feature/T-091-meta-screens, play from a clean save to level 15 and a jump to each biome, fix every bug found, all EditMode tests green, record the video, write Docs/recipes/run-content.md
+  - Готово, коли: з чистого збереження гра проходиться від першого запуску через усі 5 біомів без помилок у консолі; кожні 10 рівнів інша дорога, правило й новий ворог; три боси відрізняються виглядом і атаками; три зброї стріляють по-різному; рівні 1-3 не програються, у звіті є таблиця автоматичного прогону 1-50 без різких стін; економіка на новій кривій. У звіті «Знімки: <до 10 повних шляхів>» (кожен біом, боси, зброя, машини), «Відео: <повний шлях .mp4>» і чесний список, чого бракує до релізу.
+  - Відео: так, постріли й смерті, кожен біом, три боси, три зброї, Daily Run
+  - skill: raccoons-core:playmode-recorder
+  - skill-candidate: yes
+  - recipe: run-content
+  - branch: feature/T-094-final-game
+  - type: epic
+  - size: L
+  - effort: high
+- [?] T-096 Critical visual polish of the Armor Rush HTML MVP · @mvp-builder
+  - Що: власник отримав HTML-версію (T-095) і каже «проведи критичний візуальний полішинг проекту». Спершу чесний розбір вигляду, потім виправлення всього слабкого. Правила, рівні, баланс і ціни не змінювати, нових функцій не додавати.
+  - Де: /Users/macbook/Documents/Armor-Rush-MVP/ (src/game.html, src/assets.js, збірка node src/build.mjs у index.html). Перед змінами зберегти поточний файл як index-before.html. Git не потрібен, Unity-проєкт не змінювати, чужі worktree лише читати.
+  - Крок 1, розбір: зняти свіжі скріни кожного екрана й стану (меню, гараж, бій рівнів 1-5, ворота, удар боса, перемога, поразка) та кадри бою з відео. Порівняти з еталоном /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-088-ui-polish/Docs/Screens/ui-1to1/ і записати в README.md таблицю: що не так, наскільки критично, як виправлено.
+  - Крок 2, бій: машина намальована кодом, бо car.png має інший ракурс; зробити її схожою на машину гри, з об'ємом, тінню й видимою туреллю. Перевірити силуети й відмінність 4 видів зомбі, анімацію ходи й смерті, боса, дорогу й узбіччя, глибину, світло, відчуття швидкості, читабельність воріт, трасери, спалахи та вибухи.
+  - Крок 3, інтерфейс: єдиний стиль кнопок, панелей, шрифтів, контурів, іконок і відступів; контраст і розмір тексту на телефоні; натискання кнопок, плавні переходи, поява винагороди. Ніщо не обрізане й не накладається, вирізи екрана враховані.
+  - Межа: плавність важливіша за ефекти, у бою з 10+ зомбі без ривків; один файл, без інтернету й платних API.
+  - Готово, коли: усі критичні й помітні пункти розбору виправлені, решта чесно названа; перевірено вертикальні екрани 9:16, 9:19.5, 9:21 і 3:4; автоматичний прохід як і раніше виграє всі 5 рівнів, бездіяльний програє; консоль без помилок. У звіті «Файл: <повний шлях до index.html>», «Знімки: <до 10 повних шляхів, кадри до і після>» і «Відео: <повний шлях .mp4>».
+  - Відео: так, меню, бій, ворота, бос, перемога
+  - effort: high
+  - device check: Відкрити index.html у Chrome на телефоні вертикально: меню без обрізаних країв
+  - device check: Рівні 3-4: у натовпі з 10+ зомбі рух плавний, без ривків
+  - device check: Ворота: назва й ефект перка читаються, перк береться пострілами
+  - device check: Рівень 5: видно замах боса й напис «ЗБИЙ УДАР!»
+  - device check: Кнопки меню, гаража, паузи й перемоги спрацьовують з першого дотику
+- [?] T-095 Build a cut-down playable HTML MVP of Armor Rush in one index.html · @mvp-builder
+  - Що: власник каже «Підготуй цю гру як урізаний мвп html», потім «просто реалізуй в документах і відправ мені». Це урізана версія наявної гри Armor Rush, а не нова ідея: машина їде дорогою крізь зомбі, турель на даху стріляє сама, палець веде приціл.
+  - Де робити: нова папка /Users/macbook/Documents/Armor-Rush-MVP/ (index.html, README.md). Проєкту MVP у хабі немає, власник дозволив цю папку напряму. Якщо запис туди відхилено, робити в Docs/Prototypes/armor-rush-mvp/ цього репозиторію і назвати це у звіті. Git не потрібен: без гілок, комітів і репозиторію. Unity-проєкт не змінювати, чужі worktree лише читати.
+  - Що в грі: 5 рівнів по 25-30 с, на 5-му бос. Автовогонь раз на 0,22 с із легкою допомогою прицілу; 3 ворота вибору перка за забіг, вибір пострілом; 5-6 перків; звичайний, швидкий, важкий зомбі та той, що вибухає; бос із попередженням про удар 1,2 с; монети й покращення броні, шкоди та темпу стрільби між рівнями; екрани меню, перемоги, поразки. Рівень 1 вчить без тексту й майже не програється. Українські написи.
+  - Соковитість: яскравий трасер, спалах, віддача, відкидання зомбі, тремтіння камери, звук. Дорога не порожня: узбіччя, будівлі, уламки.
+  - Де, правила й числа: Docs/Design/2026-12-06-soft-launch-1-spec.md, Docs/Design/waves-1-30.md (якщо немає в develop, то /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-088-ui-polish/Docs/Design/).
+  - Де, вигляд: екрани /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-088-ui-polish/Docs/Screens/ui-1to1/ (main_menu_v2, hud, hud_perk_gates, hud_boss, win, wrecked, garage); іконки /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-089-figma-ui-v5/Tools/figma_ui/art_v5/; машина й зомбі Assets/Game/Art/UI/Art/car.png, zombie.png; звуки Assets/Game/Audio/. Картинки стиснути й вбудувати у файл.
+  - Не робити: магазин, скриню, колесо, завдання, пас, рекламу, аналітику.
+  - Готово, коли: один index.html відкривається на телефоні без інтернету у вертикальному екрані; автоматичний прохід виграє всі 5 рівнів, а бездіяльний програє хоча б один; є скріни меню, бою, воріт, боса й перемоги; у звіті рядки «Файл: <повний шлях до index.html>» і «Знімки: <шляхи>».
+  - device check: Відкрити index.html без інтернету, вертикально: меню вміщується, кнопка рівня натискається
+  - device check: Рівень 1: водити пальцем, приціл іде за ним, турель стріляє сама, чути звук
+  - device check: Ворота: постріли в одну з карток дають перк, його іконка з'являється внизу зліва
+  - device check: Гараж: купити покращення, закрити й відкрити гру, монети й рівні збереглися
+  - device check: Рівень 5: під час «ЗБИЙ УДАР!» стріляти в боса, удар збивається
+  - device check: Плавність: немає ривків у бою з 10+ зомбі
+- [?] T-091 Implement the logic and the new v5 screens in the game: hub navigation, shop, chest, wheel, tasks, ranks, road map, season pass · @developer
+  - Що: власник каже «імплементуй логіку і ерани у гру». Усі намальовані в T-089 екрани, яких ще немає в грі, мають працювати: справжня логіка, збереження, нагороди, входи з меню. Наявні екрани (меню, гараж, HUD, перемога, поразка, пауза, щоденний подарунок) паралельно оновлює T-088: їхній вигляд тут не переробляти, лише додати входи й дані.
+  - Де, екрани: Figma https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50 і PNG у /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-089-figma-ui-v5/Docs/Screens/v5 (main_menu_v2, shop_screen, no_ads_popup, starter_offer_popup, lucky_wheel_screen, daily_tasks_popup, leaderboard_screen, road_map_screen, season_pass_screen, chest_reward_overlay, reward_chest / reward_wheel / reward_win / reward_daily 1-5); спрайти там само в Tools/figma_ui/art_v5. Цю теку лише читати: там працює @artist (T-090, скриня). Імена спрайтів не міняти, щоб скриню замінити пізніше.
+  - Де, правила: Docs/Design/2026-12-07-shop-chest-economy.md, 2026-12-07-shop-offers-chest-spec.md, 2026-12-08-retention-content-design.md (розд. 3 зірки, розд. 7 пас), 2026-12-08-implementation-priorities.md (розд. 5 рішення). Специфікації meta-features-spec і meta-screens-spec у репозиторії не збереглися: відомі числа стоять у картках T-069, T-070 і T-071..T-074 цього файлу; чого там немає, вибрати самому в межах кривої 38k і записати у звіт.
+  - Де, код: Assets/Game/Scripts/Meta (ProgressService, MetaConfig, DailyGiftRules як зразок), Services (SaveData, SaveService, Ads), UI (UIRoot, MainMenuScreen, WinOverlay, DailyGiftPopup), Editor/ArmorRushBuilder.cs, UIKit.cs, Installers.
+  - Як: почати від origin/develop, потім логіка новими файлами (правила окремо від UI, з тестами). Екрани будувати окремим новим білдером, а не всередині великого ArmorRushBuilder.cs, бо його зараз править T-088. Перед екранами влити у свою гілку готові коміти feature/T-088-ui-polish, у чужу гілку не писати; перед фінішем влити її ще раз. Якщо Unity зайнята T-088, продовжувати логіку, а не чекати в циклі.
+  - Гроші: лише монети, гемів і банера немає. Покупки й реклама через інтерфейси-обгортки з симуляцією тільки в Editor і Development Build; у релізі без справжнього магазину кнопка покупки неактивна і нічого не видає. Unity IAP, MAX, Firebase, Remote Config не підключати: значення в ScriptableObject-конфігах. Старі збереження мають відкриватися без втрат.
+  - Пас: власник просить екрани в гру, тому робимо його зараз, хоча план відкладав. Скінів ще немає, тож у нагородах лише монети й скрині.
+  - device check: Меню: усі кнопки (SHOP, ROAD, RANKS, TASKS, SPIN, PASS, DAILY, NO ADS) відкривають свої екрани, хрестик повертає в меню
+  - device check: Телефон із вирізом: шапки магазину, рангів, карти й перепустки доходять до верху, хрестик не під вирізом
+  - device check: Виграти рівень: монети, зірки, поступ скрині, завдань, рангу й перепустки зростають
+  - device check: Скриня й колесо: закрити гру посеред анімації, відкрити знову, нагорода є і лише одна
+  - device check: Оновити гру поверх старої версії: монети, рівень і гараж збереглися
+  - device check: Карта й перепустка: прокрутка плавна, без ривків
+  - [x] Meta core: save fields with migration, configs with default values, one reward-granting service, daily and timer clock with rollback protection, simulated purchase service, EditMode tests
+  - [x] Hub navigation: bottom bar and side buttons with badges, timers and unlock levels, back navigation
+  - [x] Shared reward sequence (idle, tension, burst, reward, claim) used by chest, wheel, win and daily gift; skippable, reward saved before the animation
+  - [x] Win chest: progress by wins (3, then every 5), odds table and panel, opening
+  - [x] Shop, No Ads popup and Starter offer with an honest saved timer
+  - [x] Lucky wheel: free spin every 12 h, extra spins for rewarded, weighted segments
+  - [x] Daily tasks: 3 per day from real gameplay events, claim, bonus, reset at midnight
+  - [x] Ranks and Local League: points per win, tiers with rewards, seeded bots, rank-up
+  - [x] Road map with chapters, stars 1-3 by car HP, replay of a level and chapter chests
+  - [x] Season pass: 28 days, 30 tiers, season points from play, free and premium tracks
+  - [x] Merge feature/T-088-ui-polish, play the full loop, check 9:16, 9:19.5, 9:21 and 3:4 with safe area, all EditMode tests green
+  - [x] Capture every screen from the game, record the video, write Docs/recipes/meta-screens.md
+  - Готово, коли: з головного меню відкривається кожен названий екран, схожий на свій кадр; після забігу ростуть скриня, завдання, ранг, зірки й пас; нагороди приходять один раз і лишаються після перезапуску; тести зелені. У звіті «Знімки: <до 10 повних шляхів>», «Відео: <повний шлях>», список вибраних самостійно чисел і того, що працює як симуляція.
+  - Відео: так, забіг, перемога, скриня, колесо, завдання, магазин, мапа, ранги, пас
+  - skill: raccoons-art:figma-to-unity-screens
+  - Також прочитати SKILL.md перед відповідним кроком: raccoons-meta:reward-chest-opening, raccoons-meta:leaderboard-leagues, raccoons-meta:battle-pass
+  - skill-candidate: yes
+  - НОВЕ СЛОВО ВЛАСНИКА (2026-12-24): екрани з Figma мають бути перенесені один в один. Нові екрани теж: числа з вузлів Figma, експортовані спрайти, аркуш «Figma | гра» для кожного екрана, відхилення до 4 px. Наявні екрани переносить T-093 у гілці feature/T-088-ui-polish: брати звідти спільний UIKit, тут його не переробляти.
+  - recipe: meta-screens
+  - branch: feature/T-091-meta-screens
+  - type: epic
+  - size: L
+  - ПРОДОВЖЕНО (2026-12-24, слово власника): у робочій теці гілки можуть лежати незакомічені файли. Спершу git status і git log, продовжити з них, нічого не скидати й не починати спочатку.
+  - T-093 закінчено: усі 13 екранів один в один уже в feature/T-088-ui-polish, влити їх у цю гілку на початку.
+- [?] T-093 Critical Figma vs game analysis, then transfer every existing screen into Unity one to one · @developer
+  - Що: власник каже «Я бачу, що екрани з фігми не перенесені один в один проект, зробі критичний аналіз і перенеси один в один». T-088 наблизив стиль, але розкладка, фони, тексти й частина елементів інші. Спершу виміряний список розбіжностей, потім перенесення екран за екраном, доки гра не збігається з кадром.
+  - Де, еталон: Figma https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50 (сторінка Screens, лише читати) і PNG у /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-089-figma-ui-v5/Docs/Screens/v5: main_menu_v2, loading, garage, hud, hud_hint, hud_perk_gates, hud_boss, win, wrecked, wrecked_no_coins, pause, settings, daily_reward_popup. Спрайти там само в Tools/figma_ui/art_v5 (лише читати: там працює @artist, T-092; імена файлів не міняти).
+  - Де, гра: Assets/Game/Scripts/Editor/ArmorRushBuilder.cs, UIKit.cs, SteelSpriteFactory.cs, SteelPalette.cs, PerkGateBuilder.cs; Assets/Game/Scripts/UI; Assets/Game/Art/UI. Сцени й префаби міняти лише білдером у Unity.
+  - Порівняння поруч (Figma | гра) вже зроблене: /Users/macbook/Documents/Armor-the-Vehicle-Game/Recordings/figma-vs-game/1_menu_garage.png ... 6_settings_hint.png. Видно на око, перевірити й доповнити:
+  - меню: замість намальованого фону (руїни, захід сонця, дорога до обрію) сіро-фіолетова 3D-сцена збоку; машина дрібна й інша; немає смуги WIN CHEST, HARD, плюса біля монет, лівої та правої колонок, нижньої навігації; кнопка LEVEL інша
+  - гараж: немає кнопки LEVEL внизу; заголовок і картки на іншій висоті; машина не по центру подіуму
+  - перемога: немає фону, HARD x2 і BOSS BONUS; промені й сяйво інші; HOME не в тому місці
+  - аварія: немає хрестика, нагороди, REVIVE за монети з «or», зеленої RETRY і GARAGE; порядок і кольори кнопок інші
+  - HUD: немає порожніх гнізд перків; панель ARMOR впирається в нижній край; кадр гейтів узагалі інший (дрібні картки замість воріт зі стовпами); немає назви взятого перка
+  - бос: немає червоної віньєтки й імені боса; смуга не тієї форми; підказка: немає лінії з двома колами, рука інша й стоїть угорі, зайвий текст
+  - пауза, налаштування, щоденний подарунок: немає розмитого фону й PRIVACY POLICY, зайві іконки в рядках, висота вікна інша; у подарунку немає CLAIM X2 і таймера, плитки пласкіші
+  - скрізь: у кнопок і заголовків слабші обведення, тінь і відблиск, ніж у Figma
+  - Як: числа (позиція, розмір, шрифт, кегль, колір, обведення, тінь) брати з вузлів Figma через tools/figma.mjs, не на око. Де спрайт-фабрика дає лише схожу форму, ставити експортований спрайт. Причини «свідомо не змінено» з T-088 більше не діють.
+  - Зсув угорі: у частині знімків гри елементи вищі приблизно на 90 px. Спершу перевірити, чи це лише інша safe area; порівнювати за однакової.
+  - Можна відрізнятись лише там, де Figma показує приклад даних: числа, рівень, ціни, кількість гейтів (у грі 3, розмістити в тому ж вигляді), 3D-машина в забігу. Баланс, нагороди подарунка й збереження не міняти. Кожну таку відмінність назвати у звіті.
+  - Кнопки, яких немає в грі, зробити робочими на наявній логіці: GARAGE і хрестик в аварії, REVIVE за монети (ціна з Docs/Design або 300 у конфігу), CLAIM X2 через IRewardedAds, таймер подарунка. Немає адреси PRIVACY POLICY - поле в конфігу, кнопка на місці, у звіті сказати.
+  - Межа з T-091 (йде паралельно): нижня навігація, бічні кнопки меню, логіка WIN CHEST і скрині в подарунку - там. Тут у меню лишити їм місце точно за кадром і не дублювати. T-091 вливає цю гілку в себе.
+  - device check: Запуск гри: на завантаженні смуга й відсоток ідуть разом, логотип не обрізаний
+  - device check: Меню: монети й шестерня не заходять під виріз камери, кнопки натискаються з першого разу
+  - device check: Меню → Гараж: картки апгрейдів читаються, купівля за монети працює, коли монет бракує, видно «Not enough coins»
+  - device check: Заїзд: підказка прицілу, ворота з перками (з 6 рівня троє), смуга боса; тексти чіткі, нічого не перекрито
+  - device check: Пауза, розбито й перемога: кнопки CONTINUE, REVIVE, CLAIM X2 і хрестик працюють, вікна по центру
+  - device check: Щоденний подарунок і налаштування: відкриваються й закриваються, перемикачі зберігаються після перезапуску
+  - [x] Critical analysis: table Docs/Screens/ui-1to1/ANALYSIS.md with every element of every frame (Figma value, game value, missing or wrong, severity), read from the nodes
+  - [x] Shared kit one to one: buttons, headers, panels, toggles, bars, fonts, outlines, shadows, backgrounds
+  - [x] Main menu and loading
+  - [x] Garage
+  - [x] HUD, hint, perk gates, boss
+  - [x] Win, wrecked, wrecked without coins
+  - [x] Pause, settings, daily gift
+  - [x] Overlay each game capture on its frame at 1179x2556, fix positions and sizes off by more than 4 px, then check 9:16, 9:21 and 3:4 with safe area, EditMode tests green
+  - Готово, коли: для кожного з 13 кадрів у Docs/Screens/ui-1to1/ є аркуш «Figma | гра | різниця», елементи стоять у межах 4 px від кадру за тієї ж safe area, усі елементи кадру є (крім названих у межі з T-091), тести зелені. У звіті «Знімки: <до 10 повних шляхів аркушів>» і чесний список того, що ще відрізняється і чому.
+  - Відео: так, меню, гараж, забіг, гейти, бос, перемога, аварія, пауза
+  - skill: raccoons-art:figma-to-unity-screens
+  - branch: feature/T-088-ui-polish
+  - type: epic
+  - size: L
+  - effort: high
+  - ПРОДОВЖЕНО (2026-12-24, слово власника): у робочій теці гілки можуть лежати незакомічені файли. Спершу git status і git log, продовжити з них, нічого не скидати й не починати спочатку.
+- [?] T-092 Put chest A on every frame and redraw the rest of the icon set in the same painted style · @artist
+  - Що: на аркуші варіантів скрині (T-090) власник вибрав: «Давай поки А». Скриня A (класична) замінює B усюди. Далі виконати початкове прохання «Іконки потрібно краще почни із сундучка»: решту іконок перемалювати тим самим способом, щоб були одним набором зі скринею A і машинкою. «Поки» означає, що вибір може змінитись: B і C не видаляти, рендер лишити з перемикачем варіанта.
+  - Де: Docs/Screens/v5/chest_variants.png (варіант A), Tools/figma_ui/render_chest.py, render_art.py, Tools/figma_ui/art_v5; Figma https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50 , сторінка Screens. Стара червона скриня ще стоїть на main_menu v2 і v7 A/B/C, starter_offer, lucky_wheel, season_pass, chest_reward_overlay, ui_kit, reward_wheel_1..5. Еталон: Assets/Game/Art/UI/Art/car.png.
+  - Як: імена, розміри й прозорість PNG в art_v5 не міняти: розробник (T-088, T-091) бере їх звідти для гри. Нових сторінок у Figma не створювати, розкладку екранів і Unity не чіпати. Старі PNG зберегти в Docs/Screens/before-v5/. Платних API не використовувати.
+  - [x] Chest A: closed, open, lid and body layers with no gap; replace the red chest on every frame, then chestBlue and chestGold in the same shape
+  - [x] Coins, gift, wheel and other reward icons
+  - [x] Perk and upgrade icons
+  - [x] Navigation, side button and remaining icons
+  - [x] Replace on all frames, export the PNGs, check the whole set beside the car at large size and at 96 px
+  - Готово, коли: у Figma не лишилось старих скринь та іконок, увесь набір поруч із машинкою виглядає намальованим однією рукою і читається в 96 px. У звіті «Знімки: <повні шляхи>»: набір до / після, icon_set, головне меню, reward_chest_1_idle і ще кілька екранів; плюс список змінених файлів art_v5 для розробника.
+  - skill: raccoons-art:game-screen-figma
+  - branch: feature/T-089-figma-ui-v5
+  - type: epic
+  - size: L
+  - effort: high
+- [?] T-088 Polish the UI of every existing screen in the game to the quality of the approved Figma look · @developer
+  - Що: власник каже «Візьми проект у роботу першим ділом доопрацюй ui він виглядає зараз погано». Довести в самій грі вигляд усіх наявних екранів: єдиний стиль, відступи, розміри, читабельність, якість спрайтів, стани кнопок, рух. Логіку, баланс і збереження не чіпати, нових екранів і фіч не додавати.
+  - Де: Assets/Game/Scripts/Editor/ArmorRushBuilder.cs (BuildMenu, BuildHud, BuildPerkHud, BuildBossHud, BuildGarage, BuildWin, BuildOutOfArmor, BuildSettings, BuildDailyGift, BuildLoading), UIKit.cs, SteelSpriteFactory.cs, SteelPalette.cs, PerkGateBuilder.cs; Assets/Game/Scripts/UI; Assets/Game/Art/UI.
+  - Орієнтир: Docs/Screens/v3 (main_menu, daily_reward_popup і стиль решти кадрів; чіткіші копії у Docs/Screens/v2), Docs/Design/2026-12-07-restyle-spec.md. Старі знімки Docs/Screens/*.png - це вигляд до рестайлу, не орієнтир. Без гемів, банера і кнопок на неготові екрани (нижня навігація - окрема T-079). Нові варіанти меню з T-086 не чекати.
+  - Як: УВАГА: локальна develop відстає від origin/develop на 16 комітів (там рестайл T-050). Перед роботою у своїй гілці git fetch і git merge --ff-only origin/develop, інакше правитимеш старий UI. Сцени й префаби міняти лише білдером у Unity ("Armor Rush/Rebuild UI"). Не викликати Camera.Render чи ReadPixels у циклі.
+  - device check: Меню: монети й шестерня не заходять під виріз, кнопка LEVEL читається цілком
+  - device check: Гараж: 4 рядки з іконками; якщо монет бракує, ціна червона, а кнопка сіра
+  - device check: Рівень 6 або вище, вибір перка: 3 картки вміщаються, тексти не обрізані, після вибору повертається таймер
+  - device check: Рівень із босом: смуга боса не перекриває паузу й монети, напис BOSS! читається
+  - device check: Пауза й налаштування: перемикачі показують ON/OFF; у паузі є CONTINUE і QUIT TO MENU
+  - device check: Перемога й аварія: усі кнопки видно над нижнім краєм, текст без темних рисок
+  - [x] Update the branch to origin/develop, capture every screen as it is now and write the ranked list of visual defects
+  - [x] Shared kit: sprites, fonts and outlines, colours, spacing, button states
+  - [x] Main menu and loading
+  - [x] HUD, perk gates and boss bar: readable during play
+  - [x] Garage and upgrade rows
+  - [x] Win, wrecked, pause and daily gift popups
+  - [x] Check 9:16, 9:19.5, 9:21 and 3:4 with safe area, run EditMode tests, capture before/after of every screen
+  - Готово, коли: кожен екран має пару знімків «до / після» з гри у Docs/Screens/ui-polish/, стиль узгоджений з v3, текст не обрізається на всіх чотирьох форматах, тести зелені; у звіті рядок «Знімки: <повні шляхи>» і що свідомо не змінено. Цим закривається і зміст T-080.
+  - Відео: так, меню, гараж, забіг із HUD, перемога, поразка й пауза
+  - skill: raccoons-art:figma-to-unity-screens
+  - branch: feature/T-088-ui-polish
+  - type: epic
+  - size: L
+  - НОВЕ СЛОВО ВЛАСНИКА (2026-12-23 23:30, важливіше за рядки вище): «Продовж роботу над проектом через 3 години і також онови екрани в юніті». Заборону чекати схвалення кадрів знято.
+  - Орієнтир тепер не Docs/Screens/v3, а нові кадри T-089: Figma https://www.figma.com/design/hQyYYpibeteMZupj24EZd5 , сторінка Screens (2:50), і Docs/Screens/v5 та Tools/figma_ui у /Users/macbook/Documents/Armor-the-Vehicle-Game/.claude/worktrees/hub-feature-T-089-figma-ui-v5 (лише читати, там працює @artist). Figma лише читати й експортувати, кадрів не міняти.
+  - Порядок: художник дороблює кадри одночасно. Спершу перенести готові (меню, завантаження, гараж, перемога, поразка, пауза), потім HUD, перк-гейти, HP боса, щоденний подарунок. Перед кожним екраном взяти свіжий кадр. Якщо кадр чи іконка ще не готові - екран не вигадувати, доробити готові й перелічити решту у звіті. Скриню й монету брати лише остаточні (монета з шестернею).
+  - 2026-12-24: T-089 завершено, усі кадри готові (Docs/Screens/v5, коміт 59e3f0a). Іконки власник просить покращити (T-090, спершу скриня): брати теперішні PNG з Tools/figma_ui/art_v5 як тимчасові, з тими самими назвами файлів, щоб потім замінити без зміни верстки.
+  - Оновлювати лише екрани, які вже є в грі. Нові екрани (магазин, колесо, пас тощо) - окремі задачі.
+- [?] T-090 Redraw the reward chest icon to top quality first, then stop for the owner's look before the other icons · @artist
+  - Що: власник каже «Іконки потрібно краще почни із сундучка». Теперішній набір (T-089) йому не досить якісний. У цій задачі лише скриня: довести її до рівня машинки-героя, вона стане еталоном для решти. Інші іконки, екрани й код не чіпати.
+  - Де: скриня chestRed, chestBody, chestLid, chestLidOpen, chestOpen у Tools/figma_ui/art_v5 (рендер Tools/figma_ui/render_art.py, функція crate); кадри icon_set і reward_chest_1..5 на сторінці Screens https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50 ; знімки Docs/Screens/v5/icon_set.png, reward_chest_1_idle.png. Еталон якості: Assets/Game/Art/UI/Art/car.png. Еталон форми: /Users/macbook/Documents/Armor-the-Vehicle-Game/Recordings/free-art-chest.png (слова власника: «потрібно ближче до першого варіанту», «Стиль для скрині топ, але вона не виглядає казуальною»).
+  - Що слабко зараз: виглядає як простий 3D-рендер з примітивів, а машинка - як промальована ілюстрація. Плоскі заливки без переходів тону й тіні в стиках; рівномірний розсип дрібних жовтих кульок замість болтів; рама скрізь однакової товщини; шестерня вилазить за замок і тулиться до кришки; у reward_chest_1_idle між кришкою й корпусом товста чорна щілина (обводка кожного шару), закрита скриня здається розірваною.
+  - Зробити: форма, ракурс, рама з кутовими накладками, дуги кришки й розмітка як у першому варіанті; кольори машинки. Кожна площина має світлий верх, темніший низ, тінь у стиках, чіткий білий блік і світлий кант на ребрах; тонкі внутрішні темні лінії як на машинці. Болтів менше, великі, лише на рамі. Замок - головний акцент, шестерня вписана в нього. Одна зовнішня обводка на всю закриту скриню.
+  - Спосіб: спробувати щонайменше два і взяти кращий: 1) Blender з кращим світлом, AO, градієнтами та ручним домальовуванням поверх; 2) безкоштовний FLUX.1-schnell за рядком «Безкоштовна генерація» і межами з T-089, потім чистка. Платних API й інших акаунтів не використовувати.
+  - [x] Three finished chest variants on one sheet beside the car, the first variant and the current chest, at large size and at 96 px
+  - [x] The best one: closed, open, lid and body as separate layers that join with no gap; replaced in icon_set and the reward_chest frames in Figma
+  - Готово, коли: поруч із машинкою скриня виглядає намальованою тією ж рукою, у 96 px читаються силует, замок і кришка; старі PNG збережено в Docs/Screens/before-v5/; у звіті рядок «Знімки: <повні шляхи>»: спершу аркуш порівняння, потім відкрита скриня й reward_chest_1_idle. На цьому зупинитись: решту іконок робити в цьому ж стилі лише після слова власника.
+  - skill: raccoons-art:game-screen-figma
+  - branch: feature/T-089-figma-ui-v5
+  - size: M
+  - effort: high
+  - last run needs-decision: Червону скриню перемальовано в стилі машинки. Три варіанти на одному аркуші, взято B (пухку). Нові шари стоять в icon_set і reward_chest_1..5 у Figma. Чекаю сло (hub run 20261224070313-a752)
+- [?] T-089 Finish the game UI design in Figma: redo weak screens and add every missing one · @artist
+  - Що: власник каже «Треба артісту доробити спочатку у фігмі а не деву, бо там багато не вистачає і багато поганого дизайну». Лише дизайн у Figma: переробити слабкі кадри й додати відсутні, щоб увесь UI був одним якісним набором. Код, Unity і задачі для developer не робити.
+  - Де: https://www.figma.com/design/hQyYYpibeteMZupj24EZd5 , сторінка Screens (2:50), 13 кадрів v2. ПРАВИЛО ВЛАСНИКА: «ми не створюємо сторінку нову а перероблюємо наявне і сюди скріни скинеш». Нову сторінку не створювати: переробляти самі наявні 13 кадрів на сторінці Screens, відсутні екрани додавати поруч на ту саму сторінку, кадри 1179 x 2556. Перед зміною кожного кадру експортувати його старий вигляд у Docs/Screens/before-v5/. Якщо сторінку "Screens v5" уже створено - перенести кадри на Screens. Знімки поточного дизайну: Docs/Screens/v3 і v2 (v3 є в origin/develop; локальна develop відстає, тому спершу у своїй гілці git merge --ff-only origin/develop).
+  - Є зараз (оцінити й переробити): main_menu, shop, starter_offer, no_ads, daily_reward, daily_tasks, lucky_wheel, road_map, leaderboard, season_pass, chest_reward. war_chest і skill_choice не робити (відхилені раніше); гемів у грі немає.
+  - Бракує у Figma, хоча є в грі: loading, HUD забігу, перк-гейти й ряд перків, HP боса і банер, гараж з рядками покращень, перемога, поразка (revive), пауза/налаштування, підказка-палець. Звірити з Assets/Game/Scripts/UI і Docs/Design/2026-12-07-restyle-spec.md. Також стани: кнопка натиснута/вимкнена, бейдж, замок SOON, немає монет, забрано, таймер.
+  - Стиль: взяти /Users/macbook/Documents/Racoons-Games-AI/41-figma-generator/Data Based/Data Based/Our game/Armor Rush/ART-STYLE.md (палітра машинки, промпт-основа, чекліст) і скопіювати у Docs/Art/ART-STYLE.md. Машинку-героя і лого не перемальовувати. Один напрям на всі екрани, вибрати самому і пояснити одним абзацом.
+  - Як: верстка через міст tools/figma.mjs, картинки через Figma MCP (generate_image, upload_assets). Чого не вдалося згенерувати - позначити у звіті, не підміняти заглушкою мовчки. Кожен кадр експортувати, відкрити й перевірити: читабельність на телефоні, відступи, вирівнювання, один набір іконок і кнопок, ієрархія головної дії, safe area.
+  - [x] Audit of the 13 frames and the missing list: what is weak and why
+  - [x] Style and UI kit as a frame on the Screens page: colours, type, buttons with states, panels, bars, badges, icons
+  - [x] Main menu and loading
+  - [x] HUD, perk gates and boss bar over a gameplay shot
+  - [x] Garage, win, wrecked and pause
+  - [x] Daily reward, daily tasks, lucky wheel and chest reward
+  - [x] Shop, starter offer and no ads
+  - [x] Road map, leaderboard and season pass
+  - [x] Icon set redone in one new style, shown as one frame and applied to every screen
+  - [x] Reward screens as layered state frames ready for animation, with motion notes
+  - [x] Export all frames, check them side by side and fix inconsistencies
+  - Готово, коли: усі названі екрани є на наявній сторінці Screens в одному стилі, нових сторінок немає, PNG у Docs/Screens/v5/, ліцензійні рядки generated у Docs/Art/CREDITS.md; у звіті посилання на сторінку, рядок «Знімки: <повні шляхи до 10 головних кадрів>» (власник просив скріни в чат, обов'язково) і короткий список, що перероблено, що додано, чого бракує. Далі власник дивиться й схвалює.
+  - skill: raccoons-art:game-screen-figma
+  - branch: feature/T-089-figma-ui-v5
+  - type: epic
+  - size: L
+  - Уже зроблено в гілці: аудит кадрів і копія ART-STYLE.md (коміт f22e8da). Продовжувати з нього; де аудит згадує нову сторінку, діє правило вище.
+  - 2026-12-23: міст Figma підключено (плагін Game Forge Bridge імпортовано й запущено), figma.mjs info відповідає. Генерація картинок є безкоштовна, див. рядок «Безкоштовна генерація» нижче (старе «немає» не діє): брати наявний арт (Assets/Game/Art/UI, картинки вже наявних кадрів), іконки, панелі й фони малювати вектором у Figma; що справді потребує нового арту, зробити найкращим наявним засобом і перелічити у звіті.
+  - НОВИЙ ВІДГУК ВЛАСНИКА (2026-12-23, важливіший за старіші рядки): «Іконки мені не подобаються по стилю, також хочу реварду екрани які можна круто анімувати».
+  - Іконки: переробити весь набір в одному стилі, що пасує до машинки й лого: об'ємні, глянцеві, округлі, однакове світло, обводка, масштаб силуету, читаються на телефоні в малому розмірі. Не плоскі одноколірні гліфи. Спершу порівняти 2-3 напрями на 3 іконках, вибрати найкращий самому й пояснити одним реченням, тоді малювати решту. Охопити валюту, навігацію, покращення, нагороди, налаштування і всі 10 перків (зараз у них іконок немає). Показати весь набір одним кадром на сторінці Screens і замінити іконки на всіх екранах, уже перероблених теж.
+  - Екрани нагород: щоденна нагорода, скриня, виграш колеса, перемога рівня. Для кожного ключові стани окремими кадрами: очікування, напруга перед відкриттям, вибух, показ нагороди, кнопка забрати. Усе, що рухатиметься, окремими названими шарами: кришка й корпус скрині, промені, сяйво, монети, конфеті, літери заголовка, картка нагороди, кнопка; прихованих за шаром частин не обрізати. Поруч короткі нотатки: порядок, тривалість, характер руху. Саму анімацію й код не робити.
+  - Приклади руху й розбиття на шари: /Users/macbook/Documents/Racoons-Games-AI/02-reward-chest-opening/SKILL.md і /Users/macbook/Documents/Racoons-Games-AI/16-word-title-animation/SKILL.md.
+  - Продовжувати з останнього коміту гілки (13a1bf1 або новіший) і незакомічених файлів у worktree. На сторінці Screens уже більше кадрів, ніж 13, зокрема v7 / main_menu_A, B, C: спершу подивитись tree 2:50, дублікатів не плодити, нічого не видаляти.
+  - Готово, коли (додатково): у звіті в рядку «Знімки:» є кадр з усіма іконками й стани екранів нагород.
+  - Безкоштовна генерація (2026-12-23, прохання власника: «чи можеш юзанути безкоштовні сервіси і згенерувати арт?»): публічний Space FLUX.1-schnell (модель Apache 2.0), без ключа й акаунта, перевірено двома картинками. Крок 1: POST https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/call/infer з JSON {"data":["<prompt en>",<seed>,false,1024,1024,4]} -> event_id. Крок 2: curl -sN -m 60 <та сама адреса>/<event_id> -> url картинки webp, скачати, перевести в png через sips.
+  - Зразки якості: /Users/macbook/Documents/Armor-the-Vehicle-Game/Recordings/free-art-coin.png і free-art-chest.png (напрям скрині власник НЕ прийняв, див. відгук нижче). Генерувати так іконок, скрині, нагород і фонів; один спільний хвіст промпту на весь набір, щоб світло, обводка й ракурс збігались.
+  - Межі: безкоштовна квота обмежена. Генерувати по одній, спершу найважливіше (іконки перків, валюта, скриня, нагороди). Квота скінчилась - не обходити її (без інших акаунтів, ключів, проксі) і не чекати в циклі: домалювати решту вектором і перелічити у звіті. Платних API не використовувати. У промпт не писати назв чужих ігор і брендів, нічого приватного не надсилати. Текст на картинках не генерувати, писати у Figma.
+  - Фон білий: вирізати в прозорий PNG і перевірити краї на темному тлі. Відкрита й закрита скриня з двох генерацій не збігаються - кришку й корпус різати з однієї картинки. Джерела (prompt, seed, модель, ліцензія) записати в Docs/Art/ART-SOURCES.md.
+  - ВІДГУК ВЛАСНИКА НА ПРОБИ (2026-12-23, важливіший за рядки вище): «Монетка має мати шестерню а не зірку по центру, сундук майже супер але по стилю не підходить».
+  - Монета: по центру об'ємна шестерня, без зірки. Одна й та сама монета всюди: лічильник, ціни, купи монет, нагороди, колесо, магазин. Старі монети із зіркою чи іншим знаком на кадрах замінити.
+  - Скриня: форму, пропорції й ракурс free-art-chest.png залишити (вони майже влучили), змінити стиль. Проба вийшла реалістичним сіро-помаранчевим металом. Треба глянцевий іграшковий пластик, як машинка-герой (Assets/Game/Art/UI/Art/car.png): палітра з розділу 1 ART-STYLE.md (червоний корпус, синій обвіс, жовті деталі, темні контури), округлі товсті форми, насичені кольори, яскраві білі бліки, без матового сірого металу й дрібних болтів. На замку та сама шестерня, що на монеті.
+  - Зробити 3 варіанти скрині, поставити кожен поруч з машинкою й монетою, найкращий взяти в екрани, усі три показати в «Знімки:». Решту іконок перевірити так само: поруч з машинкою мають виглядати одним набором.
+  - НОВИЙ ВІДГУК ВЛАСНИКА ПРО СКРИНЮ (2026-12-23, важливіший за рядки вище): «Стиль для скрині топ, але вона не виглядає казуальною для гри».
+  - УТОЧНЕННЯ ВЛАСНИКА ПРО СКРИНЮ (2026-12-23, найважливіше): «Ні потрібно ближче до першого варіанту». Перший варіант = /Users/macbook/Documents/Armor-the-Vehicle-Game/Recordings/free-art-chest.png. Відкрити його й тримати поруч під час роботи. Вигадувати нову пухку форму не треба.
+  - Скриня, взяти з першого варіанту: ракурс, приземкуваті пропорції, товсту раму з масивними кутовими накладками знизу, широкі дуги по краях кришки, утоплені панелі, великий замок-накладку, кілька великих болтів, смужку жовто-чорної розмітки. Теперішні chestA/B/C (Recordings/t089/look/chests.png) від нього відійшли: рівна коробка з тонкими рамками. Казуальність дати матеріалом: гладкий глянцевий пластик, кольори машинки, м'якші кути, яскраві бліки, темна обводка, шестерня на замку; без матового сірого металу.
+  - Скриня, перевірка: 3 варіанти, близькі до першого, різняться лише кольорами й ступенем округлості. Один знімок: перший варіант, три нові, машинка, монета; перевірити й у 96 px. Найближчий до першого й водночас казуальний взяти в усі екрани; закрита й відкрита з однієї моделі, кришка й корпус окремими шарами. Цей знімок першим у рядку «Знімки:».
+  - ПРОДОВЖЕННЯ (2026-12-23 23:30): скриня вже майже як перший варіант (Recordings/t089/look/chests.png, 18:31); лишалось збільшити шестерню й прибрати чорні болти на замку, схожі на очі. Доробити це, перерендерити видалені chest*.png і йти далі за кроками. @developer паралельно переносить готові кадри в Unity (T-088): кожен готовий екран одразу експортувати в Docs/Screens/v5/ і комітити, щоб він міг його взяти.
+  - Незакомічені файли у worktree (iconset.js, rewards.js, gen_flux.py, art_flux тощо) - робота попереднього запуску: продовжувати з неї, спершу закомітити.
+- [?] T-087 Full project review: core, retention, economy, levels, and a ranked list of art problems · @game-designer
+  - Що: власник просить «нехай проаналізує проект, після мені потрібно поправити арт для проекту». Проаналізувати поточний стан гри (кор, перки, хвилі 1-30 і боси, економіка, мета, утримання, монетизація) і окремим розділом - арт: що саме виглядає слабко або не в одному стилі й заважає грі. Лише аналіз: код, арт і нові задачі не робити.
+  - Де: Assets/Game/Scripts/Gameplay, Assets/Game/Scripts/Meta; конфіги Assets/Game/Configs/Gameplay, Assets/Game/Resources/Configs (MetaConfig, PerkCatalog, WaveCatalog, Waves); арт Assets/Game/Art (UI, Sprites, Textures, Materials, Models/Zombies, Models/Kit, Animations), Assets/Game/Prefabs (Car, Enemy, Turret, Ground, Fx); знімки Docs/Screens і Docs/Screens/v2.
+  - Попередні висновки: Docs/Design/2026-12-06-core-review.md, 2026-12-06-soft-launch-1-spec.md, waves-1-30.md, 2026-12-06-figma-feature-map.md, Docs/Business/2026-12-06-armor-rush-review.md, Docs/armor-rush-ui-spec.md. Не повторювати їх, а звірити з грою: що вже зроблено, що досі актуально. УВАГА: локальна develop відстає від origin/develop на 16 комітів. Перший крок - git fetch і git merge --ff-only origin/develop у своїй гілці; аналізувати саме цей стан (рестайл, перк-гейти, FTUE, щоденний подарунок, Docs/Screens/v3, документи 2026-12-07 і 2026-12-08).
+  - Арт-розділ: таблиця за пріоритетом - елемент (файл або екран), що не так, чому це важливо для гравця, що змінити, хто робить (2D/UI, 3D чи анімація), орієнтовний обсяг. Окремо машина, турель, зомбі, дорога й оточення, ефекти, HUD, меню, гараж, попапи; єдність стилю "Steel & Hazard". Врахувати, що варіації головного меню вже в T-086. Де судження зроблено без перегляду живої гри, позначити це.
+  - Готово, коли: є один самодостатній HTML українською Docs/Design/2026-12-23-project-review.html (і .md поруч): стислий висновок, топ-5 проблем гри, арт-список зі знімками, з якого одразу можна починати правки; у звіті рядок «Файл: <повний шлях до .html>».
+  - branch: feature/T-087-project-review
+  - size: M
+- [?] T-065 Figma Screens via MCP: snapshot every frame to Docs/Screens/v3, compare with the game, new feature map + feature tasks · @game-designer · ~150k tok
+  - source: local MCP `figma-desktop` (http://127.0.0.1:3845/mcp, Figma Desktop, registered by lead 2026-12-07); fallback REST `figma_read.py`; file hQyYYpibeteMZupj24EZd5, page Screens node 2:50
+  - human 2026-12-07: restyle first, new screens as prefabs wired in the game, visible result
+  - done 2026-12-08, branch feature/ATV-65-figma-v3 (440fe4d): Docs/Screens/v3 (13 frames), 2026-12-07-figma-v3-feature-map.md, 2026-12-08-project-and-features-overview, retention-content-design, implementation-priorities (md + html); new tasks T-078..T-085; MCP did not connect, used tools/figma.mjs
+- [?] T-030 EditMode tests: perk stacking, wave config parsing, boss HP formula, FTUE unlosable rule · @developer · after T-024, T-027, T-028 · $1.50
+  - Assets/Game/Tests/EditMode; run via unity-agent test
+  - key: ATV-30; human chose to run it next 2026-12-07 (sequential after T-025)
+  - started by lead 2026-12-07 on feature/ATV-30-tests
+  - done 2026-12-07, commit b3796b3: 479/479 EditMode green in the open Editor; tests found a real bug (FTUE armor floor 21 instead of 20, float rounding) — fixed with integer percent math; pipeline/recorder/agent-bridge packages committed (human approved)
+  - reviewer 2026-12-07: no critical; fixed in 04ac8ee (PerkEffectsTests TearDown, [Category("ShippedData")] on boss/wave data tests); 479/479 green; later: extract EnemyHealthMath so BossHealthTests test game code, not a copy
+- [?] T-023 Wave content for levels 1-30 (bands, Exploder/Spitter entry, boss levels 5/10/…) and a validation pass · @game-designer · after T-022, T-026 · $1.00
   - follow T-018 section 6; record difficulty per level in Docs/Design/waves-1-30.md
   - human decisions 2026-12-06: gate windows at 4/9/14 s (boss spawns 20 s), boss_stagger_pct stays 8% (L5 needs upgrades), Reroll bottom above ArmorPanel, 2 gates on L2 (finger on left)
   - started by lead 2026-12-06: part 1 = design doc only (Docs/Design/waves-1-30.md); applying data to LevelWaves assets follows after T-027 merges
   - part 1 done 2026-12-06: Docs/Design/waves-1-30.md (21 LevelWaves + L31 fallback, all kinds explicit); data entry is T-064
-- [?] T-045 Reconcile UI spec with T-018: real perk ids/rarities, boss Slam + stagger UI, gate counts per level, reroll 1 per run, first upgrade after L1 · @designer · after T-018, T-020 · $0.50
+- [?] T-045 Reconcile UI spec with T-018: real perk ids/rarities, boss Slam + stagger UI, gate counts per level, reroll 1 per run, first upgrade after L1 · @artist · after T-018, T-020 · $0.50
   - update Docs/Design/2026-12-06-ui-spec-soft-launch-1.md; close open questions 2-5 from the T-018 spec
   - provider: claude — human's choice 2026-12-06; docs only, no TaskFlow key needed
   - branch: develop
   - started by lead 2026-12-06 (docs only, uncommitted until merge to develop)
   - done 2026-12-06: spec reconciled, "Changes vs T-020" on top; 7 open conflicts in §12.2 for the human
-- [?] T-046 Draw the 18 missing `sl1 /` frames in Figma "Casual UI" · @icon-agent · after T-045 · $1.50
-  - needs Figma access for the agent; if none — human draws or the developer builds from the spec directly
 
 ## Done
-- [x] T-027 Boss every 5th level: scaled Brute, one telegraphed attack, boss HP bar, kill-to-win instead of timer, revive works · @developer-middle · after T-018, T-020, T-022 · $2.50
+- [x] T-069 Meta features design: lucky wheel with timer, daily tasks, ranks, player level-up · @game-designer · after T-068 · ~150k tok
+  - done 2026-12-07: Docs/Design/2026-12-07-meta-features-spec.md — wheel L5 (12 h free + 3 ads/day, 8 segments), tasks L3 (3/day from 12, +40 bonus), ranks L6 (6 tiers, 2600 total, 9 seeded bots "Local League"), Pilot Level to 30 (1529 total); meta ≈51% of play income for the core player
+  - lead decision: first win chest after 3 wins, then every 5 (`chest_wins_needed`=5, `chest_first_wins`=3); global lever `meta_reward_mul` in RC
+  - Що: одна дизайн-специфікація на чотири мета-фічі, яких зараз немає в грі ні в коді, ні в задачах: колесо фортуни (безкоштовний спін за таймером), щоденні завдання з нагородою, ранги гравця, підвищення рівня гравця (XP).
+  - Де: Docs/Design/2026-12-07-meta-features-spec.md (новий); джерела: Docs/Screens/v2/lucky_wheel_screen.png, daily_tasks_popup.png, leaderboard_screen.png, season_pass_screen.png, main_menu_v2.png, Docs/Screens/v3 (результат T-065), економіка T-018 і Docs/Design/2026-12-07-shop-chest-economy.md.
+  - Як: лише монети; для кожної фічі — правила, таймери (чесні, з часу в збереженні), нагороди і їх ціна в економіці, список завдань (вбити N зомбі, пройти рівень, купити покращення…), криві рангів і XP, ключі Remote Config, нові поля SaveData, події аналітики, з якого рівня відкривається.
+  - Готово, коли: у документі 4 розділи з таблицями нагород і кривих, сумарний дохід від мета-фіч на день не ламає криву прокачки ~38k.
+- [x] T-070 UI spec for lucky wheel, daily tasks, ranks and level-up screens in Steel & Hazard style · @artist · after T-069 · ~120k tok
+  - done 2026-12-07: Docs/Design/2026-12-07-meta-screens-spec.md — new menu (Shop/NO ADS/OFFER left, SPIN/TASKS/RANKS right, Pilot plate top centre), wheel, tasks, ranks + rank-up, level-up + XP on Win; draft leftovers cleaned by lead
+  - build order in ArmorRushBuilder: T-074 first (it changes the menu layout), then T-073, T-071, T-072
+  - Що: розкладка і стани чотирьох нових екранів/попапів, щоб розробник будував їх через ArmorRushBuilder як решту UI.
+  - Де: Docs/Design/2026-12-07-meta-screens-spec.md; стиль і спрайти з Docs/Design/2026-12-07-restyle-spec.md (SteelSpriteFactory), входи з головного меню (кнопки на main_menu_v2).
+  - Як: як у 2026-12-07-shop-offers-chest-spec.md — мета, входи, розкладка в кадрі 1179, стани (спін готовий / таймер / за рекламу; завдання в процесі / готове / забране; ранг-ап; level-up), анімації, список додаткових спрайтів.
+  - Готово, коли: на кожен екран є розділ зі станами і переліком елементів, плюс розбивка на задачі для розробників.
+- [x] T-047 Daily gift popup: 7-day strip, streak, claim, T-018 values from Remote Config key `econ_daily_rewards` · @developer · $1.50
+  - started by lead 2026-12-07 on feature/ATV-47-daily-gift without waiting for T-032: values from MetaConfig defaults now, RC key wired later in T-032; art from Docs/Screens/v2/daily_reward_popup.png
+  - done 2026-12-07, commit 8023891 on feature/ATV-47-daily-gift: popup + DailyGiftRules, 486/486 tests green, video Recordings/agent_record-mxd422gu-e98f.mp4; deviations from the mockup (frame/colors) are fixed in T-050
+  - size: M — UI over the existing ProgressService daily logic; change MetaConfig.dailyRewards defaults to 80/120/160/200/260/340/500; no new save keys beyond existing lastDailyDay/dailyStreak
+  - reward is plain coins; the x2 video part is a separate task (T-048)
+  - key: ATV-47
+- [x] T-049 Restyle spec: HUD, win, wrecked, garage, pause in "Steel & Hazard" v2 style, merged with T-020/T-045 additions · @artist · $0.50
+  - started by lead 2026-12-07 from the existing Figma exports Docs/Screens/*.png and Docs/Screens/v2/*.png (no wait for T-046 / Figma token); re-check against Figma v3 in T-066
+  - one page of changes per screen, colors/fonts/sizes from the v2 PNGs; no new logic
+  - done 2026-12-07: Docs/Design/2026-12-07-restyle-spec.md (canvas 1179x2556; ArmorRushBuilder + UIKit only; 25 sprites from an editor SteelSpriteFactory; no DOTween in project — motion via UISlideIn/UIPulse)
+- [x] T-050 Apply the restyle to HUD, win, wrecked, garage, pause, menu, loading in Unity · @developer · after T-047 · ~300k tok
+  - Що: перенести стиль «Steel & Hazard» з Figma на всі наявні екрани, щоб у грі було видно новий дизайн.
+  - Де: Assets/Game/Scripts/Editor/ArmorRushBuilder.cs, UIKit.cs, новий editor-скрипт SteelSpriteFactory; меню "Armor Rush/Rebuild UI".
+  - Як: строго за Docs/Design/2026-12-07-restyle-spec.md, порядок з розділу Implementation order; логіку не чіпати.
+  - Готово, коли: Rebuild UI виконано, 479+ тестів зелені, запис з гри показує нові HUD, меню, гараж, паузу, перемогу/програш.
+  - starts right after T-047 commits (same main folder); then re-check against live Figma when the MCP bridge works
+  - started by lead 2026-12-07 on feature/ATV-50-restyle cut from feature/ATV-47-daily-gift (both edit ArmorRushBuilder; merge T-047 first)
+  - size: M — visual work in the Editor builders only, no logic change; hide gem counters
+  - key: ATV-50
+  - done 2026-12-07, commit 5f808fa on feature/ATV-50-restyle (not pushed): Steel sprites (SteelSpriteFactory), outline materials, all screens rebuilt; duplicate HintCanvas fixed (FtueGuide NRE gone); 486/486 tests; video Recordings/agent_record-mxd4ozk1-3e25.mp4 (menu only — record does not press Play)
+- [x] T-028 FTUE: levels 1-3 unlosable, hint finger, first-upgrade prompt, tutorial_step markers · @developer · after T-020, T-025 · $1.50
+  - size: M; skill: hint-finger — use its DOTween fallback (no Spine runtime, see T-040); register new save keys (save-system skill)
+  - key: ATV-28; human chose to run it next 2026-12-07 (sequential after T-025)
+  - started by lead 2026-12-07 on feature/ATV-28-ftue
+  - done 2026-12-07: commit 8e244fe on feature/ATV-28-ftue; build exit 0; not checked in Play; save adds ftueSteps/firstOpenUnix (default 0)
+  - human: L1-3 unlosable (20% floor), merged without review 2026-12-07 into develop (3fd2620), branch deleted; TaskFlow move to Done pending
+- [x] T-025 Perk gates in the world: 3 choice moments per run, shoot-to-break gates, perk toast + HUD perk row, reroll hook (ads stub) · @developer · after T-024, T-020, T-019 · $2.50
+  - size: M — uses PerkService and existing aim/bullets; UI per T-020 sections 1-2
+  - from T-023: windows 4-10/9-15/14-20 overlap — next gate window opens only after the previous one closes
+  - key: ATV-25
+  - started by lead 2026-12-07 on feature/ATV-25-perk-gates; temporary icons until T-019
+  - done 2026-12-07: commit 6a4286a on feature/ATV-25-perk-gates; build exit 0; not checked in Play; Game.unity fully regenerated by the builder
+  - review fixes d62a665; approved by human 2026-12-07; merged into develop (4a46dab), branch deleted; TaskFlow move to Done pending (no board access)
+- [x] T-064 Enter waves 1-30 from Docs/Design/waves-1-30.md into ConfigBuilder.FillWaves; GameSettings 30 s / 28 enemies; boss HP up from L15; peaks L22/L27 max +25% · @developer · after T-027, T-023 · ~150k tok
+  - size: M — data entry plus a new LevelWaves.bossHpMul field (default 1) read by the boss spawn; LevelWaves.Setup gets hasBoss/bossTime/gates; GameSettings timeGame 30, maxEnemies 28 via the builder
+  - human decisions 2026-12-06: Exploder stays from L6; boss TTK at full upgrades 8-14 s from L15 (raise bossHpMul, ~1.3-1.5); smooth L22/L27 peaks to +25%; gate windows 4/9/14 s
+  - key: ATV-64
+  - started by lead 2026-12-06 on feature/ATV-64-waves
+  - done 2026-12-06: commit c36d193 on feature/ATV-64-waves; 22 LevelWaves (L09 removed, falls back to L08); bossHpMul 1.4/1.5/1.6/1.7 on L15/20/25/30; build exit 0
+  - approved by human 2026-12-07; merged into develop (2ac82f6), branch deleted; TaskFlow move to Done pending (no board access)
+- [x] T-027 Boss every 5th level: scaled Brute, one telegraphed attack, boss HP bar, kill-to-win instead of timer, revive works · @developer · after T-018, T-020, T-022 · $2.50
   - size: M — scaled existing zombie, one attack; UI per T-020 section 3
   - human decisions 2026-12-06: gate windows at 4/9/14 s (boss spawns 20 s), boss_stagger_pct stays 8% (L5 needs upgrades), Reroll bottom above ArmorPanel, 2 gates on L2 (finger on left)
   - key: ATV-27
   - started by lead 2026-12-06 on feature/ATV-27-boss
   - done 2026-12-06: commit 97e4e8e on feature/ATV-27-boss; batchmode build exit 0; not checked in Play (BossRun binding, Slam timing, HUD layout); boss speed 0.27 instead of 0.45
   - review fixes d19f5f7; approved by human 2026-12-06; merged into develop (0094ae8), branch deleted; TaskFlow move to Done pending (no board access)
-- [x] T-024 Perk system core: PerkConfig SO, PerkService applying perks to RunModifiers, stacking, offer/reroll API · @developer-senior · after T-018 · $3.00
+- [x] T-024 Perk system core: PerkConfig SO, PerkService applying perks to RunModifiers, stacking, offer/reroll API · @developer · after T-018 · $3.00
   - size: L — new system touching Turret, Bullet, Car and run balance; 8-10 perks from T-018, no gate visuals here
   - key: ATV-24
   - started by lead 2026-12-06 in main folder on feature/ATV-24-perk-system
   - done 2026-12-06: commit 504966a on feature/ATV-24-perk-system; compiles (batchmode), 10 perk assets; not playtested (Pick wired in T-025); frost must exclude boss (T-027)
   - approved by human 2026-12-06; merged into develop (3220624), branch deleted; TaskFlow move to Done pending (no board access)
-- [x] T-022 Data-driven waves: WaveConfig / LevelWaves ScriptableObjects, EnemySpawner reads them, ConfigBuilder creates default assets · @developer-middle · after T-018 · $2.00
+- [x] T-022 Data-driven waves: WaveConfig / LevelWaves ScriptableObjects, EnemySpawner reads them, ConfigBuilder creates default assets · @developer · after T-018 · $2.00
   - size: M — extends EnemySpawner + Settings pattern, no money/saves; done when level 1-10 play from data with the same feel as now
   - key: ATV-22
   - started by lead 2026-12-06 on feature/ATV-22-data-driven-waves
   - done 2026-12-06: commit 4be3d15 on feature/ATV-22-data-driven-waves; WaveCatalog + LevelWaves L01-L10 reproduce old numbers; WaveConfig is a serializable class, not SO; not playtested
   - approved by human 2026-12-06; merged into develop (ebf29aa), branch deleted; TaskFlow move to Done pending (no board access)
-- [x] T-026 Exploder and Spitter zombies: new EnemySettings kinds + behaviour (blast on car, ranged spit) · @developer-middle · after T-018 · $2.00
+- [x] T-026 Exploder and Spitter zombies: new EnemySettings kinds + behaviour (blast on car, ranged spit) · @developer · after T-018 · $2.00
   - size: M — two behaviours on existing Enemy/pool; visuals as ZombieBuilder variants, no new 3D models
   - key: ATV-26
   - started by lead 2026-12-06 on feature/ATV-26-exploder-spitter
   - done 2026-12-06: commit 19b78c2 on feature/ATV-26-exploder-spitter; kinds at index 4/5, behaviours as EnemyAbility components; not playtested; spawner from ATV-22 must respect MaxAliveAt on merge
   - approved by human 2026-12-06; merged into develop (d524a61), branch deleted; TaskFlow move to Done pending (no board access)
-- [x] T-001 Fill in CLAUDE.md for this repository · @scout · $0.30
+- [x] T-001 Fill in CLAUDE.md for this repository · @developer · $0.30
   - versions, SDKs, folder structure, test command
 - [x] T-018 Soft launch #1 design spec: 8-10 perks + gate rules, boss, Exploder/Spitter, FTUE, economy + RC keys, wave guidance · @game-designer · $1.50
   - done 2026-12-06: Docs/Design/2026-12-06-soft-launch-1-spec.md — 10 perks, 7 new RunModifiers fields, boss Slam + stagger, 12 RC keys, waves L1-30; approved by human in chat 2026-12-06
   - open questions use spec defaults until playtest: gates block bullets/spawn?, 20% armor floor L1-2, fromLevel Worker/Punk/Brute 2/3/4, boss_hp_mul 40 + stagger 8%
   - code risk for T-027: exclude boss from DespawnAround in ContinueRun
-- [x] T-021 Analytics event plan, soft-launch #1 gates, ads pacing RC keys, first A/B test · @analyst · $1.00
+- [x] T-021 Analytics event plan, soft-launch #1 gates, ads pacing RC keys, first A/B test · @developer · $1.00
   - done 2026-12-06: Docs/Analytics/2026-12-06-event-plan.md — 22 events, 13 RC keys, A/B inter_cooldown 90 vs 60; approved by human in chat 2026-12-06
   - bug for T-033: GameSession sends level_fail before the revive decision → one run_end per run_start
-- [x] T-020 UI spec: perk gates, reroll, boss bar/banner, FTUE finger, rewarded entry points, popup order, debug menu · @designer · $1.50
+- [x] T-020 UI spec: perk gates, reroll, boss bar/banner, FTUE finger, rewarded entry points, popup order, debug menu · @artist · $1.50
   - done 2026-12-06: Docs/Design/2026-12-06-ui-spec-soft-launch-1.md; approved by human in chat 2026-12-06
   - 18 Figma frames missing (prefix `sl1 /`); DOTween not in project; no localisation system (ui.* keys EN/UA proposed)
