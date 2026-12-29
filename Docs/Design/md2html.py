@@ -3,6 +3,8 @@
 Usage: python md2html.py <input.md> <output.html>
 """
 import html
+import base64
+import os
 import re
 import sys
 
@@ -14,7 +16,13 @@ def inline(t):
     t = html.escape(t, quote=False)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
-    return t
+    return re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", img, t)
+
+
+def img(m):  # embed the picture so the page stays one file
+    path = os.path.join(os.path.dirname(src), m.group(2))
+    data = base64.b64encode(open(path, "rb").read()).decode()
+    return '<figure><img src="data:image/jpeg;base64,%s" alt="%s"><figcaption>%s</figcaption></figure>' % (data, m.group(1), m.group(1))
 
 
 out, i, title = [], 0, "Doc"
@@ -70,6 +78,8 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);verti
 th{background:#232a45;color:var(--orange)}tr:last-child td{border-bottom:0}
 code{background:#232a45;padding:1px 6px;border-radius:4px;font-size:14px;color:var(--teal)}
 li{margin:4px 0}
+figure{display:inline-block;margin:6px 8px 6px 0;vertical-align:top;width:230px}img{width:100%;border-radius:8px;border:1px solid var(--line)}figcaption{font-size:13px;color:#9aa3c7}
+@media print{body{background:#fff;color:#000}table,th{background:#fff;color:#000}tr,figure{break-inside:avoid}}
 """
 open(dst, "w", encoding="utf-8").write(
     '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">'
