@@ -204,6 +204,7 @@
 
 ## Backlog
 - [ ] T-098 Make the boss fight exciting: phases, aim decisions, distinct bosses, entrance and finale · @developer
+  - Власник 29.12: «нічого не запускай у розробку по цьому проекті». Не запускати, доки він сам не скаже.
   - Що: власник каже «Бій з босом потрібно зробити якось цікавим». Зараз (BossBehaviour) бос добігає до машини, стоїть на місці й по черзі повторює дві атаки, а гравець лише тримає приціл на ньому. Єдине керування гравця — приціл, тому цікавість має йти з вибору, куди стріляти саме зараз. Кроки нижче — обраний диспетчером напрям; деталі й числа вирішує розробник, перевіряючи їх у грі.
   - Де: Assets/Game/Scripts/Gameplay/Enemies (BossBehaviour, BossProfile, BossRoster, BossConstants, BossRun, WeakSpot, SlamZone, ThrownBarrel, SpitProjectile), UI/BossHud, Editor/BossBuilder, Tests/Editor/Boss*Tests. Правила й уроки: Docs/recipes/run-content.md (розділи про босів і баланс), Docs/Design/2026-12-08-retention-content-design.md. Кадр: Recordings/walk/t094_boss_iron_jaw.png.
   - Старт: уся попередня робота (T-087…T-101, разом із недоробленими T-098 і T-099) уже злита в develop, 594 тести зелені. Гілку вести від свіжого develop, старі гілки не вливати. Сцени після злиття перезібрано: спершу «Armor Rush/Rebuild UI», потім обов'язково «Armor Rush/Rebuild Run Content», інакше з PoolsConfiguration зникають пули боса, ракет і бочок. У Play Mode після злиття гру ще не запускали.
@@ -222,6 +223,7 @@
   - last run stopped: hub run 20261226193308-8023
   - Відео: ні. Власник: «записи відео прибери і видаляй їх у майбутньому», «відео на гіт не відправляємо». Тимчасові записи видалити до звіту, у звіті лише знімки. Решту роботи закомітити.
 - [ ] T-099 Turn the main menu and the garage into one 3D scene where the car drives between menu, garage and battle · @developer
+  - Власник 29.12: «нічого не запускай у розробку по цьому проекті». Не запускати, доки він сам не скаже.
   - Що: власник каже «Гараж і головне меню має виглядати як прикольна 3д сцена де машинка переїдає в гараж або в головне меню або вбій». Зараз у гаражі намальована 2D-машина (GaragePreview) за плоскою шторкою (GarageDoor). Потрібна одна жива 3D-сцена: та сама 3D-машина гравця стоїть біля гаража в меню, сама заїжджає в гараж, виїжджає назад і рушає в бій, без різкої зміни картинки.
   - Де: Assets/Game/Scripts/UI (UIRoot: OpenGarage, CloseGarage, PlayFromGarage, PlayFromMenu; GarageScreen, GaragePreview, GarageDoor, MainMenuScreen, Hub/HubNav), Gameplay/World/CameraRig (кадри Menu, Garage, Arrival, Chase, Look), Gameplay/Car (Car, CarKit, KitStage), RunIntro, Infrastructure/GameFlow/GameLaunch, білдери Editor/ModelBuilder, ScreenBuilder, ArmorRushBuilder. Рецепт: Docs/recipes/meta-screens.md.
   - Старт: уся попередня робота (T-087…T-101, разом із недоробленими T-098 і T-099) уже злита в develop, 594 тести зелені. Гілку вести від свіжого develop, старі гілки не вливати. Сцени після злиття перезібрано: спершу «Armor Rush/Rebuild UI», потім обов'язково «Armor Rush/Rebuild Run Content», інакше з PoolsConfiguration зникають пули боса, ракет і бочок. У Play Mode після злиття гру ще не запускали.
@@ -241,6 +243,7 @@
   - last run stopped: hub run 20261226193309-cf41
   - Відео: ні. Власник: «записи відео прибери і видаляй їх у майбутньому», «відео на гіт не відправляємо». Тимчасові записи видалити до звіту, у звіті лише знімки. Решту роботи закомітити.
 - [ ] T-101 Critical design review, then fix the icons and screens so they look good to the player · @artist
+  - Власник 29.12: «нічого не запускай у розробку по цьому проекті». Не запускати, доки він сам не скаже.
   - Що: власник каже «Пройдися по дизайну проекту виправ іконки та екрани щоб вони виглядали добре для гравця, зроби критичний аналіз». Спершу чесний критичний аналіз того, що гравець бачить у грі зараз, потім самі виправлення.
   - Уточнення власника 26.12, дослівно: «арт з фігми візьми його треба поправити». Тобто основа правок це арт, який зараз лежить у Figma (https://www.figma.com/design/hQyYYpibeteMZupj24EZd5?node-id=2-50, сторінка Screens): вивантажити звідти іконки, ілюстрації й екрани, критично оцінити та поправити саме їх. Не малювати заново з нуля й не брати за основу старі PNG з гри чи гілки, якщо у Figma новіша версія. Виправлене повернути на ті самі місця у Figma. Решта задачі T-101 без змін.
   - Уточнення власника 26.12, дослівно: «я не просив робити щось у юніті!». Лише дизайн у Figma: Unity не відкривати, Assets/ не міняти, зроблені там зміни PNG відкликати. Це важливіше за все інше в задачі.
