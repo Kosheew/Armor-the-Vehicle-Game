@@ -23,6 +23,7 @@
 - `.unity`, `.prefab`, `.asset`, `.meta`, `ProjectSettings/` are changed only in the Unity Editor (a hook blocks edits).
 - No allocations, LINQ, `GetComponent`, `Find*` in per-frame code.
 - SDK calls only through service wrappers; callbacks to the main thread.
+- Videos never go to git; delete every recording from disk once it is no longer needed. All other work is committed and pushed.
 - Code and comments in English; explanations to the developer in Ukrainian.
 
 ## Team (raccoons-unity agents) — delegate, don't do everything yourself

@@ -75,3 +75,8 @@ crashlytics-build.properties
 
 # Figma personal access token (never commit)
 .claude/tools/.figma_token
+
+# Videos never go to git (owner's rule)
+*.mp4
+*.mov
+*.webm
