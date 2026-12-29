@@ -76,12 +76,12 @@ namespace ArmorRush.EditorTools
 
         public static MainMenuScreen BuildMenu(Transform canvas)
         {
-            var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe, "171B30", 0.15f);
+            var view = View<MainMenuScreen>("main_menu_screen", canvas, out var safe);
             var ui = FigmaScreen.Build("menu_play", safe, node =>
-                node.name == "art car" ? Pin.Middle : node.name == "art logo" ? Pin.Top : (Pin?)null);
+                node.name == "art logo" || node.name == "art car" ? Pin.Top : (Pin?)null);
             Slide(ui.Rect("art logo"), new Vector2(0, 1100), 0f);
-            Slide(ui.Rect("art car"), new Vector2(-1100, 0), 0.02f);
-            ui.Rect("art car").gameObject.AddComponent<CarPicture>();
+            // The live car stands in the scene behind the menu.
+            Object.DestroyImmediate(ui.Rect("art car").gameObject);
             HubNavBuilder.Build(view, view.transform);
             view.gameObject.SetActive(false);
             return view;
@@ -107,9 +107,10 @@ namespace ArmorRush.EditorTools
             Set(view, "percentText", ui.Text("percent"));
         }
 
-        public static GarageScreen BuildGarage(Transform canvas, CarKit kit)
+        public static GarageScreen BuildGarage(Transform canvas)
         {
-            var view = View<GarageScreen>("garage_screen", canvas, out var safe, "05060F", 0.35f);
+            var view = View<GarageScreen>("garage_screen", canvas, out var safe);
+            Turner(view.transform);
             var ui = FigmaScreen.Build("garage", safe, node => node.name == "card" || node.name == "play" ? Pin.Bottom :
                 node.name == "art car" || node.name == "art pedestal" ? Pin.Middle : Pin.Top);
 
@@ -119,9 +120,6 @@ namespace ArmorRush.EditorTools
             Set(view, "playText", ui.Text("play text", 540f));
             ui.Rect("play").gameObject.AddComponent<UIPulse>();
 
-            var car = ui.Rect("art car");
-            var preview = car.gameObject.AddComponent<GaragePreview>();
-            car.gameObject.AddComponent<CarPicture>();
             var look = At("Loadout", safe, Pin.Middle, 872, 540, 280, 130);
             var face = Picture(Node("Face", look), FigmaScreen.Skin("ui_btn_teal_130"));
             face.type = Image.Type.Sliced;
@@ -133,7 +131,6 @@ namespace ArmorRush.EditorTools
             badge.sizeDelta = new Vector2(56f, 56f);
             Picture(badge, FigmaScreen.Skin("ui_badge")).preserveAspect = true;
             Set(view, "lookBadge", badge.gameObject);
-            Set(preview, "kit", kit);
             var banner = At("NewPart", safe, Pin.Middle, 211, 640, 756, 210);
             Picture(banner, FigmaScreen.Skin("ui_ribbon")).type = Image.Type.Sliced;
             var label = FigmaScreen.Copy(ui.Rect("title"), banner, "Label").GetComponent<TMP_Text>();
@@ -143,8 +140,7 @@ namespace ArmorRush.EditorTools
             label.rectTransform.sizeDelta = new Vector2(430f, 120f);
             FigmaScreen.Fit(label);
             banner.gameObject.SetActive(false);
-            Set(preview, "banner", banner);
-            Set(view, "preview", preview);
+            Set(view, "banner", banner.gameObject.AddComponent<NewPartBanner>());
 
             // The first card is the design; the others are its copies, made before anything is bound to it.
             var first = ui.Rect("card");
@@ -158,8 +154,19 @@ namespace ArmorRush.EditorTools
                 BindCard(first, 0, UpgradeType.Damage, full), BindCard(fireRate, 1, UpgradeType.FireRate, full),
                 BindCard(armor, 2, UpgradeType.Armor, full), BindCard(coins, 3, UpgradeType.CoinBonus, full)
             });
+            foreach (string part in new[] { "art car", "art pedestal" })
+                Object.DestroyImmediate(ui.Rect(part).gameObject);
             view.gameObject.SetActive(false);
             return view;
+        }
+
+        /// <summary>Behind everything else on the screen: a finger there turns the car on the lift.</summary>
+        internal static void Turner(Transform view)
+        {
+            var area = Stretch("Turner", view);
+            area.SetAsFirstSibling();
+            Picture(area, null, true).color = Color.clear;
+            area.gameObject.AddComponent<CarTurner>();
         }
 
         private static RectTransform Card(RectTransform first, int index, string name, string icon)
@@ -173,7 +180,7 @@ namespace ArmorRush.EditorTools
 
         private static UpgradeRow BindCard(RectTransform card, int index, UpgradeType type, float full)
         {
-            Slide(card, new Vector2(1250, 0), 0.5f + index * 0.07f);
+            Slide(card, new Vector2(1250, 0), 0.05f + index * 0.07f);
             var row = card.gameObject.AddComponent<UpgradeRow>();
             Set(row, "type", (int)type);
             Set(row, "levelText", card.Find("level").GetComponent<TMP_Text>());

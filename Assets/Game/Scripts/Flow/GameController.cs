@@ -11,6 +11,10 @@ namespace ArmorRush.Flow
     public class GameController : MonoBehaviour
     {
         private const float IntroSeconds = 1.15f;
+        // The camera settles just after the car is on the road.
+        private const float GarageIntroSeconds = GarageDrive.Seconds + 0.15f;
+        // A long frame must not swallow a drive.
+        private const float MaxStep = 0.05f;
 
         private GameSettings _settings;
         private GameLaunch _launch;
@@ -29,13 +33,16 @@ namespace ArmorRush.Flow
         private PerkGates _gates;
         private BiomeConfig _biome;
         private BossRun _boss;
+        private GarageDrive _drive;
+        private bool _rolling;
 
         [Inject]
         public void Construct(GameSettings settings, GameLaunch launch, GameFlowStateMachine flow, GameSession session,
             Car car, Turret turret, Ground ground, CameraRig cameraRig, EnemyManager enemies, UIRoot ui, RunIntro intro,
             PoolService pools, ISoundService sound, IVibrationService vibration, PerkGates gates,
-            BiomeConfig biome, BossRun boss)
+            BiomeConfig biome, BossRun boss, GarageDrive drive)
         {
+            _drive = drive;
             _biome = biome;
             _boss = boss;
             _gates = gates;
@@ -116,10 +123,22 @@ namespace ArmorRush.Flow
         {
             if (_flow.IsTransitioning) return;
 
-            if (_intro.Pending) _ground.Drive(_camera.Blend * _camera.Blend);
+            float deltaTime = Mathf.Min(Time.unscaledDeltaTime, MaxStep);
+            float cameraTime = deltaTime * _drive.Rate;
+            _drive.Tick(deltaTime);
+
+            if (_intro.Pending) DriveIntro();
             else if (_session.State == GameState.Playing && _car.TargetAlive && !_gates.IsShowingAd) _ground.UpdateObject();
 
-            _camera.Tick(Time.unscaledDeltaTime);
+            _camera.Tick(cameraTime);
+        }
+
+        // Out of the garage the car comes onto the road at full speed: only then the road takes over.
+        private void DriveIntro()
+        {
+            if (!_intro.Started || _drive.IsBusy) return;
+
+            _ground.Drive(_rolling ? 1f : _camera.Blend * _camera.Blend);
         }
 
         private void UpdateIntro()
@@ -129,12 +148,19 @@ namespace ArmorRush.Flow
             if (!_intro.Started)
             {
                 _intro.Started = true;
-                _camera.MoveTo(CameraShot.Chase, IntroSeconds);
-                _sound.Play(SoundId.EngineStart);
+                _rolling = _drive.InGarage;
+                _camera.MoveTo(CameraShot.Chase, _rolling ? GarageIntroSeconds : IntroSeconds);
                 _sound.Play(SoundId.Whoosh);
+                if (_rolling)
+                {
+                    _drive.ToRoad(true, null);
+                    return;
+                }
+
+                _sound.Play(SoundId.EngineStart);
                 _vibration.Play(VibrationId.EngineStart);
             }
-            else if (_camera.Arrived)
+            else if (_camera.Arrived && !_drive.IsBusy)
             {
                 _intro.Finish();
                 _session.Play();
@@ -149,7 +175,7 @@ namespace ArmorRush.Flow
             _sound.PlayMusic(driving || state == GameState.Paused ? RunMusic : SoundId.MenuMusic);
 
             if (driving) _sound.SetAmbience(SoundId.EngineLoop, _intro.Pending ? _camera.Blend : 1f);
-            else if (state == GameState.Menu) _sound.SetAmbience(SoundId.EngineLoop, 0.05f);
+            else if (state == GameState.Menu) _sound.SetAmbience(SoundId.EngineLoop, _drive.IsBusy ? 0.8f : 0.05f);
             else _sound.StopAmbience();
         }
 

@@ -32,7 +32,6 @@ namespace ArmorRush.UI
         [SerializeField] private TMP_Text caption;
         [SerializeField] private GarageScreen garage;
         [SerializeField] private PerkHud perks;
-        [SerializeField] private GarageDoor door;
         [SerializeField, Tooltip("The dim, the words and the two circles of the aim hint")]
         private GameObject aimRoot;
         [SerializeField] private RectTransform aimFrom;
@@ -45,6 +44,7 @@ namespace ArmorRush.UI
         private FtueService _ftue;
         private ITouchHandler _touch;
         private Car _car;
+        private GarageDrive _drive;
 
         private Mode _mode;
         private float _aimTime;
@@ -57,7 +57,8 @@ namespace ArmorRush.UI
 
         [Inject]
         public void Construct(GameSession session, RunModifiers run, PerkGates gates, ProgressService progress,
-            FtueService ftue, ITouchHandler touch, Car car)
+            FtueService ftue, ITouchHandler touch, Car car,
+            GarageDrive drive)
         {
             _session = session;
             _run = run;
@@ -66,6 +67,7 @@ namespace ArmorRush.UI
             _ftue = ftue;
             _touch = touch;
             _car = car;
+            _drive = drive;
 
             HideAll();
         }
@@ -87,7 +89,7 @@ namespace ArmorRush.UI
             _wasPlaying = playing;
 
             var mode = Mode.None;
-            if (garage.IsShown) mode = !door.IsBusy && WantsGarage() ? Mode.Garage : Mode.None;
+            if (garage.IsShown) mode = !_drive.IsBusy && WantsGarage() ? Mode.Garage : Mode.None;
             else if (playing && _run.Level == 1 && !_aimDone) mode = Mode.Aim;
             else if (playing && _run.Level == 2 && WantsGate()) mode = Mode.Gate;
 

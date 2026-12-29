@@ -10,8 +10,7 @@ namespace ArmorRush.UI
     /// <summary>Shows the screen that matches the session state and routes the buttons and Android Back.</summary>
     public class UIRoot : MonoBehaviour
     {
-        private const float GaragePushTime = 0.55f;
-        private const float ArrivalTime = 1.2f;
+        private const float LookTime = 0.35f;
 
         [SerializeField] private MainMenuScreen menu;
         [SerializeField] private HudScreen hud;
@@ -22,7 +21,6 @@ namespace ArmorRush.UI
         [SerializeField] private DailyGiftPopup dailyGift;
         [SerializeField] private GarageScreen garage;
         [SerializeField] private LookScreen look;
-        [SerializeField] private GarageDoor door;
         [SerializeField] private MetaUI hub;
 
         private GameFlowStateMachine _flow;
@@ -43,14 +41,16 @@ namespace ArmorRush.UI
         private GameLaunch _launch;
         private GameSettings _settings;
         private LoadoutService _loadout;
+        private GarageDrive _drive;
         private bool _dailyAutoShown, _loadoutChanged;
 
         [Inject]
         public void Construct(GameFlowStateMachine flow, ProgressService progress, ISoundService sound,
             IVibrationService vibration, GameSession session, Car car, RunStats stats, TimerModel timer,
             GarageStats garageStats, RunIntro intro, RunModifiers run, CameraRig cameraRig, BossRun boss, FtueService ftue,
-            GameLaunch launch, GameSettings gameSettings, LoadoutService loadout)
+            GameLaunch launch, GameSettings gameSettings, LoadoutService loadout, GarageDrive drive)
         {
+            _drive = drive;
             _loadout = loadout;
             _launch = launch;
             _settings = gameSettings;
@@ -70,7 +70,7 @@ namespace ArmorRush.UI
             _camera = cameraRig;
         }
 
-        public bool IsBusy => _flow.IsTransitioning || _session.IsShowingAd || _intro.Pending || door.IsBusy;
+        public bool IsBusy => _flow.IsTransitioning || _session.IsShowingAd || _intro.Pending || _drive.IsBusy;
 
         public void Init()
         {
@@ -82,7 +82,7 @@ namespace ArmorRush.UI
             win.Bind(_sound, NextLevel, GoHome, _session.DoubleReward);
             dailyGift.Bind(_progress, () => _session.AdReady, ClaimDaily, ClaimDailyDouble, CloseDaily);
             outOfArmor.Bind(_session.ReviveForCoins, _session.ReviveForAd, Retry, GoGarage, GoHome);
-            garage.Bind(_progress, _garageStats, _sound, _vibration, CloseGarage, PlayFromGarage, _ftue,
+            garage.Bind(_progress, _garageStats, _kit, _sound, _vibration, CloseGarage, PlayFromGarage, _ftue,
                 _loadout, OpenLook);
             look.Bind(_loadout, _progress, _kit, _sound, _vibration, CloseLook);
 
@@ -99,7 +99,6 @@ namespace ArmorRush.UI
             look.Hide();
             win.Hide();
             outOfArmor.Hide();
-            door.gameObject.SetActive(false);
             hub.Init(this);
 
             // GARAGE in the lost run reloads the scene and comes back here.
@@ -110,6 +109,7 @@ namespace ArmorRush.UI
             if (!toGarage) return;
 
             menu.Hide();
+            _drive.PutInGarage();
             _camera.Cut(CameraShot.Garage);
             garage.Open();
         }
@@ -250,7 +250,7 @@ namespace ArmorRush.UI
 
         public void OpenDaily()
         {
-            if (_session.IsShowingAd || _intro.Pending || door.IsBusy) return;
+            if (_session.IsShowingAd || _intro.Pending || _drive.IsBusy) return;
 
             if (!dailyGift.IsShown) _sound.Play(SoundId.PopupOpen);
             dailyGift.Open();
@@ -308,8 +308,8 @@ namespace ArmorRush.UI
 
             _sound.Play(SoundId.Whoosh);
             menu.Leave();
-            _camera.MoveTo(CameraShot.Garage, GaragePushTime);
-            door.Run(_sound, _vibration, () =>
+            _camera.MoveTo(CameraShot.Garage, GarageDrive.Seconds);
+            _drive.ToGarage(() =>
             {
                 menu.Hide();
                 garage.Open();
@@ -320,17 +320,13 @@ namespace ArmorRush.UI
         {
             if (IsBusy) return;
 
-            bool bought = garage.BoughtSomething || _loadoutChanged;
-            door.Run(_sound, _vibration, () =>
+            LeaveGarage();
+            _camera.MoveTo(CameraShot.Menu, GarageDrive.Seconds);
+            _drive.ToRoad(false, () =>
             {
-                garage.Hide();
                 menu.Show();
                 menu.Refresh();
                 hub.MenuShown(false);
-                // Behind the shut door the camera steps back, then comes in as the door rises.
-                _camera.Cut(CameraShot.Arrival);
-                _camera.MoveTo(CameraShot.Menu, ArrivalTime);
-                if (bought) ApplyUpgrades();
             });
         }
 
@@ -339,7 +335,7 @@ namespace ArmorRush.UI
             if (IsBusy) return;
 
             garage.Hide();
-            _camera.Cut(CameraShot.Look);
+            _camera.MoveTo(CameraShot.Look, LookTime);
             look.Open();
         }
 
@@ -348,22 +344,24 @@ namespace ArmorRush.UI
             _loadoutChanged |= look.Changed;
             look.Hide();
             _kit.Apply();
-            _camera.Cut(CameraShot.Garage);
+            _camera.MoveTo(CameraShot.Garage, LookTime);
             garage.Return();
         }
 
+        // The run starts right from the lift: the car drives out and rolls on down the road.
         private void PlayFromGarage()
         {
             if (IsBusy) return;
 
-            door.Run(_sound, _vibration, () =>
-            {
-                garage.Hide();
-                _camera.Cut(CameraShot.Menu);
-                if (garage.BoughtSomething || _loadoutChanged) ApplyUpgrades();
-                _flow.ForceSetState<EnterLevelFlowState>();
-                StartRun();
-            });
+            LeaveGarage();
+            _flow.ForceSetState<EnterLevelFlowState>();
+            StartRun();
+        }
+
+        private void LeaveGarage()
+        {
+            garage.Hide();
+            if (garage.BoughtSomething || _loadoutChanged) ApplyUpgrades();
         }
 
         // The car on the road is the one that was waiting: it only has to put the new parts on.

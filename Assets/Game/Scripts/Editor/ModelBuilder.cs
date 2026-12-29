@@ -129,6 +129,13 @@ namespace ArmorRush.EditorTools
                 SetPaints(kit, material, parts.Values.Select(p => p.GetComponent<Renderer>())
                     .Append(meshCar.GetComponent<Renderer>()).ToArray());
 
+                var wheels = new List<Object>();
+                AddWheels(wheels, parts["Body"], material, 1.2f, new Vector2(0.68f, 0.6f), 1.85f, -1.9f);
+                AddWheels(wheels, parts["Jeep"], material, 1.14f, new Vector2(0.71f, 0.5f), 1.85f, -1.9f);
+                AddWheels(wheels, parts["Truck"], material, 1.14f, new Vector2(0.65f, 0.48f), 1.95f, -1.02f, -2.32f);
+                if (!root.TryGetComponent(out CarWheels turning)) turning = root.AddComponent<CarWheels>();
+                UIKit.Set(turning, "wheels", wheels.ToArray());
+
                 var flash = meshCar.TryGetComponent(out PaintFlash old) ? old : meshCar.gameObject.AddComponent<PaintFlash>();
                 UIKit.Set(flash, "parts", parts.Values.Where(p => !p.transform.IsChildOf(gun))
                     .Select(p => (Object)p.GetComponent<Renderer>()).ToArray());
@@ -140,6 +147,22 @@ namespace ArmorRush.EditorTools
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // The wheels of the bodies are one mesh with them: a slightly larger turning wheel stands over each one.
+        private static void AddWheels(List<Object> wheels, GameObject body, Material material, float side, Vector2 size,
+            params float[] axles)
+        {
+            foreach (float z in axles)
+            {
+                for (int i = -1; i <= 1; i += 2)
+                {
+                    var wheel = Part("Wheel", LoadoutModels.Build("Wheel"), body.transform, material).transform;
+                    wheel.localPosition = new Vector3(i * side, 0.65f, z);
+                    wheel.localScale = new Vector3(size.y, size.x, size.x);
+                    wheels.Add(wheel);
+                }
             }
         }
 

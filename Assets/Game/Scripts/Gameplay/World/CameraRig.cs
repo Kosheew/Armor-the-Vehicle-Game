@@ -8,13 +8,12 @@ namespace ArmorRush.Gameplay
         Menu,
         Chase,
         Garage,
-        Arrival,
         Look
     }
 
     /// <summary>
-    /// The one camera of the level. Every shot is an orbit around a point next to the car; moving between
-    /// shots swings along that orbit, so the menu turns into the fight without a cut.
+    /// The one camera of the level. Every shot is an orbit around a point by the car of the player, and it goes with
+    /// the car between the road and the garage; moving between shots swings along that orbit, so nothing in the game cuts.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CameraRig : MonoBehaviour
@@ -41,6 +40,7 @@ namespace ArmorRush.Gameplay
 
         private Camera _camera;
         private Transform _car;
+        private float _ground;
         private Orbit _from, _to, _current;
         private float _time, _duration, _shake, _sway;
         private bool _swaying;
@@ -54,6 +54,7 @@ namespace ArmorRush.Gameplay
         public void Construct(Car car)
         {
             _car = car.transform;
+            _ground = _car.position.y;
         }
 
         public void Cut(CameraShot shot)
@@ -94,7 +95,8 @@ namespace ArmorRush.Gameplay
             float azimuth = _current.Azimuth + Mathf.Sin(time * SwaySpeed) * SwayAngle * _sway;
             Vector3 back = Quaternion.Euler(0f, azimuth, 0f) *
                            (Quaternion.Euler(_current.Elevation, 0f, 0f) * Vector3.back);
-            Vector3 look = _car.position + _current.Look;
+            Vector3 car = _car.position;
+            Vector3 look = new Vector3(car.x, _ground, car.z) + _current.Look;
             Vector3 position = look + back * _current.Distance;
 
             var rotation = Quaternion.LookRotation(look - position);
@@ -107,23 +109,22 @@ namespace ArmorRush.Gameplay
 
         private static float Noise(float time, float row) => Mathf.PerlinNoise(time * ShakeSpeed, row) * 2.6f - 1.3f;
 
-        private static Orbit Describe(CameraShot shot)
+        private Orbit Describe(CameraShot shot)
         {
             switch (shot)
             {
                 // Behind and above, the car in the lower third and the road open ahead.
                 case CameraShot.Chase:
                     return new Orbit { Azimuth = 0f, Elevation = 38f, Distance = 21.4f, Fov = 60f, Look = new Vector3(0f, 3.8f, 3.4f) };
+                // Through the open gate, under the car: it stands above the upgrade cards.
                 case CameraShot.Garage:
-                    return new Orbit { Azimuth = 68f, Elevation = 12f, Distance = 21f, Fov = 40f, Look = new Vector3(0f, 1.2f, 0f) };
-                // Looks under the car, so the car stands above the panel of the loadout screen.
+                    return new Orbit { Azimuth = 112f, Elevation = 9f, Distance = 20f, Fov = 45f, Look = new Vector3(0f, -0.8f, 0f) };
+                // The other side of the car, above the panel of the loadout screen.
                 case CameraShot.Look:
-                    return new Orbit { Azimuth = 128f, Elevation = 14f, Distance = 27f, Fov = 40f, Look = new Vector3(0f, -2.4f, 0f) };
-                case CameraShot.Arrival:
-                    return new Orbit { Azimuth = 14f, Elevation = 27f, Distance = 44f, Fov = 40f, Look = new Vector3(0f, 1.2f, 3f) };
-                // A three quarter hero view between the logo and the menu cards.
+                    return new Orbit { Azimuth = 72f, Elevation = 9f, Distance = 20f, Fov = 45f, Look = new Vector3(0f, -0.8f, 0f) };
+                // The nose of the car with the garage behind it, between the logo and the menu cards.
                 default:
-                    return new Orbit { Azimuth = 44f, Elevation = 21f, Distance = 29f, Fov = 40f, Look = new Vector3(0f, 0.9f, 0f) };
+                    return new Orbit { Azimuth = 128f, Elevation = 13f, Distance = 30f, Fov = 40f, Look = new Vector3(0f, 0.9f, 0f) };
             }
         }
     }

@@ -18,6 +18,7 @@ namespace ArmorRush.EditorTools
         public static LookScreen Build(Transform canvas)
         {
             var view = MetaKit.View<LookScreen>("look_screen", canvas, false, out var panel);
+            ScreenBuilder.Turner(view.transform);
             var ui = FigmaScreen.Build("garage", panel, node => node.name == "card" ? Pin.Bottom : Pin.Top);
             Set(view, "coinsText", ui.Text("coins", 190f));
             Set(view, "closeButton", ui.Button("close"));
