@@ -22,7 +22,8 @@ Object.assign(FILES, {
   target: url('Tools/figma_ui/art/swords.png'),
 });
 // the clean battle shot lives only in the Figma file: locally, the HUD-free middle of the v5 HUD export stands in
-const CROPS = { gameplay_clean: { file: url('Docs/Screens/v5/hud.png'), box: [239, 515, 701, 1520], size: [1179, 2556] } };
+// the HUD-free band of that export at 1:1, mirrored above and below to cover the rest
+const CROPS = { gameplay_clean: { file: url('Docs/Screens/v5/hud.png'), band: [520, 2040] } };
 
 // ---- runs inside the page ----
 function shim() {
@@ -38,7 +39,8 @@ function shim() {
     findOne(f) { return this.findAll(f)[0] || null; }
   }
   class Text extends Node {
-    constructor() { super('TEXT'); this.fontSize = 12; this._c = ''; this._auto = 'NONE'; this.textAlignHorizontal = 'LEFT'; this.textAlignVertical = 'TOP'; }
+    constructor() { super('TEXT'); this._size = 12; this._c = ''; this._auto = 'NONE'; this.textAlignHorizontal = 'LEFT'; this.textAlignVertical = 'TOP'; }
+    get fontSize() { return this._size; } set fontSize(v) { this._size = v; this.fit(); }
     get characters() { return this._c; } set characters(v) { this._c = String(v); this.fit(); }
     get textAutoResize() { return this._auto; } set textAutoResize(v) { this._auto = v; this.fit(); }
     fit() {
@@ -71,7 +73,9 @@ function shim() {
   }
   function image(n, f) {
     const crop = window.CROPS[f.imageHash];
-    if (crop) return `<svg width="${n.width}" height="${n.height}" viewBox="${crop.box.join(' ')}" preserveAspectRatio="xMidYMid slice"><image href="${crop.file}" width="${crop.size[0]}" height="${crop.size[1]}"/></svg>`;
+    if (crop) { const [a, b] = crop.band, part = (y, h, tf) => { const id = 'c' + uid++; defs += `<clipPath id="${id}"><rect y="${y}" width="1179" height="${h}"/></clipPath>`; return `<g clip-path="url(#${id})"><image href="${crop.file}" width="1179" height="2556" ${tf}/></g>`; };
+      const flip = y => `transform="translate(0,${2 * y}) scale(1,-1)"`;
+      return `<svg width="${n.width}" height="${n.height}" viewBox="0 0 1179 2556" preserveAspectRatio="xMidYMid slice">${part(0, a, flip(a))}${part(a, b - a, '')}${part(b, 2556 - b, flip(b))}</svg>`; }
     if (!String(f.imageHash).startsWith('file:')) return shape(n, 'fill="#ff00ff"'); // missing art: make it loud
     return `<image href="${f.imageHash}" width="${n.width}" height="${n.height}" preserveAspectRatio="xMidYMid ${f.scaleMode === 'FILL' ? 'slice' : 'meet'}"/>`;
   }
