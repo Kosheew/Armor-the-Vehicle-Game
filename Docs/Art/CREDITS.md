@@ -22,6 +22,8 @@
 | Icon set (currency, gifts, safe, gem, navigation, settings, perks, upgrades), wheel, pedestal, podium, medals, avatars | `Tools/figma_ui/art_v5/` | generated: Tools/figma_ui/render_art.py + paint.py (own Blender renders, painted like the hero car, no outside art) |
 | Chests (`chest`, `chestRed`, `chestOpen`, `chestBlue`, `chestGold`, variants `chestA/B/C`) and the layers `chestBody`, `chestLid`, `chestLidOpen`, `chestCoins` | `Tools/figma_ui/art_v5/` | generated: Tools/figma_ui/render_chest.py + paint.py (own Blender renders, no outside art) |
 | Screen exports | `Docs/Screens/v5/` | generated: Docs/Art/figma/*.js (own layouts) |
+| Screen mockups v6 | `Docs/Screens/v6/` | generated: Docs/Art/figma/v6_screens.js + preview.js (own layouts) |
+| Icons, avatars, coin piles, chest of the v6 screens | `Docs/Art/Generated/icons/` | generated: Docs/Art/Generated/icons/gen.sh (tools/gpt-image.mjs, the owner's ChatGPT plan; chest drawn with `Tools/figma_ui/art_v5/chestA.png` as the reference) |
 | Reward screens, UI kit, icon set frames | Figma, page Screens | generated: Docs/Art/figma/*.js |
 | Gameplay backdrop of the HUD frames | Figma | generated: Recordings/t089/inpaint.py (own game screenshot with the old HUD removed) |
 

@@ -11,8 +11,8 @@ if [ ! -d Docs/Screens/before-v6 ]; then
   mv "$tmp" Docs/Screens/before-v6
   echo "Saved Docs/Screens/before-v6. Compare it with Docs/Screens/v5, then run again."; exit 0
 fi
-A=Tools/figma_ui/art_v5
-python3 -I $D/upload.py $A/coins_medium.png $A/coins_large.png $A/chestPink.png $A/wrench.png $A/perk_rapid_fire.png || exit 1
+# chestPink: t101_icons.js needs it on the reward frames
+python3 -I $D/upload.py Docs/Art/Generated/icons/*.png Tools/figma_ui/art_v5/chestPink.png || exit 1
 sh $D/build.sh v6_screens.js || exit 1
 sh $D/build.sh t101_icons.js || exit 1
 names=$(sed -n 's/^SCREENS\.\([a-z0-9_]*\)=.*/\1/p' $D/v6_screens.js | paste -sd'|' -)

@@ -1,5 +1,6 @@
 // Renders Figma build scripts to PNG without Figma (headless Chrome), so mockups and layers come from one source.
 // usage (repo root): node Docs/Art/figma/preview.js <outDir> [screen ...] [--w 1179,1438,1917]
+// --check: list safe-area and overlap violations (exit 1 if any); --safe: draw the safe-area frame on the shots.
 // Implements only the Plugin API subset that lib.js and v6_screens.js use.
 const fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -10,6 +11,8 @@ const read = f => fs.readFileSync(path.join(DIR, f), 'utf8');
 const args = process.argv.slice(2);
 const wAt = args.indexOf('--w');
 const widths = wAt < 0 ? [1179] : args.splice(wAt, 2)[1].split(',').map(Number);
+const flag = k => { const i = args.indexOf(k); if (i >= 0) args.splice(i, 1); return i >= 0; };
+const CHECK = flag('--check'), SAFE = flag('--safe');
 const [outDir, ...only] = args;
 if (!outDir) { console.error('usage: node Docs/Art/figma/preview.js <outDir> [screen ...] [--w 1179,1438]'); process.exit(1); }
 
@@ -21,11 +24,79 @@ Object.assign(FILES, {
   road: url('Assets/Game/Art/UI/Icons/road.png'), car: url('Assets/Game/Art/UI/Art/car.png'), logo: url('Assets/Game/Art/UI/Art/logo.png'),
   target: url('Tools/figma_ui/art/swords.png'),
 });
+// GPT icons (T-101) win over the old renders
+const GEN = 'Docs/Art/Generated/icons';
+for (const f of fs.readdirSync(GEN)) if (f.endsWith('.png')) FILES[f.slice(0, -4)] = url(path.join(GEN, f));
 // the clean battle shot lives only in the Figma file: locally, the HUD-free middle of the v5 HUD export stands in
 // the HUD-free band of that export at 1:1, mirrored above and below to cover the rest
 const CROPS = { gameplay_clean: { file: url('Docs/Screens/v5/hud.png'), band: [520, 2040] } };
 
 // ---- runs inside the page ----
+// remembers which nodes came from one helper call, so the check sees them as one widget
+const TAGGER = `let uid=0;const unit=(kind,fn)=>(p,...a)=>{const n=p.children.length,r=fn(p,...a),u={kind,id:uid++};p.children.slice(n).forEach(x=>{x.unit=u});return r;};
+badge=unit('badge',badge);closeX=unit('close',closeX);toggle=unit('toggle',toggle);bar=unit('bar',bar);`;
+
+// iPhone 15 (1179x2556): 59 pt island on top, 34 pt home indicator at the bottom; used for every width
+const INSET = { top: 177, bottom: 102, gap: 27 }; // gap: 24 px of a 1080 layout in this 1179 frame
+
+// buttons keep INSET.gap between them; labels, tags, badges, counters never overlap anything; all inside the safe area
+function check(frame, inset) {
+  const ctx = document.createElement('canvas').getContext('2d');
+  const CONTROL = new Set(['button', 'close', 'toggle', 'gate']);
+  const units = [], texts = [];
+  const kindOf = c => c.unit ? c.unit.kind : /^(button|tab|level) | button$|^win chest$/.test(c.name) ? 'button' : /^gate (?!panel)/.test(c.name) ? 'gate'
+    : /^(tag|header) |^(wallet|timer|armor bar|pick window)$/.test(c.name) ? 'label' : null;
+  function box(c, x, y) {
+    if (c.type !== 'VECTOR') return [x, y, x + c.width, y + c.height];
+    const n = c.vectorPaths[0].data.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
+    return [x + Math.min(...xs), y + Math.min(...ys), x + Math.max(...xs), y + Math.max(...ys)];
+  }
+  function ink(t, x, y) {
+    ctx.font = t.fontSize + 'px NB';
+    const ls = String(t.characters).split('\n'), w = Math.max(...ls.map(l => ctx.measureText(l).width)), h = t.fontSize * (ls.length * 1.364 - .364);
+    const x0 = t.textAlignHorizontal === 'CENTER' ? x + (t.width - w) / 2 : t.textAlignHorizontal === 'RIGHT' ? x + t.width - w : x;
+    const y0 = t.textAlignVertical === 'CENTER' ? y + (t.height - h) / 2 : y;
+    return [x0, y0, x0 + w, y0 + h];
+  }
+  const join = (a, b) => a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b;
+  const made = new Map();
+  function walk(n, ox, oy, owner) {
+    for (const c of n.children) {
+      if (c.relativeTransform) continue;
+      const x = ox + c.x, y = oy + c.y, kind = kindOf(c);
+      let u = owner;
+      if (kind) {
+        u = c.unit && made.get(c.unit);
+        if (!u) { u = { kind, name: c.unit ? kind : c.name, up: owner, r: null }; units.push(u); if (c.unit) made.set(c.unit, u); }
+        u.r = join(u.r, box(c, x, y));
+      }
+      if (c.type === 'TEXT') {
+        const r = ink(c, x, y), name = '"' + String(c.characters).replace(/\n/g, ' ') + '"';
+        texts.push({ name, r, u });
+        if (!u) units.push({ kind: 'label', name, up: null, r, text: true });
+        else if (u.kind === 'bar' && !u.named) { u.name = 'bar ' + name; u.named = true; }
+      }
+      walk(c, x, y, u);
+    }
+  }
+  walk(frame, 0, 0, null);
+  const gap = (a, b) => Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
+  const inside = (a, b) => { for (let p = a.up; p; p = p.up) if (p === b) return true; return false; };
+  const show = r => '[' + r.map(Math.round).join(' ') + ']';
+  const out = [];
+  for (const u of units) if (u.r[0] < 0 || u.r[2] > frame.width || u.r[1] < inset.top || u.r[3] > frame.height - inset.bottom) out.push(`outside safe area: ${u.name} ${show(u.r)}`);
+  units.forEach((a, i) => units.slice(i + 1).forEach(b => {
+    if (inside(a, b) || inside(b, a) || (a.text && b.text)) return;
+    const need = CONTROL.has(a.kind) && CONTROL.has(b.kind) ? inset.gap : -2, g = gap(a.r, b.r);
+    if (g < need) out.push(`${g < 0 ? 'overlap' : 'gap ' + Math.round(g)}: ${a.name} ${show(a.r)} / ${b.name} ${show(b.r)}`);
+  }));
+  texts.forEach((a, i) => {
+    texts.slice(i + 1).forEach(b => { if (gap(a.r, b.r) < -2) out.push(`text on text: ${a.name} / ${b.name}`); });
+    if (a.u && (a.r[0] < a.u.r[0] - 4 || a.r[2] > a.u.r[2] + 4)) out.push(`text wider than its widget: ${a.name} in ${a.u.name}`);
+  });
+  return out;
+}
+
 function shim() {
   const ctx = document.createElement('canvas').getContext('2d');
   const lines = t => String(t.characters).split('\n');
@@ -109,13 +180,16 @@ function shim() {
 }
 
 function html(name, W) {
-  const code = [read('lib.js'), read('icons.js'), 'Object.assign(H, window.FILES); for (const k in window.CROPS) H[k] = k;', read('v6_screens.js')].join('\n');
+  const code = [read('lib.js'), read('icons.js'), 'Object.assign(H, window.FILES); for (const k in window.CROPS) H[k] = k;', TAGGER, read('v6_screens.js')].join('\n');
   return `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:NB;src:url("${url('Assets/Game/Art/UI/Fonts/Nunito-Black.ttf')}")}body{margin:0;overflow:hidden}svg{display:block}</style><body>
 <script>window.FILES=${JSON.stringify(FILES)};window.CROPS=${JSON.stringify(CROPS)};window.PREVIEW=${JSON.stringify({ name, W })};(${shim})();</script>
 <script>window.done=(async()=>{await document.fonts.load('100px NB');
 await (async()=>{\n${code}\n})();
 const f=figma.currentPage.children.find(c=>c.name===PREVIEW.name);if(!f)throw new Error('no screen '+PREVIEW.name);
+window.violations=(${check})(f,${JSON.stringify(INSET)});
 document.body.innerHTML=draw(f);
+if(${SAFE}){const t=${INSET.top},b=f.height-${INSET.bottom},band='fill="#ff2040" fill-opacity=".22"',line='stroke="#ff2040" stroke-width="4" stroke-dasharray="24 14"';
+document.querySelector('svg').insertAdjacentHTML('beforeend','<rect width="'+f.width+'" height="'+t+'" '+band+'/><rect y="'+b+'" width="'+f.width+'" height="${INSET.bottom}" '+band+'/><path d="M0 '+t+'H'+f.width+'M0 '+b+'H'+f.width+'" '+line+'/><rect x="'+(f.width/2-189)+'" y="33" width="378" height="111" rx="55" fill="#000"/><rect x="'+(f.width/2-201)+'" y="'+(f.height-36)+'" width="402" height="15" rx="7" fill="#fff"/>');}
 await Promise.all([...document.querySelectorAll('image')].map(i=>i.decode().catch(()=>{throw new Error('image '+i.getAttribute('href'))})));
 return true;})();</script>`;
 }
@@ -149,6 +223,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await load;
       const res = await cdp('Runtime.evaluate', { expression: 'window.done', awaitPromise: true, returnByValue: true });
       if (res.exceptionDetails || res.result.value !== true) { failed++; console.error(name, res.exceptionDetails?.exception?.description || 'script did not run'); continue; }
+      if (CHECK) {
+        const v = (await cdp('Runtime.evaluate', { expression: 'window.violations', returnByValue: true })).result.value;
+        if (v.length) { failed++; console.log(`${name} ${W}: ${v.length}\n  ${v.join('\n  ')}`); } else console.log(`${name} ${W}: ok`);
+        continue;
+      }
       const shot = await cdp('Page.captureScreenshot', { format: 'png' });
       const file = path.join(outDir, name + (W === 1179 ? '' : '_' + W) + '.png');
       fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
