@@ -75,7 +75,7 @@ function shim() {
     const crop = window.CROPS[f.imageHash];
     if (crop) { const [a, b] = crop.band, part = (y, h, tf) => { const id = 'c' + uid++; defs += `<clipPath id="${id}"><rect y="${y}" width="1179" height="${h}"/></clipPath>`; return `<g clip-path="url(#${id})"><image href="${crop.file}" width="1179" height="2556" ${tf}/></g>`; };
       const flip = y => `transform="translate(0,${2 * y}) scale(1,-1)"`;
-      return `<svg width="${n.width}" height="${n.height}" viewBox="0 0 1179 2556" preserveAspectRatio="xMidYMid slice">${part(0, a, flip(a))}${part(a, b - a, '')}${part(b, 2556 - b, flip(b))}</svg>`; }
+      return `<svg width="${n.width}" height="${n.height}" viewBox="0 0 1179 2556" preserveAspectRatio="xMidYMid slice">${part(0, a, flip(a))}${part(a, b - a, '')}${part(b, 2556 - b, `transform="translate(0,${b - 860})"`)}</svg>`; }
     if (!String(f.imageHash).startsWith('file:')) return shape(n, 'fill="#ff00ff"'); // missing art: make it loud
     return `<image href="${f.imageHash}" width="${n.width}" height="${n.height}" preserveAspectRatio="xMidYMid ${f.scaleMode === 'FILL' ? 'slice' : 'meet'}"/>`;
   }

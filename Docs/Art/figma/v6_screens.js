@@ -274,11 +274,12 @@ const made=[];
 for(const [i,name] of (PV?[PREVIEW.name]:Object.keys(SCREENS)).entries()){
   const W=PV?PREVIEW.W:1179;
   let f=page.children.find(n=>n.name===name||n.name==='v5 / '+name);const old=!!f;
-  if(old)for(const n of [...f.children])n.remove();
-  else{f=figma.createFrame();f.name=name;page.appendChild(f);f.x=col(i);f.y=NEW_Y+3000;}
+  const stale=old?[...f.children]:[];
+  if(!old){f=figma.createFrame();f.name=name;page.appendChild(f);f.x=col(i);f.y=NEW_Y+3000;}
   f.resize(W,2556);f.fills=[solid('#161a2c')];f.clipsContent=true;
   const c=group(f,'content',(W-1179)/2,0,1179,2556);
   SCREENS[name](f,c,W);
+  stale.forEach(n=>n.remove()); // only after the new one drew: a failure keeps the old screen
   made.push(name+(old?' (in place)':' (new frame)'));
 }
 return made;
